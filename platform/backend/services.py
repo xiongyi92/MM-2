@@ -102,6 +102,18 @@ CATALOG = [
             {"key": "upstreams", "label": "上游地址（逗号分隔）", "type": "text", "placeholder": "10.0.0.1:8080,10.0.0.2:8080"},
         ],
     },
+    {
+        "type": "wapp", "name": "WAP/WAPP 网关", "category": "web", "icon": "◈",
+        "color": "#0891b2", "desc": "WAP/WAPP 网关服务，通过 TCP 端口探测可用性",
+        "default_port": 8080,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "网关端口", "type": "number", "default": 8080, "required": True},
+            {"key": "gateway_id", "label": "网关标识", "type": "text", "placeholder": "wapp-gw-01"},
+            {"key": "protocol", "label": "协议", "type": "select", "default": "TCP", "options": ["TCP", "WAP", "HTTP"]},
+            {"key": "description", "label": "备注", "type": "text", "placeholder": "用途说明"},
+        ],
+    },
 ]
 
 CATALOG_BY_TYPE = {c["type"]: c for c in CATALOG}
@@ -281,7 +293,7 @@ def test_instance(iid, user="admin"):
     typ = inst["type"]
     ok, detail = False, "未实现该类型的连接测试"
     try:
-        if typ in ("mysql", "pgsql", "gaussdb", "redis", "rabbitmq"):
+        if typ in ("mysql", "pgsql", "gaussdb", "redis", "rabbitmq", "wapp"):
             ok, detail = _tcp(str(p.get("host", "")), p.get("port") or CATALOG_BY_TYPE[typ]["default_port"])
         elif typ == "kafka":
             bc = str(p.get("bootstrap", "")).split(",")[0].strip()
