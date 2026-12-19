@@ -14,12 +14,14 @@
 | 容器平台 / PaaS | Kubernetes（kubeadm）、containerd、Flannel、CoreDNS | K8s v1.30.14 / containerd 2.2.1 / Flannel v0.25.5 |
 | 集群控制台 | Kubernetes Dashboard（NodePort 30443，Token 登录）、metrics-server | v2.7.0 / v0.7.1 |
 | 可观测性 | Prometheus、Grafana、Alertmanager、openstack-exporter、node_exporter、blackbox_exporter | 2.53.3 / 9.2.10 / 0.26.0 / v1.7.0 / 1.7.0 / 0.24.0 |
+| 云管平台 | CloudOps（Python 3.12 标准库后端 + 原生 JS 前端，部署在 K8s `cloudops` 命名空间） | — |
 
 - **虚拟机（mm-2 项目）**：`k8s-master`（192.168.100.101）、`k8s-worker1`（192.168.100.102）、`k8s-worker2`（192.168.100.103），规格 2 vCPU / 2 GB / 20 GB，Ubuntu 24.04.5 LTS。
 - **网络**：provider 扁平网 192.168.100.0/24（OVS br-ex）、租户 VXLAN 10.0.0.0/24、Pod CIDR 10.244.0.0/16、Service CIDR 10.96.0.0/12；主机 `192.168.43.5` 通过 `fip-nat.sh` 做端口映射（2223-2225 SSH、16443→6443、30080→NodePort）。
 - **示例应用**：`web` Deployment（nginx:alpine ×2）+ NodePort 30080。
 - **Kubernetes Dashboard**：https://192.168.43.5:30443/ （Token 登录，`admin-user` 绑定 `cluster-admin`；`metrics-server` 提供 CPU/内存指标）。Token 通过 `kubectl -n kubernetes-dashboard create token admin-user --duration=8760h` 获取，不随仓库分发。
 - **监控**：14 个抓取目标全部 UP、3 个规则组共 10 条告警规则、2 套 Grafana 仪表盘（自建 `openstack-aio` 29 面板 + Node Exporter Full）。
+- **云管平台 CloudOps**：http://192.168.43.5:30888 （`admin` / `Xiong123456`），统一管理 I 层（OpenStack 云主机/镜像/网络/配额）、P 层（K8s 节点/工作负载/扩缩容/滚动升级/回滚）、S 层（MariaDB 数据库与备份、RabbitMQ/Memcached 等中间件、systemd 服务）、性能监控（Prometheus 趋势图）、告警管理（Alertmanager 告警与静默）、部署/升级流水线（可视化步骤、版本历史、失败自动回滚）与审计日志。部署于 K8s `cloudops` 命名空间，主机侧配套 `cloudops-agent` systemd 服务。
 
 ## 文档
 
@@ -30,6 +32,7 @@
 | [OpenStack架构与通讯说明.md](OpenStack架构与通讯说明.md) | 分层架构、组件通讯矩阵、网络数据面路径、systemd 单元、开机行为 |
 | [Prometheus监控说明.md](Prometheus监控说明.md) | 监控入口、抓取任务、指标、告警规则、仪表盘与运维 |
 | [K8s集群部署说明.md](K8s集群部署说明.md) | K8s 集群概览、访问方式、部署流程、踩坑记录、运维命令 |
+| [云管平台说明.md](云管平台说明.md) | CloudOps 平台功能总览、架构、部署运维、流水线引擎、Agent 接口、API 清单、验证结果、已知限制 |
 
 ## 一键部署脚本
 
@@ -38,6 +41,7 @@
 | [deploy-openstack-aio.sh](deploy-openstack-aio.sh) | OpenStack 单机 All-in-One 一键部署（9 步，自动探测 SP/KVM，含全部修复） |
 | [deploy-monitoring.sh](deploy-monitoring.sh) | Prometheus 监控栈一键部署（8 步，仪表盘 JSON 内嵌，幂等） |
 | [deploy-k8s-openstack.sh](deploy-k8s-openstack.sh) | 创建 3 台虚拟机并部署 Kubernetes 集群（9 步） |
+| [platform/deploy-platform.sh](platform/deploy-platform.sh) | CloudOps 云管平台一键部署（6 步：主机 Agent → 同步代码到 master → apply 到 K8s → NodePort 映射 → 健康检查；`--sync-only` 仅同步并重启） |
 
 分步脚本与辅助工具见 [`scripts/`](scripts/)（含 `gen_architecture.py`、`gen_grafana_dashboard.py`、`fip-nat.sh`、`scripts/k8s/*` 等）。K8s 集群建好后可继续执行：
 
@@ -58,8 +62,12 @@
 ├── k8s-admin-local.conf         # 本地 kubeconfig（走 192.168.43.5:16443）
 ├── k8s_key.pub                  # K8s 节点 SSH 公钥（私钥不入库）
 ├── rsh.py / rup.py              # paramiko 远程执行 / 上传工具
+├── platform/                    # CloudOps 云管平台（backend/ frontend/ k8s/ deploy-platform.sh）
 └── scripts/                     # 分步部署脚本与校验/生成工具
-    └── k8s/                     # cloud-init userdata 与节点初始化脚本
+    ├── k8s/                     # cloud-init userdata 与节点初始化脚本
+    ├── test_platform_api.py     # 平台 API 只读冒烟测试
+    ├── test_platform_flows.py   # 平台端到端写操作测试
+    └── ui_check.js              # 无头 Chrome 页面渲染检查
 ```
 
 ## 说明与注意

@@ -1,0 +1,15 @@
+[Unit]
+Description=CloudOps Host Agent (I/S 层采集与管理代理)
+After=network.target mariadb.service rabbitmq-server.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/cloudops-agent/agent.py
+Restart=always
+RestartSec=3
+Environment=AGENT_PORT=9199
+Environment=AGENT_TOKEN=cloudops-agent-2026
+Environment=BACKUP_DIR=/data/backup
+
+[Install]
+WantedBy=multi-user.target

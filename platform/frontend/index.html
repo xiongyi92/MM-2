@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudOps 云管平台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="login-page" class="login-page" style="display:none">
+  <div class="login-card">
+    <div class="login-logo"><span class="logo-mark">CO</span></div>
+    <h1>CloudOps 云管平台</h1>
+    <p class="login-sub">I 层 OpenStack · P 层 Kubernetes · S 层服务与中间件</p>
+    <form id="login-form" autocomplete="off">
+      <label class="field"><span>用户名</span><input id="login-user" type="text" value="admin" autocomplete="username"></label>
+      <label class="field"><span>密码</span><input id="login-pass" type="password" value="" autocomplete="current-password" placeholder="请输入密码"></label>
+      <div id="login-err" class="login-err"></div>
+      <button type="submit" class="btn btn-primary btn-block" id="login-btn">登 录</button>
+    </form>
+    <div class="login-foot">CloudOps Platform v1.0 · 运行于 Kubernetes</div>
+  </div>
+</div>
+
+<div id="app" class="app" style="display:none">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo-mark">CO</span>
+      <div><div class="brand-name">CloudOps</div><div class="brand-sub">云管平台</div></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="side-host"><span class="dot dot-ok"></span> 192.168.43.5</div>
+      <div class="side-ver">v1.0.0 · K8s</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2 id="page-title">总览</h2>
+        <span id="page-sub" class="page-sub"></span>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost btn-sm" id="btn-refresh" title="刷新当前页面">↻ 刷新</button>
+        <span class="user-chip"><span class="avatar">A</span><span id="user-name">admin</span></span>
+        <button class="btn btn-ghost btn-sm" id="btn-logout">退出</button>
+      </div>
+    </header>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+
+<div id="toast-wrap" class="toast-wrap"></div>
+<div id="modal-root"></div>
+
+<script src="/static/core.js"></script>
+<script src="/static/views-main.js"></script>
+<script src="/static/views-iaas.js"></script>
+<script src="/static/views-paas.js"></script>
+<script src="/static/views-saas.js"></script>
+<script src="/static/views-ops.js"></script>
+<script src="/static/views-pipe.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
