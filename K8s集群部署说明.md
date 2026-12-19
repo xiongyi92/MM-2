@@ -77,6 +77,42 @@ curl http://192.168.43.5:30080/      # 本地或主机均可，返回 Welcome to
 
 - NodePort 映射：`192.168.43.5:30080` → `192.168.100.101:30080`。
 
+### 4. Kubernetes Dashboard（Web 控制台）
+
+官方 **Kubernetes Dashboard v2.7.0** 部署在 `kubernetes-dashboard` 命名空间，Service 改为 NodePort `30443`，并映射到主机：
+
+| 项目 | 值 |
+|---|---|
+| 访问地址 | https://192.168.43.5:30443/ （自签证书，浏览器首次提示不安全，选"继续访问"即可） |
+| 登录方式 | **Token 登录**：粘贴 `k8s-dashboard-token.txt` 中的 JWT |
+| 账号 | ServiceAccount `kubernetes-dashboard/admin-user`，绑定 `cluster-admin`，Token 有效期 1 年 |
+| 端口映射 | `192.168.43.5:30443` → `192.168.100.101:30443`（`fip-nat.sh` 已记录，重启自动重放） |
+| Pod | `kubernetes-dashboard`（1/1）、`dashboard-metrics-scraper`（1/1）；另有 `kube-system/metrics-server` v0.7.1（1/1） |
+
+- **资源指标**：额外部署了 `metrics-server` v0.7.1（镜像 `registry.aliyuncs.com/google_containers/metrics-server:v0.7.1`，参数含 `--kubelet-insecure-tls`），Dashboard 里的 CPU/内存曲线以及 `kubectl top nodes|pods` 均来自它；API 注册对象 `v1beta1.metrics.k8s.io` 已 Available。
+- **重新生成 Token**（主机上执行）：
+
+  ```bash
+  kubectl -n kubernetes-dashboard create token admin-user --duration=8760h
+  ```
+
+- **重新安装**（幂等，对应 `scripts/k8s/` 下同名脚本）：
+
+  ```bash
+  bash /root/k8s/install-dashboard.sh               # Dashboard 清单 + NodePort + admin-user + Token + 端口映射
+  kubectl apply -f /root/k8s/metrics-server.yaml    # metrics-server
+  ```
+
+- **常用检查**：
+
+  ```bash
+  kubectl -n kubernetes-dashboard get pods,svc -o wide
+  kubectl -n kubernetes-dashboard logs deploy/kubernetes-dashboard --tail=20
+  kubectl top nodes
+  ```
+
+- 说明：Dashboard 清单 `recommended.yaml` 经 `gh-proxy.com` 从 GitHub 下载；镜像 `kubernetesui/dashboard:v2.7.0`、`kubernetesui/metrics-scraper:v1.0.8` 经 containerd 的 `docker.m.daocloud.io` 加速拉取。Token 文件不入公开仓库（`.gitignore` 已忽略 `k8s-dashboard-token.txt`）。
+
 ---
 
 ## 三、部署架构与流程
@@ -199,6 +235,9 @@ kubectl delete -f /root/web-demo.yaml   # 在 master 上，或 kubectl delete de
 | `scripts/k8s/common.sh` | 节点通用初始化脚本 |
 | `scripts/k8s/fix-containerd.sh` | containerd 2.x 配置修正脚本（sandbox 镜像 + 镜像加速） |
 | `scripts/k8s/master-init.sh` | master 上 kubeadm init 脚本 |
+| `scripts/k8s/install-dashboard.sh` | Kubernetes Dashboard v2.7.0 部署脚本（NodePort 30443 + admin-user + Token） |
+| `scripts/k8s/metrics-server.yaml` | metrics-server v0.7.1 清单（含 RBAC 与 APIService） |
+| `k8s-dashboard-token.txt` | Dashboard 登录 Token（本地保存，已加入 `.gitignore`，不入库） |
 | `scripts/migrate-var-storage.sh` | `/var` → `/data` 存储迁移脚本 |
 
 主机 `192.168.43.5` 上对应副本：`/root/deploy-k8s-openstack.sh`、`/root/K8s集群部署说明.md`、`/root/kubeconfig`、`/root/k8s/`（userdata、common.sh、kube-flannel.yml、日志）。

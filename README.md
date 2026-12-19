@@ -12,11 +12,13 @@
 | 平台依赖 | MariaDB 10.5.24、RabbitMQ 3.9.23、Memcached 1.6.22、Open vSwitch 3.2.1、httpd 2.4.58 | — |
 | 虚拟化 | libvirt 9.10 + QEMU（TCG 纯软件模拟，无 KVM） | — |
 | 容器平台 / PaaS | Kubernetes（kubeadm）、containerd、Flannel、CoreDNS | K8s v1.30.14 / containerd 2.2.1 / Flannel v0.25.5 |
+| 集群控制台 | Kubernetes Dashboard（NodePort 30443，Token 登录）、metrics-server | v2.7.0 / v0.7.1 |
 | 可观测性 | Prometheus、Grafana、Alertmanager、openstack-exporter、node_exporter、blackbox_exporter | 2.53.3 / 9.2.10 / 0.26.0 / v1.7.0 / 1.7.0 / 0.24.0 |
 
 - **虚拟机（mm-2 项目）**：`k8s-master`（192.168.100.101）、`k8s-worker1`（192.168.100.102）、`k8s-worker2`（192.168.100.103），规格 2 vCPU / 2 GB / 20 GB，Ubuntu 24.04.5 LTS。
 - **网络**：provider 扁平网 192.168.100.0/24（OVS br-ex）、租户 VXLAN 10.0.0.0/24、Pod CIDR 10.244.0.0/16、Service CIDR 10.96.0.0/12；主机 `192.168.43.5` 通过 `fip-nat.sh` 做端口映射（2223-2225 SSH、16443→6443、30080→NodePort）。
 - **示例应用**：`web` Deployment（nginx:alpine ×2）+ NodePort 30080。
+- **Kubernetes Dashboard**：https://192.168.43.5:30443/ （Token 登录，`admin-user` 绑定 `cluster-admin`；`metrics-server` 提供 CPU/内存指标）。Token 通过 `kubectl -n kubernetes-dashboard create token admin-user --duration=8760h` 获取，不随仓库分发。
 - **监控**：14 个抓取目标全部 UP、3 个规则组共 10 条告警规则、2 套 Grafana 仪表盘（自建 `openstack-aio` 29 面板 + Node Exporter Full）。
 
 ## 文档
@@ -37,7 +39,12 @@
 | [deploy-monitoring.sh](deploy-monitoring.sh) | Prometheus 监控栈一键部署（8 步，仪表盘 JSON 内嵌，幂等） |
 | [deploy-k8s-openstack.sh](deploy-k8s-openstack.sh) | 创建 3 台虚拟机并部署 Kubernetes 集群（9 步） |
 
-分步脚本与辅助工具见 [`scripts/`](scripts/)（含 `gen_architecture.py`、`gen_grafana_dashboard.py`、`fip-nat.sh`、`scripts/k8s/*` 等）。
+分步脚本与辅助工具见 [`scripts/`](scripts/)（含 `gen_architecture.py`、`gen_grafana_dashboard.py`、`fip-nat.sh`、`scripts/k8s/*` 等）。K8s 集群建好后可继续执行：
+
+| 脚本 | 说明 |
+|---|---|
+| [`scripts/k8s/install-dashboard.sh`](scripts/k8s/install-dashboard.sh) | 部署 Kubernetes Dashboard v2.7.0（NodePort 30443 + admin-user + Token + 端口映射） |
+| [`scripts/k8s/metrics-server.yaml`](scripts/k8s/metrics-server.yaml) | metrics-server v0.7.1（`kubectl apply -f`），为 Dashboard 与 `kubectl top` 提供指标 |
 
 ## 目录结构
 
