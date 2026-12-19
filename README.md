@@ -14,7 +14,7 @@
 | 容器平台 / PaaS | Kubernetes（kubeadm）、containerd、Flannel、CoreDNS | K8s v1.30.14 / containerd 2.2.1 / Flannel v0.25.5 |
 | 集群控制台 | Kubernetes Dashboard（NodePort 30443，Token 登录）、metrics-server | v2.7.0 / v0.7.1 |
 | 可观测性 | Prometheus、Grafana、Alertmanager、openstack-exporter、node_exporter、blackbox_exporter | 2.53.3 / 9.2.10 / 0.26.0 / v1.7.0 / 1.7.0 / 0.24.0 |
-| 云管平台 | CloudOps（Python 3.12 标准库后端 + 原生 JS 前端，部署在 K8s `cloudops` 命名空间） | — |
+| 云管平台 | CloudOps（Python 3.12 标准库后端 + Vue 3 / Vite 前端，部署在 K8s `cloudops` 命名空间） | — |
 
 - **虚拟机（mm-2 项目）**：`k8s-master`（192.168.100.101）、`k8s-worker1`（192.168.100.102）、`k8s-worker2`（192.168.100.103），规格 2 vCPU / 2 GB / 20 GB，Ubuntu 24.04.5 LTS。
 - **网络**：provider 扁平网 192.168.100.0/24（OVS br-ex）、租户 VXLAN 10.0.0.0/24、Pod CIDR 10.244.0.0/16、Service CIDR 10.96.0.0/12；主机 `192.168.43.5` 通过 `fip-nat.sh` 做端口映射（2223-2225 SSH、16443→6443、30080→NodePort）。
@@ -62,7 +62,7 @@
 ├── k8s-admin-local.conf         # 本地 kubeconfig（走 192.168.43.5:16443）
 ├── k8s_key.pub                  # K8s 节点 SSH 公钥（私钥不入库）
 ├── rsh.py / rup.py              # paramiko 远程执行 / 上传工具
-├── platform/                    # CloudOps 云管平台（backend/ frontend/ k8s/ deploy-platform.sh）
+├── platform/                    # CloudOps 云管平台（backend/ 后端、frontend/ Vue 3 + Vite 前端、k8s/ 清单、deploy-platform.sh）
 └── scripts/                     # 分步部署脚本与校验/生成工具
     ├── k8s/                     # cloud-init userdata 与节点初始化脚本
     ├── test_platform_api.py     # 平台 API 只读冒烟测试

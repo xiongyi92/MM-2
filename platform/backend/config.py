@@ -37,4 +37,5 @@ SESSION_TTL = int(_env("SESSION_TTL", str(24 * 3600)))
 SAMPLE_INTERVAL = int(_env("SAMPLE_INTERVAL", "30"))
 SAMPLE_RETENTION_HOURS = int(_env("SAMPLE_RETENTION_HOURS", "48"))
 LISTEN_PORT = int(_env("LISTEN_PORT", "8080"))
-FRONTEND_DIR = _env("FRONTEND_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend"))
+# 前端为 Vue 3 + Vite 工程，后端托管其构建产物 dist/ 目录
+FRONTEND_DIR = _env("FRONTEND_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist"))

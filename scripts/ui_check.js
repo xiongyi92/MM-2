@@ -80,6 +80,66 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       });
       console.log(p, JSON.stringify(info.result && info.result.result && info.result.result.value));
     }
+    // ---------- 交互检查（Vue 组件：Tab / 弹窗 / 表单 / 图表 hover）----------
+    const evalJs = async (expression, wait = 300) => {
+      const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+      await sleep(wait);
+      return r.result && r.result.result && r.result.result.value;
+    };
+    const goto = async p => { await evalJs(`location.hash = '#/${p}'`, 2600); };
+    const clickText = async (sel, text) => evalJs(`(function(){const el=[...document.querySelectorAll(${JSON.stringify(sel)})].find(x=>x.textContent.trim()===${JSON.stringify(text)});if(el){el.click();return true;}return false;})()`, 1800);
+    const closeModal = async () => evalJs(`(function(){const b=document.querySelector('.modal-x');if(b){b.click();return true;}return false;})()`, 400);
+    const modalTitle = () => evalJs(`(function(){const h=document.querySelector('.modal .modal-head h3');return h?h.textContent:null;})()`, 50);
+
+    const checks = {};
+    await goto('paas/workloads');
+    await clickText('.tab', 'Pod');
+    checks.workloadsPodTab = await evalJs(`document.getElementById('content').innerText.includes('Pod IP')`, 50);
+    await clickText('.tab', 'Deployment');
+    await evalJs(`document.querySelector('[data-dact="scale"]').click()`, 500);
+    checks.scaleModal = await modalTitle();
+    await closeModal();
+    checks.modalClosed = await evalJs(`!document.querySelector('.modal-mask')`, 50);
+
+    await goto('saas/middleware');
+    await clickText('.tab', 'Memcached');
+    checks.mwMemcached = await evalJs(`document.getElementById('content').innerText.includes('缓存对象')`, 50);
+    await clickText('.tab', 'Open vSwitch');
+    checks.mwOvs = await evalJs(`document.getElementById('content').innerText.includes('Open vSwitch 网桥')`, 50);
+    await clickText('.tab', '系统服务');
+    checks.mwServices = await evalJs(`document.getElementById('content').innerText.includes('主机系统服务')`, 50);
+    await clickText('.tab', 'RabbitMQ');
+    await evalJs(`(function(){const b=[...document.querySelectorAll('#content button')].find(x=>x.textContent.includes('创建队列'));b.click();})()`, 500);
+    checks.queueModal = await modalTitle();
+    await closeModal();
+
+    await goto('pipelines');
+    await evalJs(`document.querySelector('[data-run]').click()`, 2200);
+    checks.runModal = await modalTitle();
+    checks.runTimeline = await evalJs(`document.querySelectorAll('.modal .tl-item').length`, 50);
+    await closeModal();
+
+    await goto('iaas/servers');
+    await evalJs(`(function(){const b=[...document.querySelectorAll('#content button')].find(x=>x.textContent.includes('创建虚拟机'));b.click();})()`, 1200);
+    checks.createVmModal = await modalTitle();
+    checks.createVmFields = await evalJs(`document.querySelectorAll('.modal .form-grid .field').length`, 50);
+    await closeModal();
+
+    await goto('alerts');
+    await evalJs(`document.querySelector('[data-sil]').click()`, 500);
+    checks.silenceModal = await modalTitle();
+    await closeModal();
+
+    await goto('iaas/resources');
+    await clickText('.tab', '配额');
+    checks.quotaTab = await evalJs(`document.getElementById('content').innerText.includes('计算（Nova）配额')`, 50);
+
+    await goto('monitor');
+    await evalJs(`(function(){const s=document.querySelector('#content svg');const r=s.getBoundingClientRect();s.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+r.width*0.5,clientY:r.top+r.height*0.5,bubbles:true}));return true;})()`, 300);
+    checks.chartTooltip = await evalJs(`(function(){const t=document.querySelector('.chart-tip');return t&&t.style.display==='block'?t.innerText.replace(/\\s+/g,' ').slice(0,40):null;})()`, 50);
+
+    console.log('interactions:', JSON.stringify(checks, null, 1));
+
     const errs = events.filter(e => e.method === 'Runtime.exceptionThrown' ||
       (e.method === 'Log.entryAdded' && e.params.entry.level === 'error') ||
       (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error'));

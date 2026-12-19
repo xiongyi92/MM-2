@@ -5,3 +5,4 @@ downloads/chrome-profile/
 __pycache__/
 *.pyc
 k8s-dashboard-token.txt
+platform/frontend/node_modules/

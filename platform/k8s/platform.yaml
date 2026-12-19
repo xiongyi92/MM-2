@@ -89,7 +89,7 @@ spec:
         - name: PLATFORM_PASS
           value: "Xiong123456"
         - name: FRONTEND_DIR
-          value: "/app/frontend"
+          value: "/app/frontend/dist"
         resources:
           requests:
             cpu: 50m

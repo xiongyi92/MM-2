@@ -40,9 +40,10 @@ if [ "$SYNC_ONLY" = "0" ]; then
 fi
 
 log "[3/6] 同步平台代码到 master 节点（/opt/cloudops/app）..."
+[ -f "$PLATFORM_DIR/frontend/dist/index.html" ] || { echo "缺少前端构建产物 $PLATFORM_DIR/frontend/dist/index.html，请先在 platform/frontend 执行 npm install && npm run build"; exit 1; }
 ssh $SSH_OPTS root@$MASTER_IP "mkdir -p /opt/cloudops/app /opt/cloudops/data"
-tar -C "$PLATFORM_DIR" -czf - backend frontend k8s | ssh $SSH_OPTS root@$MASTER_IP "rm -rf /opt/cloudops/app/backend /opt/cloudops/app/frontend; tar -xzf - -C /opt/cloudops/app"
-ssh $SSH_OPTS root@$MASTER_IP "ls /opt/cloudops/app/backend/server.py /opt/cloudops/app/frontend/index.html >/dev/null"
+tar --exclude=node_modules -C "$PLATFORM_DIR" -czf - backend frontend k8s | ssh $SSH_OPTS root@$MASTER_IP "rm -rf /opt/cloudops/app/backend /opt/cloudops/app/frontend; tar -xzf - -C /opt/cloudops/app"
+ssh $SSH_OPTS root@$MASTER_IP "ls /opt/cloudops/app/backend/server.py /opt/cloudops/app/frontend/dist/index.html >/dev/null"
 
 if [ "$SYNC_ONLY" = "1" ]; then
   log "[sync] 重启平台 Deployment 使新代码生效..."

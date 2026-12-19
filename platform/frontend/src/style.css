@@ -335,3 +335,5 @@ select option { background: #0e1c33; color: var(--text); }
 .mb-0 { margin-bottom: 0; }
 .flex { display: flex; align-items: center; gap: 8px; }
 .flex-wrap { flex-wrap: wrap; }
+
+.cell-html { display: contents; }
