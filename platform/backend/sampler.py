@@ -7,10 +7,15 @@ import traceback
 
 import agent_client
 import config
+import notify
 import prom_client
 import settings
 import store
 from util import http_json, log, now_ts
+
+# 已通知过的告警指纹（避免每轮采样重复发送）
+_notified_fps = set()
+_Alert_INIT = False
 
 SAMPLE_METRICS = [
     "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap",
@@ -77,10 +82,26 @@ def sample_once():
     except Exception as e:
         errors.append("memcached: %s" % e)
 
-    # 告警历史
+    # 告警历史 + 通知
     try:
         alerts = prom_client.am_alerts()
         store.upsert_alert_history(alerts)
+        global _Alert_INIT, _notified_fps
+        firing = [a for a in alerts if str(a.get("status", "firing")).lower() == "firing"]
+        cur = {a.get("fingerprint") or a.get("alertname") for a in firing}
+        if not _Alert_INIT:
+            # 首次采样建立基线，不重复通知启动前已有的告警
+            _notified_fps = set(cur)
+            _Alert_INIT = True
+        else:
+            fresh = [a for a in firing if (a.get("fingerprint") or a.get("alertname")) not in _notified_fps]
+            for a in fresh[:20]:
+                sev = a.get("severity", "warning")
+                sev = sev if sev in ("critical", "warning", "info") else "warning"
+                notify.fire("alert.firing", "告警触发：%s" % a.get("alertname"),
+                            "%s\n实例：%s\n级别：%s" % (a.get("summary", ""), a.get("instance", ""), sev), sev)
+            # 恢复的告警从集合移除，便于再次触发时通知
+            _notified_fps = set(cur)
     except Exception as e:
         errors.append("alerts: %s" % e)
 

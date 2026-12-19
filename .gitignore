@@ -3,6 +3,7 @@ k8s_key
 config/k8s_key
 # 临时与缓存
 downloads/chrome-profile/
+downloads/chrome-profile-ks/
 __pycache__/
 *.pyc
 k8s-dashboard-token.txt

@@ -76,6 +76,60 @@ CREATE TABLE IF NOT EXISTS service_bindings(
   service_id INTEGER, project TEXT, alias TEXT DEFAULT '',
   created_at TEXT
 );
+-- ===== KubeSphere 风格增强：项目空间 / 用户角色 / 通知 =====
+CREATE TABLE IF NOT EXISTS workspaces(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE, display_name TEXT DEFAULT '',
+  description TEXT DEFAULT '', status TEXT DEFAULT 'active',
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS projects(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  workspace_id INTEGER, name TEXT NOT NULL, display_name TEXT DEFAULT '',
+  namespace TEXT DEFAULT '', description TEXT DEFAULT '',
+  status TEXT DEFAULT 'active', quota TEXT DEFAULT '{}',
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS project_members(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project_id INTEGER, user_id INTEGER, role TEXT DEFAULT 'viewer',
+  created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS users(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE, display_name TEXT DEFAULT '',
+  email TEXT DEFAULT '', password_hash TEXT NOT NULL,
+  status TEXT DEFAULT 'active', is_admin INTEGER DEFAULT 0,
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS roles(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE, display_name TEXT DEFAULT '',
+  description TEXT DEFAULT '', permissions TEXT DEFAULT '[]',
+  builtin INTEGER DEFAULT 0, created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS role_bindings(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER, role_id INTEGER, scope TEXT DEFAULT 'platform',
+  scope_id INTEGER DEFAULT 0, created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS notification_channels(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, type TEXT NOT NULL, config TEXT DEFAULT '{}',
+  enabled INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS notification_rules(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, event TEXT NOT NULL, severity TEXT DEFAULT '',
+  channel_ids TEXT DEFAULT '[]', enabled INTEGER DEFAULT 1,
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS notification_history(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel_id INTEGER, channel_name TEXT DEFAULT '', event TEXT DEFAULT '',
+  subject TEXT DEFAULT '', content TEXT DEFAULT '', status TEXT DEFAULT 'ok',
+  error TEXT DEFAULT '', sent_at TEXT
+);
 """
 
 # 配置表（仅本地 SQLite）
@@ -107,7 +161,9 @@ MIGRATIONS_MYSQL = {
 
 # 需要迁移的业务表（顺序即外键无关：均为独立表）
 DATA_TABLES = ["pipelines", "pipeline_runs", "pipeline_steps", "app_versions", "audit_logs",
-               "metric_samples", "alert_history", "sessions", "service_instances", "service_bindings"]
+               "metric_samples", "alert_history", "sessions", "service_instances", "service_bindings",
+               "workspaces", "projects", "project_members", "users", "roles", "role_bindings",
+               "notification_channels", "notification_rules", "notification_history"]
 # 采样表数据量大且可重新采集，迁移时只保留最近 N 行
 SAMPLE_MIGRATE_ROWS = 20000
 
@@ -180,6 +236,76 @@ CREATE TABLE IF NOT EXISTS service_instances(
 CREATE TABLE IF NOT EXISTS service_bindings(
   id INT AUTO_INCREMENT PRIMARY KEY,
   service_id INT, project VARCHAR(128), alias VARCHAR(128) DEFAULT '', created_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "workspaces": """
+CREATE TABLE IF NOT EXISTS workspaces(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL UNIQUE, display_name VARCHAR(255) DEFAULT '',
+  description VARCHAR(512) DEFAULT '', status VARCHAR(32) DEFAULT 'active',
+  created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "projects": """
+CREATE TABLE IF NOT EXISTS projects(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  workspace_id INT, name VARCHAR(255) NOT NULL, display_name VARCHAR(255) DEFAULT '',
+  namespace VARCHAR(128) DEFAULT '', description VARCHAR(512) DEFAULT '',
+  status VARCHAR(32) DEFAULT 'active', quota MEDIUMTEXT,
+  created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "project_members": """
+CREATE TABLE IF NOT EXISTS project_members(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  project_id INT, user_id INT, role VARCHAR(32) DEFAULT 'viewer', created_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "users": """
+CREATE TABLE IF NOT EXISTS users(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(128) NOT NULL UNIQUE, display_name VARCHAR(255) DEFAULT '',
+  email VARCHAR(255) DEFAULT '', password_hash VARCHAR(128) NOT NULL,
+  status VARCHAR(32) DEFAULT 'active', is_admin INT DEFAULT 0,
+  created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "roles": """
+CREATE TABLE IF NOT EXISTS roles(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(128) NOT NULL UNIQUE, display_name VARCHAR(255) DEFAULT '',
+  description VARCHAR(512) DEFAULT '', permissions MEDIUMTEXT,
+  builtin INT DEFAULT 0, created_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "role_bindings": """
+CREATE TABLE IF NOT EXISTS role_bindings(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT, role_id INT, scope VARCHAR(32) DEFAULT 'platform',
+  scope_id INT DEFAULT 0, created_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "notification_channels": """
+CREATE TABLE IF NOT EXISTS notification_channels(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL, type VARCHAR(32) NOT NULL, config MEDIUMTEXT,
+  enabled INT DEFAULT 1, created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "notification_rules": """
+CREATE TABLE IF NOT EXISTS notification_rules(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL, event VARCHAR(64) NOT NULL, severity VARCHAR(32) DEFAULT '',
+  channel_ids MEDIUMTEXT, enabled INT DEFAULT 1,
+  created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "notification_history": """
+CREATE TABLE IF NOT EXISTS notification_history(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  channel_id INT, channel_name VARCHAR(255) DEFAULT '', event VARCHAR(64) DEFAULT '',
+  subject VARCHAR(512) DEFAULT '', content MEDIUMTEXT, status VARCHAR(32) DEFAULT 'ok',
+  error VARCHAR(512) DEFAULT '', sent_at VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """,
 }

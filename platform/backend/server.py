@@ -17,15 +17,20 @@ for _p in ("/app/pylibs", os.path.join(os.path.dirname(os.path.dirname(os.path.a
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 
+import applications
 import bundles
 import config
+import iam
 import k8s_ext
+import logcenter
+import notify
 import pipelines
 import prom_client
 import sampler
 import services
 import settings
 import store
+import workspaces
 from agent_client import get as agent_get, post as agent_post
 from k8s_client import get_k8s
 from os_client import os_client
@@ -101,12 +106,15 @@ def api_health(ctx):
 @route("POST", "/api/login")
 def api_login(ctx):
     b = ctx["body"]
-    if b.get("username") != config.PLATFORM_USER or b.get("password") != config.PLATFORM_PASS:
+    username = str(b.get("username", ""))
+    password = str(b.get("password", ""))
+    u = iam.authenticate(username, password)
+    if not u:
         raise ApiError("用户名或密码错误")
     token = secrets.token_hex(24)
-    store.create_session(token, config.PLATFORM_USER)
-    store.audit(config.PLATFORM_USER, "登录平台", "platform", "登录成功")
-    return {"token": token, "user": config.PLATFORM_USER}
+    store.create_session(token, u["username"])
+    store.audit(u["username"], "登录平台", "platform", "登录成功")
+    return {"token": token, "user": u["username"], "profile": u}
 
 
 @route("POST", "/api/logout")
@@ -117,7 +125,17 @@ def api_logout(ctx):
 
 @route("GET", "/api/me")
 def api_me(ctx):
-    return {"user": ctx["user"]}
+    u = store.query_one("SELECT * FROM users WHERE username=?", (ctx["user"],))
+    roles = []
+    if u:
+        roles = [r["name"] for r in store.query(
+            "SELECT r.name FROM role_bindings b JOIN roles r ON r.id=b.role_id WHERE b.user_id=?", (u["id"],))]
+    return {
+        "user": ctx["user"],
+        "display_name": u["display_name"] if u else ctx["user"],
+        "is_admin": bool(u["is_admin"]) if u else False,
+        "roles": roles,
+    }
 
 
 # ==================== 总览 ====================
@@ -764,6 +782,7 @@ def system_db_switch(ctx):
         raise ApiError(str(e))
     except Exception as e:
         raise ApiError("切换失败: %s" % str(e)[:300])
+    iam.init()  # 新后端补种内置角色与管理员账号
     store.audit(ctx["user"], "切换平台数据后端", name, json.dumps(res, ensure_ascii=False)[:300])
     return res
 
@@ -1334,6 +1353,229 @@ def api_services_unbind(ctx, iid):
     return services.unbind_project(int(iid), ctx["body"].get("project", ""), ctx["user"])
 
 
+# ==================== 用户与角色（RBAC）====================
+@route("GET", "/api/users")
+def api_users_list(ctx):
+    return iam.list_users()
+
+
+@route("POST", "/api/users")
+def api_users_create(ctx):
+    return iam.create_user(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/users/(?P<uid>\\d+)")
+def api_users_update(ctx, uid):
+    return iam.update_user(int(uid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/users/(?P<uid>\\d+)")
+def api_users_delete(ctx, uid):
+    return iam.delete_user(int(uid), ctx["user"])
+
+
+@route("GET", "/api/roles")
+def api_roles_list(ctx):
+    return {"roles": iam.list_roles(), "permissions": iam.permissions_catalog()}
+
+
+@route("POST", "/api/roles")
+def api_roles_create(ctx):
+    return iam.create_role(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/roles/(?P<rid>\\d+)")
+def api_roles_update(ctx, rid):
+    return iam.update_role(int(rid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/roles/(?P<rid>\\d+)")
+def api_roles_delete(ctx, rid):
+    return iam.delete_role(int(rid), ctx["user"])
+
+
+# ==================== 多租户项目空间 ====================
+@route("GET", "/api/workspaces/stats")
+def api_ws_stats(ctx):
+    return workspaces.stats()
+
+
+@route("GET", "/api/workspaces")
+def api_ws_list(ctx):
+    return workspaces.list_workspaces()
+
+
+@route("POST", "/api/workspaces")
+def api_ws_create(ctx):
+    return workspaces.create_workspace(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/workspaces/(?P<wid>\\d+)")
+def api_ws_update(ctx, wid):
+    return workspaces.update_workspace(int(wid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/workspaces/(?P<wid>\\d+)")
+def api_ws_delete(ctx, wid):
+    return workspaces.delete_workspace(int(wid), ctx["user"])
+
+
+@route("GET", "/api/projects")
+def api_proj_list(ctx):
+    wid = ctx["query"].get("workspace_id", [""])[0]
+    return workspaces.list_projects(int(wid) if wid else None)
+
+
+@route("GET", "/api/projects/(?P<pid>\\d+)")
+def api_proj_get(ctx, pid):
+    p = workspaces.get_project(int(pid))
+    if not p:
+        raise ApiError("项目不存在")
+    return p
+
+
+@route("POST", "/api/projects")
+def api_proj_create(ctx):
+    return workspaces.create_project(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/projects/(?P<pid>\\d+)")
+def api_proj_update(ctx, pid):
+    return workspaces.update_project(int(pid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/projects/(?P<pid>\\d+)")
+def api_proj_delete(ctx, pid):
+    return workspaces.delete_project(int(pid), ctx["user"])
+
+
+@route("POST", "/api/projects/(?P<pid>\\d+)/members")
+def api_proj_member_add(ctx, pid):
+    return workspaces.add_member(int(pid), ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/projects/members/(?P<mid>\\d+)")
+def api_proj_member_update(ctx, mid):
+    return workspaces.update_member(int(mid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/projects/members/(?P<mid>\\d+)")
+def api_proj_member_remove(ctx, mid):
+    return workspaces.remove_member(int(mid), ctx["user"])
+
+
+@route("POST", "/api/projects/(?P<pid>\\d+)/quota/apply")
+def api_proj_quota_apply(ctx, pid):
+    try:
+        return workspaces.apply_quota(int(pid), ctx["user"])
+    except Exception as e:
+        raise ApiError("下发配额失败：%s" % str(e)[:300])
+
+
+# ==================== 统一日志中心 ====================
+@route("GET", "/api/logs/sources")
+def api_log_sources(ctx):
+    return logcenter.SOURCES
+
+
+@route("GET", "/api/logs/targets")
+def api_log_targets(ctx):
+    return logcenter.container_targets()
+
+
+@route("GET", "/api/logs/query")
+def api_log_query(ctx):
+    q = ctx["query"]
+    def gv(k, d=""):
+        return q.get(k, [d])[0]
+    return logcenter.query(
+        source=gv("source", "all"), keyword=gv("keyword"), level=gv("level", "all"),
+        since=gv("since"), limit=int(gv("limit", "200")), ns=gv("ns"), pod=gv("pod"),
+        container=gv("container"), db_type=gv("db_type", "error"), tail=int(gv("tail", "200")))
+
+
+# ==================== 通知管理 ====================
+@route("GET", "/api/notifications/catalog")
+def api_notify_catalog(ctx):
+    return notify.catalog()
+
+
+@route("GET", "/api/notifications/stats")
+def api_notify_stats(ctx):
+    return notify.stats()
+
+
+@route("GET", "/api/notifications/channels")
+def api_notify_channels(ctx):
+    return notify.list_channels()
+
+
+@route("POST", "/api/notifications/channels")
+def api_notify_channel_create(ctx):
+    return notify.create_channel(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/notifications/channels/(?P<cid>\\d+)")
+def api_notify_channel_update(ctx, cid):
+    return notify.update_channel(int(cid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/notifications/channels/(?P<cid>\\d+)")
+def api_notify_channel_delete(ctx, cid):
+    return notify.delete_channel(int(cid), ctx["user"])
+
+
+@route("POST", "/api/notifications/channels/(?P<cid>\\d+)/test")
+def api_notify_channel_test(ctx, cid):
+    return notify.test_channel(int(cid), ctx["user"])
+
+
+@route("GET", "/api/notifications/rules")
+def api_notify_rules(ctx):
+    return notify.list_rules()
+
+
+@route("POST", "/api/notifications/rules")
+def api_notify_rule_create(ctx):
+    return notify.create_rule(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/notifications/rules/(?P<rid>\\d+)")
+def api_notify_rule_update(ctx, rid):
+    return notify.update_rule(int(rid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/notifications/rules/(?P<rid>\\d+)")
+def api_notify_rule_delete(ctx, rid):
+    return notify.delete_rule(int(rid), ctx["user"])
+
+
+@route("GET", "/api/notifications/history")
+def api_notify_history(ctx):
+    return notify.history(int(ctx["query"].get("limit", ["100"])[0]))
+
+
+# ==================== 应用视角管理 ====================
+@route("GET", "/api/applications")
+def api_apps_list(ctx):
+    return applications.list_applications(
+        ns=ctx["query"].get("ns", [""])[0] or None,
+        project=ctx["query"].get("project", [""])[0] or None)
+
+
+@route("GET", "/api/applications/stats")
+def api_apps_stats(ctx):
+    return applications.stats()
+
+
+@route("GET", "/api/applications/(?P<ns>[^/]+)/(?P<name>[^/]+)")
+def api_apps_get(ctx, ns, name):
+    a = applications.get_application(ns, name)
+    if not a:
+        raise ApiError("应用不存在")
+    return a
+
+
 # ==================== HTTP 分发 ====================
 class Handler(BaseHTTPRequestHandler):
     server_version = "CloudOps/1.0"
@@ -1418,6 +1660,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send_json(401, {"code": 401, "msg": "未登录或登录已过期"})
             ctx = {"user": user, "token": token, "body": body, "query": query, "raw": raw_body,
                    "headers": self.headers, "client": self.client_address[0] if self.client_address else ""}
+            # RBAC 权限校验：仅对已定义权限点的接口拦截
+            required = iam.required_permission(path, method)
+            if required and not iam.has_permission(user, required):
+                return self._send_json(200, {"code": 1, "msg": "权限不足：需要「%s」权限" % required})
             for m, rx, fn in ROUTES:
                 if m != method:
                     continue
@@ -1466,6 +1712,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     store.query("SELECT 1")
+    iam.init()
     settings.invalidate()
     try:
         # 启动时：按 settings 中的告警规则写一次规则文件（保持与 Prometheus 同步）

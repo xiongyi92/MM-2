@@ -313,6 +313,17 @@ def _exec(run_id, p, params=None):
 
 def _finish_run(run_id, status):
     store.execute("UPDATE pipeline_runs SET status=?, finished_at=? WHERE id=?", (status, now_str(), run_id))
+    # 通知：流水线成功/失败
+    try:
+        import notify
+        r = store.query_one("SELECT pipeline_name,app,namespace FROM pipeline_runs WHERE id=?", (run_id,))
+        if r and status in ("success", "failed"):
+            ev = "pipeline.%s" % status
+            notify.fire(ev, "流水线%s：%s" % ("成功" if status == "success" else "失败", r["pipeline_name"]),
+                        "应用：%s/%s\n运行 ID：%s" % (r["namespace"], r["app"], run_id),
+                        "info" if status == "success" else "critical")
+    except Exception:
+        pass
 
 
 def _exec_steps(run_id, p, params):
