@@ -90,6 +90,25 @@ spec:
           value: "Xiong123456"
         - name: FRONTEND_DIR
           value: "/app/frontend/dist"
+        # ---- 扩展配置（R1/R4）：规则目录 / promtool / 部署包 / 数据后端 ----
+        - name: PROM_RULE_DIR
+          value: "/data/prom-rules"
+        - name: PROMTOOL_BIN
+          value: "/usr/bin/promtool"
+        - name: BUNDLE_DIR
+          value: "/data/bundles"
+        - name: DATA_BACKEND
+          value: "sqlite"
+        - name: PLATFORM_DB_HOST
+          value: "192.168.43.5"
+        - name: PLATFORM_DB_PORT
+          value: "3306"
+        - name: PLATFORM_DB_USER
+          value: "cloudops"
+        - name: PLATFORM_DB_PASS
+          value: "CloudOps_2026"
+        - name: PLATFORM_DB_NAME
+          value: "cloudops"
         resources:
           requests:
             cpu: 50m

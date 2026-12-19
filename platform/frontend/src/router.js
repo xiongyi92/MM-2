@@ -10,11 +10,13 @@ import PaasWorkloadsView from './views/PaasWorkloadsView.vue';
 import PaasEventsView from './views/PaasEventsView.vue';
 import SaasDatabaseView from './views/SaasDatabaseView.vue';
 import SaasMiddlewareView from './views/SaasMiddlewareView.vue';
+import ServicesView from './views/ServicesView.vue';
 import MonitorView from './views/MonitorView.vue';
 import AlertsView from './views/AlertsView.vue';
 import PipelinesView from './views/PipelinesView.vue';
 import UpgradesView from './views/UpgradesView.vue';
 import LoginView from './views/LoginView.vue';
+import SettingsView from './views/SettingsView.vue';
 
 export const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { title: '登录', public: true } },
@@ -23,14 +25,16 @@ export const routes = [
   { path: '/iaas/servers', name: 'iaas-servers', component: IaasServersView, meta: { title: '虚拟机', sub: 'OpenStack 实例管理', group: 'I 层 · 基础设施', icon: '▣' } },
   { path: '/iaas/resources', name: 'iaas-resources', component: IaasResourcesView, meta: { title: '网络与镜像', sub: '镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额', group: 'I 层 · 基础设施', icon: '⬡' } },
   { path: '/paas/nodes', name: 'paas-nodes', component: PaasNodesView, meta: { title: '集群节点', sub: 'Kubernetes 节点与命名空间', group: 'P 层 · 容器平台', icon: '⬢' } },
-  { path: '/paas/workloads', name: 'paas-workloads', component: PaasWorkloadsView, meta: { title: '工作负载', sub: 'Deployment / Pod / Service 管理', group: 'P 层 · 容器平台', icon: '▤' } },
+  { path: '/paas/workloads', name: 'paas-workloads', component: PaasWorkloadsView, meta: { title: '工作负载', sub: 'Deployment / StatefulSet / Pod / Service 管理', group: 'P 层 · 容器平台', icon: '▤' } },
   { path: '/paas/events', name: 'paas-events', component: PaasEventsView, meta: { title: '集群事件', sub: 'Kubernetes Events', group: 'P 层 · 容器平台', icon: '⚑' } },
-  { path: '/saas/database', name: 'saas-database', component: SaasDatabaseView, meta: { title: '数据库管理', sub: 'MariaDB 状态监控 / 库表 / 备份', group: 'S 层 · 服务与中间件', icon: '⛁' } },
-  { path: '/saas/middleware', name: 'saas-middleware', component: SaasMiddlewareView, meta: { title: '中间件管理', sub: 'RabbitMQ / Memcached / Open vSwitch / 系统服务', group: 'S 层 · 服务与中间件', icon: '⚙' } },
-  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'Prometheus 指标趋势与抓取目标', group: '监控与告警', icon: '∿' } },
+  { path: '/saas/database', name: 'saas-database', component: SaasDatabaseView, meta: { title: '数据库管理', sub: 'MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份', group: 'S 层 · 服务与中间件', icon: '⛁' } },
+  { path: '/saas/middleware', name: 'saas-middleware', component: SaasMiddlewareView, meta: { title: '中间件管理', sub: 'RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务', group: 'S 层 · 服务与中间件', icon: '⚙' } },
+  { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
+  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'Prometheus 指标趋势（可配置）与抓取目标', group: '监控与告警', icon: '∿' } },
   { path: '/alerts', name: 'alerts', component: AlertsView, meta: { title: '告警管理', sub: 'Alertmanager 告警 / 静默 / 规则 / 历史', group: '监控与告警', icon: '⚠' } },
-  { path: '/pipelines', name: 'pipelines', component: PipelinesView, meta: { title: '部署流水线', sub: '应用部署流水线与运行记录', group: '流水线', icon: '⇪' } },
+  { path: '/pipelines', name: 'pipelines', component: PipelinesView, meta: { title: '部署流水线', sub: '通用流水线（Deployment / StatefulSet / 部署包 / 自定义步骤）', group: '流水线', icon: '⇪' } },
   { path: '/upgrades', name: 'upgrades', component: UpgradesView, meta: { title: '升级流水线', sub: '应用版本升级、历史与回滚', group: '流水线', icon: '⇧' } },
+  { path: '/settings', name: 'settings', component: SettingsView, meta: { title: '系统配置', sub: '组件连接 / 监控指标 / 告警规则 / 数据存储', group: '系统', icon: '☸' } },
   { path: '/audit', name: 'audit', component: AuditView, meta: { title: '审计日志', sub: '平台操作记录', group: '系统', icon: '☰' } },
   { path: '/:pathMatch(.*)*', redirect: '/overview' },
 ];

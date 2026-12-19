@@ -2,7 +2,7 @@
 import { ref, watch, onUnmounted } from 'vue';
 import Modal from './Modal.vue';
 import { api } from '../api';
-import { runBadge, stepBadge, fmtTime } from '../utils';
+import { runBadge, stepBadge, fmtTime, appTypeBadge, typeBadge } from '../utils';
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -62,6 +62,25 @@ function close() {
   stop();
   finish();
 }
+
+function parseParams() {
+  let v = run.value && run.value.params;
+  if (typeof v === 'string') { try { v = v.trim() ? JSON.parse(v) : {}; } catch (e) { v = {}; } }
+  return v && typeof v === 'object' ? v : {};
+}
+function hasOverrides() {
+  const pm = parseParams();
+  const ov = pm.overrides || {};
+  return (!!pm.bundle && Object.keys(ov).length > 0) || (!!pm.bundle && !!pm.release_name && pm.release_name !== (run.value.app || ''));
+}
+function overridesText() {
+  const pm = parseParams();
+  const ov = pm.overrides || {};
+  const parts = [];
+  if (pm.release_name) parts.push('release=' + pm.release_name);
+  if (Object.keys(ov).length) parts.push('values=' + JSON.stringify(ov));
+  return parts.join(' · ');
+}
 </script>
 
 <template>
@@ -73,9 +92,13 @@ function close() {
         <div class="flex">
           <span v-html="runBadge(run.status)"></span>
           <b>{{ run.pipeline_name }}</b>
-          <span class="badge" :class="run.type === 'upgrade' ? 'badge-purple' : 'badge-info'">{{ run.type === 'upgrade' ? '升级' : '部署' }}</span>
+          <span v-html="typeBadge(run.type)"></span>
+          <span v-html="appTypeBadge(parseParams().app_type, parseParams().bundle)"></span>
         </div>
-        <span class="muted small">{{ run.namespace }}/{{ run.app }} · {{ run.started_at || '' }}<template v-if="run.finished_at"> → {{ String(run.finished_at).slice(11) }}</template></span>
+        <span class="muted small">{{ run.namespace }}/{{ run.app || '-' }} · {{ run.started_at || '' }}<template v-if="run.finished_at"> → {{ String(run.finished_at).slice(11) }}</template></span>
+      </div>
+      <div v-if="hasOverrides()" class="banner banner-info small" style="margin-bottom:10px">
+        运行参数：<span class="mono">{{ overridesText() }}</span>
       </div>
       <div class="timeline">
         <div v-for="(s, i) in (run.steps || [])" :key="i" class="tl-item" :class="s.status">

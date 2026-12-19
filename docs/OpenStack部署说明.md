@@ -1,5 +1,6 @@
 # openEuler 24.03 单机版 OpenStack 部署说明
 
+> 📁 **文件位置**：本文档位于 `docs/`，对应的一键部署脚本在 `../scripts/deploy-openstack-aio.sh`。
 > 部署时间：2026-12-13
 > 主机：192.168.43.5（VMware 虚拟机，openEuler 24.03 LTS-SP2，内核 6.6）
 

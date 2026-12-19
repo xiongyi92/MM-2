@@ -2,12 +2,13 @@
 """Prometheus / Alertmanager HTTP API 客户端"""
 import time
 
-import config
+import settings
 from util import HttpError, http_json, qs, utc_to_local
 
 
 def _prom(path, params=None):
-    return http_json(config.PROM_URL.rstrip("/") + path + qs(params), timeout=15)
+    base = settings.get("prom_url") or ""
+    return http_json(base.rstrip("/") + path + qs(params), timeout=15)
 
 
 def query(expr, ts=None):
@@ -65,7 +66,8 @@ def rules():
 
 
 def _am(path, method="GET", body=None):
-    return http_json(config.AM_URL.rstrip("/") + path, method=method, body=body, timeout=15)
+    base = settings.get("am_url") or ""
+    return http_json(base.rstrip("/") + path, method=method, body=body, timeout=15)
 
 
 def am_alerts():

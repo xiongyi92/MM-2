@@ -1,5 +1,6 @@
 # OpenStack Antelope 单节点架构与组件通讯说明
 
+> 📁 **文件位置**：本文档位于 `docs/`，架构图见同目录 `OpenStack-K8s部署架构.png`，部署脚本在 `../scripts/`。
 > 环境：openEuler 24.03 LTS-SP2 / 192.168.43.5 / 单机 All-in-One
 > 版本：OpenStack Antelope (2023.1)，RPM 原生安装（非容器）
 

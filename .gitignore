@@ -1,8 +1,21 @@
-# 敏感文件：SSH 私钥不入库
+# 敏感文件：SSH 私钥不入库（移动后位于 config/）
 k8s_key
+config/k8s_key
 # 临时与缓存
 downloads/chrome-profile/
 __pycache__/
 *.pyc
 k8s-dashboard-token.txt
+config/k8s-dashboard-token.txt
+# 访问凭据清单含明文口令，不入 git（仅在本地/主机交付）
+访问凭据清单.xlsx
 platform/frontend/node_modules/
+# 仅用于本地调试/上传的临时脚本
+shpush.py
+_push_text.py
+_put.py
+up.py
+_agent_smoke.py
+# Excel 生成临时素材与脚本
+.sheet-materials/
+.访问凭据清单.ref/

@@ -12,10 +12,19 @@ import traceback
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+# 平台数据存储使用 MariaDB 时需要 pymysql（解压在 /app/pylibs，纯 Python 无版本限制）
+for _p in ("/app/pylibs", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "pylibs")):
+    if os.path.isdir(_p) and _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import bundles
 import config
+import k8s_ext
 import pipelines
 import prom_client
 import sampler
+import services
+import settings
 import store
 from agent_client import get as agent_get, post as agent_post
 from k8s_client import get_k8s
@@ -40,10 +49,40 @@ class ApiError(Exception):
 
 
 def _rmq(method, path, body=None, timeout=10):
-    tok = base64.b64encode(("%s:%s" % (config.RMQ_USER, config.RMQ_PASS)).encode()).decode()
+    tok = base64.b64encode(("%s:%s" % (settings.get("rmq_user"), settings.get("rmq_pass"))).encode()).decode()
     # 注意：RabbitMQ 的 purge 接口对 Accept: application/json 会返回 406，这里统一用 */*
-    return http_json(config.RMQ_URL.rstrip("/") + path, method=method,
+    return http_json(settings.get("rmq_url").rstrip("/") + path, method=method,
                      headers={"Authorization": "Basic " + tok, "Accept": "*/*"}, body=body, timeout=timeout)
+
+
+def _agent_error(e, prefix=""):
+    """把 Agent 的 400 业务错误转换为可读的 ApiError"""
+    if isinstance(e, HttpError):
+        msg = str(e.body or "")
+        try:
+            d = json.loads(msg)
+            if isinstance(d, dict) and d.get("msg"):
+                msg = str(d["msg"])
+        except Exception:
+            pass
+        if e.status == 400:
+            return ApiError((prefix + msg)[:400])
+        return ApiError((prefix + "主机 Agent 调用失败(%s): %s" % (e.status, msg))[:400])
+    return e
+
+
+def _agent_get(path, timeout=20):
+    try:
+        return agent_get(path, timeout=timeout)
+    except HttpError as e:
+        raise _agent_error(e)
+
+
+def _agent_post(path, body=None, timeout=60):
+    try:
+        return agent_post(path, body, timeout=timeout)
+    except HttpError as e:
+        raise _agent_error(e)
 
 
 def _ms_to_local(ms):
@@ -254,6 +293,22 @@ def iaas_stats(ctx):
     return {"hypervisor": hs}
 
 
+@route("GET", "/api/iaas/servers/(?P<sid>[^/]+)/console")
+def iaas_server_console(ctx, sid):
+    """获取实例 noVNC 控制台地址（Nova os-getVNCConsole，授权有效 10 分钟左右，每次现取）"""
+    project = ctx["query"].get("project", [""])[0] or settings.get("os_project_name") or "admin"
+    name = ctx["query"].get("name", [""])[0]
+    try:
+        res = os_client.vnc_console(project, sid, "novnc")
+    except HttpError as e:
+        raise ApiError("获取 VNC 控制台失败: HTTP %s %s" % (e.status, str(e.body)[:200]))
+    if not res.get("url"):
+        raise ApiError("Nova 未返回控制台地址（请确认实例已启动，且 nova-novncproxy 服务正常）")
+    store.audit(ctx["user"], "打开 VNC 控制台", "%s/%s" % (project, name or sid), res.get("type", "novnc"))
+    return {"url": res["url"], "type": res.get("type", "novnc"), "protocol": res.get("protocol", "vnc"),
+            "server_id": sid, "project": project}
+
+
 # ==================== P 层：Kubernetes ====================
 @route("GET", "/api/k8s/nodes")
 def k8s_nodes(ctx):
@@ -376,6 +431,81 @@ def saas_backups(ctx):
     return agent_get("/mariadb/backups")["data"]
 
 
+@route("POST", "/api/saas/database/query")
+def saas_query(ctx):
+    b = ctx["body"]
+    db = str(b.get("db", "")).strip()
+    sql = str(b.get("sql", "")).strip()
+    limit = b.get("limit")
+    if not db:
+        raise ApiError("请选择数据库")
+    if not sql:
+        raise ApiError("SQL 不能为空")
+    body = {"db": db, "sql": sql}
+    if limit not in (None, ""):
+        body["limit"] = int(limit)
+    res = _agent_post("/mariadb/query", body, timeout=60)["data"]
+    low = sql.lstrip().lower()
+    if not low.startswith(("select", "show", "describe", "desc", "explain", "with", "select")):
+        store.audit(ctx["user"], "数据库查询", db, sql[:300])
+    return res
+
+
+@route("POST", "/api/saas/database/export")
+def saas_export(ctx):
+    b = ctx["body"]
+    db = str(b.get("db", "")).strip()
+    sql = str(b.get("sql", "")).strip()
+    if not db or not sql:
+        raise ApiError("请选择数据库并填写 SQL")
+    res = _agent_post("/mariadb/export", {"db": db, "sql": sql, "limit": b.get("limit") or 5000}, timeout=120)["data"]
+    store.audit(ctx["user"], "数据库导出 CSV", db, "行数 %s：%s" % (res.get("rowcount", 0), sql[:200]))
+    return res
+
+
+@route("GET", "/api/saas/database/variables")
+def saas_variables(ctx):
+    return _agent_get("/mariadb/variables")["data"]
+
+
+@route("POST", "/api/saas/database/variables")
+def saas_set_variable(ctx):
+    b = ctx["body"]
+    name = str(b.get("name", "")).strip()
+    value = b.get("value", "")
+    if not name:
+        raise ApiError("缺少变量名")
+    res = _agent_post("/mariadb/set-variable", {"name": name, "value": value})["data"]
+    store.audit(ctx["user"], "修改 MariaDB 变量", name, "新值 %s（持久化=%s）" % (res.get("value", ""), res.get("persisted", False)))
+    return res
+
+
+@route("GET", "/api/saas/database/logs")
+def saas_logs(ctx):
+    typ = ctx["query"].get("type", ["error"])[0]
+    lines = ctx["query"].get("lines", ["200"])[0]
+    if typ not in ("error", "slow", "general"):
+        raise ApiError("type 只能是 error / slow / general")
+    return _agent_get("/mariadb/logs?type=%s&lines=%s" % (urllib.parse.quote(typ), urllib.parse.quote(str(lines))), timeout=30)["data"]
+
+
+@route("POST", "/api/saas/database/logs/slow-log")
+def saas_slowlog(ctx):
+    action = str(ctx["body"].get("action", "")).strip().lower()
+    if action not in ("enable", "disable"):
+        raise ApiError("action 只能是 enable 或 disable")
+    res = _agent_post("/mariadb/slowlog", {"action": action})["data"]
+    store.audit(ctx["user"], "慢查询日志开关", "mariadb", "action=%s" % action)
+    return res
+
+
+@route("POST", "/api/saas/database/logs/flush")
+def saas_flush_logs(ctx):
+    res = _agent_post("/mariadb/flush-logs", {})["data"]
+    store.audit(ctx["user"], "刷新数据库日志", "mariadb", str(res.get("ok", "")))
+    return res
+
+
 @route("GET", "/api/saas/middleware")
 def saas_middleware(ctx):
     out = {}
@@ -451,9 +581,136 @@ def saas_rmq_create_queue(ctx):
     if not re.match(r"^[A-Za-z0-9_.-]{1,64}$", name):
         raise ApiError("队列名只能包含字母、数字、下划线、点、中划线")
     path = "/api/queues/%s/%s" % (urllib.parse.quote(vhost, safe=""), urllib.parse.quote(name, safe=""))
-    _rmq("PUT", path, {"durable": bool(b.get("durable", True)), "auto_delete": False, "arguments": {}})
-    store.audit(ctx["user"], "创建 RabbitMQ 队列", "%s/%s" % (vhost, name), "")
+    args = b.get("arguments") or {}
+    if not isinstance(args, dict):
+        raise ApiError("arguments 需为对象")
+    body = {"durable": bool(b.get("durable", True)), "auto_delete": bool(b.get("auto_delete", False)), "arguments": args}
+    if b.get("x_message_ttl") not in (None, ""):
+        body["arguments"]["x-message-ttl"] = int(b["x_message_ttl"])
+    if b.get("x_max_length") not in (None, ""):
+        body["arguments"]["x-max-length"] = int(b["x_max_length"])
+    _rmq("PUT", path, body)
+    store.audit(ctx["user"], "创建 RabbitMQ 队列", "%s/%s" % (vhost, name), "durable=%s auto_delete=%s args=%s" % (body["durable"], body["auto_delete"], json.dumps(body["arguments"], ensure_ascii=False)))
     return {"ok": True}
+
+
+@route("PUT", "/api/saas/rabbitmq/queues/(?P<vhost>[^/]+)/(?P<name>[^/]+)")
+def saas_rmq_update_queue(ctx, vhost, name):
+    """动态调整队列参数（durable / auto_delete / arguments）。RabbitMQ 不支持原地修改队列属性，
+    需要先删除再以新参数重建队列（队列内未消费消息会丢失），调用方必须确认 delete=true。"""
+    vhost = urllib.parse.unquote(vhost)
+    name = urllib.parse.unquote(name)
+    b = ctx["body"]
+    if not b.get("confirm"):
+        raise ApiError("修改队列参数需要删除并按新参数重建队列（队列中的消息会丢失），请先确认")
+    path = "/api/queues/%s/%s" % (urllib.parse.quote(vhost, safe=""), urllib.parse.quote(name, safe=""))
+    info = _rmq("GET", path) or {}
+    old = {"durable": info.get("durable", False), "auto_delete": info.get("auto_delete", False),
+           "arguments": info.get("arguments") or {}}
+    new_args = b.get("arguments") if isinstance(b.get("arguments"), dict) else dict(old["arguments"])
+    if b.get("x_message_ttl") not in (None, ""):
+        new_args["x-message-ttl"] = int(b["x_message_ttl"])
+    elif "x_message_ttl" not in b and "arguments" not in b:
+        pass
+    if b.get("x_max_length") not in (None, ""):
+        new_args["x-max-length"] = int(b["x_max_length"])
+    new = {"durable": bool(b.get("durable", old["durable"])), "auto_delete": bool(b.get("auto_delete", old["auto_delete"])), "arguments": new_args}
+    if old == new:
+        return {"ok": True, "changed": False, "message": "队列参数未变化"}
+    _rmq("DELETE", path)
+    _rmq("PUT", path, new)
+    store.audit(ctx["user"], "修改 RabbitMQ 队列参数", "%s/%s" % (vhost, name),
+                "旧=%s 新=%s（队列已重建）" % (json.dumps(old, ensure_ascii=False), json.dumps(new, ensure_ascii=False)))
+    return {"ok": True, "changed": True, "old": old, "new": new}
+
+
+@route("POST", "/api/saas/rabbitmq/queues/(?P<vhost>[^/]+)/(?P<name>[^/]+)/messages")
+def saas_rmq_peek(ctx, vhost, name):
+    """查看队列中的消息（默认只查看不消费：ack_requeue_true）"""
+    vhost = urllib.parse.unquote(vhost)
+    name = urllib.parse.unquote(name)
+    b = ctx["body"]
+    body = {"vhost": vhost, "name": name, "count": int(b.get("count", 10) or 10),
+            "ackmode": b.get("ackmode", "ack_requeue_true") or "ack_requeue_true"}
+    res = _agent_post("/rabbitmq/peek", body, timeout=20)["data"]
+    if body["ackmode"] == "ack_requeue_false":
+        store.audit(ctx["user"], "消费 RabbitMQ 队列消息", "%s/%s" % (vhost, name), "取出并移除 %s 条" % res.get("count", 0))
+    return res
+
+
+@route("GET", "/api/saas/memcached/config")
+def saas_mc_config(ctx):
+    return _agent_get("/memcached/config")["data"]
+
+
+@route("GET", "/api/saas/memcached/keys")
+def saas_mc_keys(ctx):
+    limit = ctx["query"].get("limit", ["200"])[0]
+    return _agent_get("/memcached/keys?limit=%s" % urllib.parse.quote(str(limit)))["data"]
+
+
+@route("GET", "/api/saas/memcached/get")
+def saas_mc_get(ctx):
+    key = ctx["query"].get("key", [""])[0]
+    if not key:
+        raise ApiError("缺少 key 参数")
+    return _agent_get("/memcached/get?key=%s" % urllib.parse.quote(key))["data"]
+
+
+@route("POST", "/api/saas/memcached/set")
+def saas_mc_set(ctx):
+    b = ctx["body"]
+    key = str(b.get("key", "")).strip()
+    if not key:
+        raise ApiError("key 不能为空")
+    value = b.get("value", "")
+    res = _agent_post("/memcached/set", {"key": key, "value": value, "exptime": b.get("exptime", 0)})["data"]
+    store.audit(ctx["user"], "写入 Memcached", key, "大小 %s 字节，过期 %s 秒" % (res.get("size", 0), res.get("exptime", 0)))
+    return res
+
+
+@route("POST", "/api/saas/memcached/delete")
+def saas_mc_delete(ctx):
+    key = str(ctx["body"].get("key", "")).strip()
+    if not key:
+        raise ApiError("key 不能为空")
+    res = _agent_post("/memcached/delete", {"key": key})["data"]
+    store.audit(ctx["user"], "删除 Memcached 键", key, str(res.get("result", "")))
+    return res
+
+
+@route("GET", "/api/saas/ovs/flows")
+def saas_ovs_flows(ctx):
+    bridge = ctx["query"].get("bridge", [""])[0]
+    return _agent_get("/ovs/flows?bridge=%s" % urllib.parse.quote(bridge))["data"]
+
+
+@route("POST", "/api/saas/ovs/flows")
+def saas_ovs_add_flow(ctx):
+    b = ctx["body"]
+    bridge = str(b.get("bridge", "")).strip()
+    match = str(b.get("match", "")).strip()
+    actions = str(b.get("actions", "")).strip()
+    if not bridge:
+        raise ApiError("请选择网桥")
+    if not actions:
+        raise ApiError("actions 不能为空（如 normal / drop / output:1）")
+    res = _agent_post("/ovs/add-flow", {"bridge": bridge, "match": match, "actions": actions,
+                                        "priority": b.get("priority", 100), "table": b.get("table", 0)})["data"]
+    store.audit(ctx["user"], "添加 OVS 流表", bridge, res.get("flow", ""))
+    return res
+
+
+@route("POST", "/api/saas/ovs/flows/delete")
+def saas_ovs_del_flow(ctx):
+    b = ctx["body"]
+    bridge = str(b.get("bridge", "")).strip()
+    if not bridge:
+        raise ApiError("请选择网桥")
+    res = _agent_post("/ovs/del-flows", {"bridge": bridge, "match": str(b.get("match", "") or ""),
+                                         "priority": b.get("priority"), "table": b.get("table")})["data"]
+    store.audit(ctx["user"], "删除 OVS 流表", bridge, res.get("spec", ""))
+    return res
 
 
 @route("DELETE", "/api/saas/rabbitmq/queues/(?P<vhost>[^/]+)/(?P<name>[^/]+)")
@@ -483,18 +740,160 @@ def saas_trend(ctx):
     return {"minutes": minutes, "metrics": store.get_samples(sampler.SAMPLE_METRICS, minutes)}
 
 
+# ==================== 平台数据存储（SQLite / MariaDB 可选后端） ====================
+@route("GET", "/api/system/db-status")
+def system_db_status(ctx):
+    return store.status()
+
+
+@route("POST", "/api/system/db-test")
+def system_db_test(ctx):
+    ok, detail = store.test_mariadb()
+    return {"ok": ok, "detail": detail}
+
+
+@route("POST", "/api/system/db-switch")
+def system_db_switch(ctx):
+    name = str(ctx["body"].get("backend", "")).strip().lower()
+    if name not in ("sqlite", "mariadb"):
+        raise ApiError("backend 只能是 sqlite 或 mariadb")
+    migrate = ctx["body"].get("migrate", True)
+    try:
+        res = store.switch_backend(name, ctx["user"], migrate=bool(migrate))
+    except ValueError as e:
+        raise ApiError(str(e))
+    except Exception as e:
+        raise ApiError("切换失败: %s" % str(e)[:300])
+    store.audit(ctx["user"], "切换平台数据后端", name, json.dumps(res, ensure_ascii=False)[:300])
+    return res
+
+
+# ==================== 部署包（YAML 清单 / zip / Helm chart tgz） ====================
+@route("GET", "/api/bundles")
+def api_bundles(ctx):
+    return bundles.list_bundles()
+
+
+@route("POST", "/api/bundles/upload")
+def api_bundle_upload(ctx):
+    """上传部署包：请求体为文件原始字节，文件名通过 ?name=xxx 传入（URL 编码）"""
+    q = ctx["query"]
+    name = (q.get("name", [""])[0] or "").strip()
+    if not name:
+        raise ApiError("缺少部署包文件名（?name=）")
+    try:
+        meta = bundles.save_bundle(name, ctx["raw"])
+    except ValueError as e:
+        raise ApiError(str(e))
+    store.audit(ctx["user"], "上传部署包", meta["name"], "大小 %.1f KB，%s" % (meta["size"] / 1024.0, meta.get("error") or json.dumps(meta.get("summary", {}).get("kind_counts", {}), ensure_ascii=False)))
+    return meta
+
+
+@route("GET", "/api/bundles/(?P<name>[^/]+)")
+def api_bundle_detail(ctx, name):
+    name = urllib.parse.unquote(name)
+    meta = bundles.get_bundle_meta(name)
+    meta["manifests"] = bundles.bundle_manifests(name, namespace=ctx["query"].get("namespace", ["default"])[0])
+    return meta
+
+
+@route("GET", "/api/bundles/(?P<name>[^/]+)/download")
+def api_bundle_download(ctx, name):
+    name = urllib.parse.unquote(name)
+    return {"__file__": bundles.bundle_path(name)}
+
+
+@route("DELETE", "/api/bundles/(?P<name>[^/]+)")
+def api_bundle_delete(ctx, name):
+    name = urllib.parse.unquote(name)
+    res = bundles.delete_bundle(name)
+    store.audit(ctx["user"], "删除部署包", name, "")
+    return res
+
+
+@route("POST", "/api/bundles/preview")
+def api_bundle_preview(ctx):
+    """渲染任意 YAML 文本（逗号渲染校验用）：{yaml, namespace, values} → {docs, count}"""
+    b = ctx["body"]
+    text = str(b.get("yaml", "") or "")
+    ns = str(b.get("namespace", "default") or "default")
+    docs = pipelines._parse_yaml_docs(text)
+    out = []
+    for d in docs:
+        md = d.get("metadata") or {}
+        if d["kind"] not in ("Namespace", "ClusterRole", "ClusterRoleBinding", "StorageClass", "PersistentVolume"):
+            md.setdefault("namespace", ns)
+        out.append("%s/%s" % (d["kind"], md.get("name", "")))
+    return {"docs": out, "count": len(out), "kinds": sorted(set(d.get("kind", "") for d in docs))}
+
+
+# ==================== 通用工作负载（StatefulSet 等） ====================
+@route("GET", "/api/k8s/statefulsets")
+def k8s_statefulsets(ctx):
+    ns = ctx["query"].get("namespace", [""])[0] or None
+    return k8s_ext.statefulsets(ns)
+
+
+@route("GET", "/api/k8s/workloads/(?P<kind>[^/]+)/(?P<ns>[^/]+)/(?P<name>[^/]+)/history")
+def k8s_workload_history(ctx, kind, ns, name):
+    if kind not in ("Deployment", "StatefulSet"):
+        raise ApiError("仅支持 Deployment / StatefulSet")
+    return k8s_ext.rollout_history_all(kind, ns, name)
+
+
+@route("POST", "/api/k8s/statefulsets/(?P<ns>[^/]+)/(?P<name>[^/]+)/scale")
+def k8s_sts_scale(ctx, ns, name):
+    try:
+        replicas = int(ctx["body"].get("replicas"))
+    except Exception:
+        raise ApiError("副本数必须为整数")
+    if replicas < 0 or replicas > 20:
+        raise ApiError("副本数范围 0~20")
+    k8s_ext.scale_statefulset(ns, name, replicas)
+    store.audit(ctx["user"], "StatefulSet 扩缩容", "%s/%s" % (ns, name), "replicas=%d" % replicas)
+    return {"ok": True}
+
+
+@route("POST", "/api/k8s/statefulsets/(?P<ns>[^/]+)/(?P<name>[^/]+)/restart")
+def k8s_sts_restart(ctx, ns, name):
+    k8s_ext.restart_statefulset(ns, name)
+    store.audit(ctx["user"], "StatefulSet 重启", "%s/%s" % (ns, name), "")
+    return {"ok": True}
+
+
+@route("POST", "/api/k8s/statefulsets/(?P<ns>[^/]+)/(?P<name>[^/]+)/image")
+def k8s_sts_image(ctx, ns, name):
+    image = str(ctx["body"].get("image", "")).strip()
+    if not image or " " in image:
+        raise ApiError("镜像地址不合法")
+    res = pipelines.change_image(ns, name, image, "P 层手动升级（StatefulSet）", kind="StatefulSet")
+    store.audit(ctx["user"], "StatefulSet 升级镜像", "%s/%s" % (ns, name), "%s -> %s" % (res["old_image"], image))
+    return res
+
+
+@route("DELETE", "/api/k8s/statefulsets/(?P<ns>[^/]+)/(?P<name>[^/]+)")
+def k8s_sts_delete(ctx, ns, name):
+    with_svc = ctx["query"].get("with_service", ["0"])[0] == "1"
+    k8s_ext.delete_workload("StatefulSet", ns, name, with_service=with_svc)
+    store.audit(ctx["user"], "删除 StatefulSet", "%s/%s" % (ns, name), "with_service=%s" % with_svc)
+    return {"ok": True}
+
+
+@route("POST", "/api/k8s/workloads/(?P<kind>[^/]+)/(?P<ns>[^/]+)/(?P<name>[^/]+)/rollout-undo")
+def k8s_rollout_undo(ctx, kind, ns, name):
+    try:
+        revision = int(ctx["body"].get("revision"))
+    except Exception:
+        raise ApiError("revision 必须为整数")
+    if kind == "Deployment":
+        k8s_ext.rollout_undo(ns, name, revision)
+    else:
+        raise ApiError("仅 Deployment 支持回滚到历史修订版本；StatefulSet 请通过「升级镜像」回退")
+    store.audit(ctx["user"], "回滚到历史修订版本", "%s/%s" % (ns, name), "revision=%d" % revision)
+    return {"ok": True}
+
+
 # ==================== 性能监控 ====================
-PROM_QUERIES = {
-    "cpu": '100 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100',
-    "mem": '(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100',
-    "disk": 'max(100 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay|squashfs"} * 100)',
-    "load1": 'node_load1',
-    "net_rx": 'sum(rate(node_network_receive_bytes_total{device!="lo"}[2m])) * 8 / 1e6',
-    "net_tx": 'sum(rate(node_network_transmit_bytes_total{device!="lo"}[2m])) * 8 / 1e6',
-    "swap": '(1 - node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes) * 100',
-}
-
-
 @route("GET", "/api/monitor/trend")
 def monitor_trend(ctx):
     rng = ctx["query"].get("range", ["1h"])[0]
@@ -502,7 +901,11 @@ def monitor_trend(ctx):
     end = time.time()
     start = end - conf[0]
     out = {"range": rng, "step": conf[1], "series": {}, "errors": {}}
-    for k, expr in PROM_QUERIES.items():
+    metrics, custom = settings.monitor_metrics()
+    out["custom"] = custom
+    out["metrics"] = [{"key": m["key"], "title": m["title"], "unit": m["unit"], "color": m["color"], "pct": m.get("pct", False)} for m in metrics]
+    for m in metrics:
+        k, expr = m["key"], m["expr"]
         try:
             res = prom_client.query_range(expr, start, end, conf[1])
             if res:
@@ -523,6 +926,214 @@ def monitor_targets(ctx):
 @route("GET", "/api/monitor/rules")
 def monitor_rules(ctx):
     return prom_client.rules()
+
+
+@route("GET", "/api/monitor/metrics")
+def monitor_metrics_get(ctx):
+    metrics, custom = settings.monitor_metrics()
+    return {"metrics": metrics, "custom": custom, "defaults": settings.DEFAULT_METRICS}
+
+
+@route("PUT", "/api/monitor/metrics")
+def monitor_metrics_set(ctx):
+    b = ctx["body"]
+    items = b.get("metrics")
+    if b.get("reset"):
+        items = []
+    if not isinstance(items, list):
+        raise ApiError("metrics 需为数组")
+    if len(items) > 24:
+        raise ApiError("监控指标最多 24 个")
+    try:
+        clean = settings.set_monitor_metrics(items, ctx["user"])
+    except ValueError as e:
+        raise ApiError(str(e))
+    store.audit(ctx["user"], "保存监控指标配置", "monitor", "共 %d 项%s" % (len(clean), "（恢复默认）" if not clean else ""))
+    metrics, custom = settings.monitor_metrics()
+    return {"metrics": metrics, "custom": custom}
+
+
+# ==================== 系统配置 ====================
+def _mask_value(key, val):
+    if key in settings.SECRET_KEYS and val:
+        return "******"
+    return val
+
+
+@route("GET", "/api/settings")
+def api_settings_get(ctx):
+    groups = []
+    seen = []
+    for key, meta in settings.META.items():
+        if meta["group"] not in seen:
+            seen.append(meta["group"])
+    defaults = settings._defaults()
+    for g in seen:
+        items = []
+        for key, meta in settings.META.items():
+            if meta["group"] != g:
+                continue
+            val = settings.get(key, fresh=True)
+            is_secret = key in settings.SECRET_KEYS
+            items.append({
+                "key": key, "label": meta["label"], "secret": is_secret,
+                "value": _mask_value(key, val),
+                "is_set": settings.is_set(key),
+                "default": "******" if is_secret and defaults.get(key) else ("" if is_secret else (defaults.get(key) or "")),
+                "default_set": bool(defaults.get(key)),
+            })
+        groups.append({"group": g, "items": items})
+    rules, custom = settings.alert_rules(), settings.is_set("alert_rules")
+    metrics, metrics_custom = settings.monitor_metrics()
+    return {"groups": groups, "platform": {"sound": settings.get("alert_sound", fresh=True) == "1",
+                                           "theme": settings.get("theme", fresh=True) or "dark"},
+            "alert_rules": rules, "alert_rules_count": len(rules), "alert_rules_custom": custom,
+            "metrics_count": len(metrics), "metrics_custom": metrics_custom,
+            "db_backend": store.backend(), "db_backend_default": settings.get_default("db_backend")}
+
+
+@route("PUT", "/api/settings")
+def api_settings_put(ctx):
+    b = ctx["body"]
+    values = b.get("settings") if isinstance(b.get("settings"), dict) else {}
+    # 兼容简单扁平 dict（{"os_auth_url": "..."}）
+    if not values and b:
+        values = {k: v for k, v in b.items() if k in settings.META}
+    changed = []
+    to_set = {}
+    for k, v in values.items():
+        if k not in settings.META:
+            continue
+        if k == "db_backend":
+            # 存储后端只能通过专用切换接口（需数据迁移与连接测试）
+            continue
+        if k in settings.SECRET_KEYS and (v == "******" or v is None or v == ""):
+            continue  # 掩码/空值表示保持原值
+        sv = str(v)
+        if k == "alert_sound":
+            sv = "1" if sv in ("1", "true", "True", "on") else "0"
+        if k == "theme" and sv not in ("dark", "light"):
+            raise ApiError("主题只能是 dark 或 light")
+        if k == "agent_token" and not sv.strip():
+            raise ApiError("Agent Token 不能为空")
+        if not settings.is_set(k) and sv == settings.get_default(k):
+            continue  # 与默认值相同则不必写入 settings 表
+        to_set[k] = sv
+        changed.append(k)
+    if to_set:
+        settings.set_many(to_set, ctx["user"])
+        if "openstack" in [m.get("group", "") for k in to_set for m in [settings.META[k]]]:
+            os_client.flush()
+        store.audit(ctx["user"], "修改系统配置", "settings", ", ".join(sorted(to_set.keys())))
+    return {"ok": True, "updated": sorted(to_set.keys())}
+
+
+@route("POST", "/api/settings/reset")
+def api_settings_reset(ctx):
+    """恢复某项配置为环境变量默认值（删除 settings 表中的显式配置）"""
+    keys = ctx["body"].get("keys") or []
+    if not isinstance(keys, list):
+        raise ApiError("keys 需为数组")
+    done = []
+    for k in keys:
+        if k in settings.META and k != "db_backend":
+            store.local_execute("DELETE FROM settings WHERE key=?", (k,))
+            done.append(k)
+    settings.invalidate()
+    if any(k.startswith("os_") for k in done):
+        os_client.flush()
+    store.audit(ctx["user"], "重置系统配置", "settings", ", ".join(done))
+    return {"ok": True, "reset": done}
+
+
+@route("POST", "/api/settings/test")
+def api_settings_test(ctx):
+    """按组件测试连通性：openstack / monitor / rabbitmq / agent；不传 component 测试全部（使用已保存配置）"""
+    comp = str(ctx["body"].get("component", "") or "").strip().lower()
+    # 允许传入尚未保存的候选值（表单直接测试）
+    cand = ctx["body"].get("values") if isinstance(ctx["body"].get("values"), dict) else {}
+    for k, v in (cand or {}).items():
+        if k in settings.META and not (k in settings.SECRET_KEYS and v in ("******", "", None)):
+            settings.set_many({k: v}, ctx["user"]) if k != "db_backend" else None
+    if cand and any(k.startswith("os_") for k in cand):
+        os_client.flush()
+    targets = [comp] if comp in ("openstack", "monitor", "rabbitmq", "agent") else ["openstack", "monitor", "rabbitmq", "agent"]
+    results = {}
+    for t in targets:
+        t0 = time.time()
+        try:
+            if t == "openstack":
+                c = os_client._auth(None)
+                results[t] = {"ok": True, "detail": "Keystone 认证成功，项目 %s，服务目录 %d 项" % (c.get("project_id", "")[:8], len(c.get("catalog", [])))}
+            elif t == "monitor":
+                prom = settings.get("prom_url", fresh=True).rstrip("/")
+                am = settings.get("am_url", fresh=True).rstrip("/")
+                r = http_json(prom + "/-/healthy", raw=True, timeout=8) or ""
+                r2 = http_json(am + "/-/healthy", raw=True, timeout=8) or ""
+                results[t] = {"ok": True, "detail": "Prometheus: %s；Alertmanager: %s" % (str(r).strip()[:40], str(r2).strip()[:40])}
+            elif t == "rabbitmq":
+                d = _rmq("GET", "/api/overview") or {}
+                results[t] = {"ok": True, "detail": "RabbitMQ %s，队列 %d 个" % (d.get("rabbitmq_version", ""), d.get("object_totals", {}).get("queues", 0))}
+            elif t == "agent":
+                d = agent_get("/health")["data"]
+                results[t] = {"ok": True, "detail": "Agent 正常，时间 %s" % d.get("time", "")}
+        except Exception as e:
+            msg = str(e)[:220]
+            if isinstance(e, HttpError):
+                msg = "HTTP %s %s" % (e.status, str(e.body)[:160])
+            results[t] = {"ok": False, "detail": msg}
+        results[t]["ms"] = int((time.time() - t0) * 1000)
+    return {"results": results}
+
+
+# ==================== 监控：自定义告警规则 ====================
+def _sync_prom_rules(rules):
+    """写规则文件到 Prometheus 规则目录（通过 Agent 同步并热加载），返回同步结果 dict"""
+    out = {"file": "", "promtool_error": "", "prometheus": None, "error": ""}
+    try:
+        path, err = settings.write_rules_file(rules)
+        out["file"] = path
+        out["promtool_error"] = err or ""
+    except Exception as e:
+        out["error"] = "写入规则文件失败: %s" % str(e)[:200]
+        return out
+    try:
+        raw = None
+        try:
+            with open(out["file"], "r", encoding="utf-8") as f:
+                raw = f.read()
+        except Exception:
+            raw = None
+        res = _agent_post("/prometheus/rules-sync", {"rules": rules, "raw": raw}, timeout=30)["data"]
+        out["prometheus"] = res
+    except Exception as e:
+        out["error"] = "同步到 Prometheus 失败: %s" % str(e)[:240]
+    return out
+
+
+@route("GET", "/api/monitor/alert-rules")
+def monitor_alert_rules_get(ctx):
+    rules = settings.alert_rules()
+    return {"rules": rules, "custom": settings.is_set("alert_rules"), "file": os.path.join(settings.rule_files_dir(), "cloudops-rules.yml")}
+
+
+@route("PUT", "/api/monitor/alert-rules")
+def monitor_alert_rules_put(ctx):
+    b = ctx["body"]
+    rules = b.get("rules")
+    if b.get("reset"):
+        rules = []
+    if not isinstance(rules, list):
+        raise ApiError("rules 需为数组")
+    if len(rules) > 60:
+        raise ApiError("自定义告警规则最多 60 条")
+    try:
+        clean = settings.set_alert_rules(rules, ctx["user"])
+    except ValueError as e:
+        raise ApiError(str(e))
+    sync = _sync_prom_rules(clean)
+    store.audit(ctx["user"], "保存告警规则", "monitor", "共 %d 条；%s" % (len(clean), "已热加载" if (sync.get("prometheus") or {}).get("reloaded") else (sync.get("error") or "仅保存到文件")))
+    return {"rules": clean, "custom": settings.is_set("alert_rules"), "sync": sync}
 
 
 # ==================== 告警管理 ====================
@@ -580,14 +1191,21 @@ def api_pipelines(ctx):
 
 @route("POST", "/api/pipelines")
 def api_pipeline_create(ctx):
-    p = pipelines.create_pipeline(ctx["body"])
-    store.audit(ctx["user"], "创建流水线", p["name"], "type=%s app=%s image=%s" % (p["type"], p["app"], p["image"]))
+    try:
+        p = pipelines.create_pipeline(ctx["body"])
+    except ValueError as e:
+        raise ApiError(str(e))
+    store.audit(ctx["user"], "创建流水线", p["name"], "type=%s app_type=%s app=%s bundle=%s image=%s" % (
+        p["type"], p.get("app_type", ""), p["app"], p.get("bundle", ""), p["image"]))
     return p
 
 
 @route("PUT", "/api/pipelines/(?P<pid>\\d+)")
 def api_pipeline_update(ctx, pid):
-    p = pipelines.update_pipeline(int(pid), ctx["body"])
+    try:
+        p = pipelines.update_pipeline(int(pid), ctx["body"])
+    except ValueError as e:
+        raise ApiError(str(e))
     store.audit(ctx["user"], "修改流水线", p["name"], "")
     return p
 
@@ -605,9 +1223,38 @@ def api_pipeline_run(ctx, pid):
     p = pipelines.get_pipeline(int(pid))
     if not p:
         raise ApiError("流水线不存在")
-    run_id = pipelines.run_pipeline(int(pid), "manual", ctx["user"])
+    try:
+        run_id = pipelines.run_pipeline(int(pid), "manual", ctx["user"], params=ctx["body"] or {})
+    except ValueError as e:
+        raise ApiError(str(e))
     store.audit(ctx["user"], "执行流水线", p["name"], "run_id=%s" % run_id)
     return {"run_id": run_id}
+
+
+@route("GET", "/api/pipelines/meta")
+def api_pipeline_meta(ctx):
+    """流水线表单可选项：模式、步骤动作类型说明"""
+    return {
+        "app_types": [
+            {"value": "deploy", "label": "Deployment（无状态应用）"},
+            {"value": "sts", "label": "StatefulSet（有状态应用）"},
+            {"value": "custom", "label": "自定义 YAML 清单 / 部署包"},
+        ],
+        "step_actions": [
+            {"value": "apply_bundle", "label": "应用部署包", "hint": "渲染并 apply 部署包内的全部 K8s 资源（bundle 字段）"},
+            {"value": "apply_yaml", "label": "应用 YAML 清单", "hint": "直接 apply 内联 yaml 文本（或 @包名:子路径 引用包内文件）"},
+            {"value": "deploy", "label": "应用 Deployment", "hint": "镜像/副本/端口/env"},
+            {"value": "statefulset", "label": "应用 StatefulSet", "hint": "镜像/副本/端口/env，同时可搭配 service 步骤"},
+            {"value": "service", "label": "应用 Service", "hint": "port / target_port / service_type / node_port"},
+            {"value": "scale", "label": "调整副本数", "hint": "replicas；kind 默认按 app_type"},
+            {"value": "image", "label": "更新镜像", "hint": "image；kind 默认按 app_type"},
+            {"value": "rollout", "label": "等待就绪", "hint": "kind(auto/Deployment/StatefulSet)，timeout 秒"},
+            {"value": "health", "label": "健康检查", "hint": "检查同名 Service 后端 Endpoints"},
+            {"value": "version", "label": "记录版本", "hint": "写入发布版本历史"},
+            {"value": "rollback", "label": "回滚", "hint": "revision（Deployment 历史修订号）或 image"},
+            {"value": "wait", "label": "等待", "hint": "seconds 秒（最大 60）"},
+        ],
+    }
 
 
 @route("GET", "/api/pipelines/runs")
@@ -631,6 +1278,62 @@ def api_audit(ctx):
     return store.query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
 
 
+# ==================== 服务订阅 ====================
+@route("GET", "/api/services/catalog")
+def api_services_catalog(ctx):
+    return services.catalog()
+
+
+@route("GET", "/api/services/stats")
+def api_services_stats(ctx):
+    return services.stats()
+
+
+@route("GET", "/api/services/instances")
+def api_services_list(ctx):
+    project = ctx["query"].get("project", [""])[0]
+    typ = ctx["query"].get("type", [""])[0]
+    return services.list_instances(project=project or None, type=typ or None)
+
+
+@route("GET", "/api/services/instances/(?P<iid>\\d+)")
+def api_services_get(ctx, iid):
+    d = services.get_instance(int(iid))
+    if not d:
+        raise ApiError("服务实例不存在")
+    return d
+
+
+@route("POST", "/api/services/instances")
+def api_services_create(ctx):
+    return services.create_instance(ctx["body"], ctx["user"])
+
+
+@route("PUT", "/api/services/instances/(?P<iid>\\d+)")
+def api_services_update(ctx, iid):
+    return services.update_instance(int(iid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/services/instances/(?P<iid>\\d+)")
+def api_services_delete(ctx, iid):
+    return services.delete_instance(int(iid), ctx["user"])
+
+
+@route("POST", "/api/services/instances/(?P<iid>\\d+)/test")
+def api_services_test(ctx, iid):
+    return services.test_instance(int(iid), ctx["user"])
+
+
+@route("POST", "/api/services/instances/(?P<iid>\\d+)/bind")
+def api_services_bind(ctx, iid):
+    return services.bind_project(int(iid), ctx["body"].get("project", ""), ctx["body"].get("alias", ""), ctx["user"])
+
+
+@route("POST", "/api/services/instances/(?P<iid>\\d+)/unbind")
+def api_services_unbind(ctx, iid):
+    return services.unbind_project(int(iid), ctx["body"].get("project", ""), ctx["user"])
+
+
 # ==================== HTTP 分发 ====================
 class Handler(BaseHTTPRequestHandler):
     server_version = "CloudOps/1.0"
@@ -639,9 +1342,27 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _send_json(self, code, payload):
+        # handler 可直接返回 {"__file__": path} 或 {"__bytes__": (ctype, data, filename)} 自定义响应
+        if isinstance(payload, dict) and "__file__" in payload:
+            return self._send_download(payload["__file__"], payload.get("filename"))
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _send_download(self, path, filename=None):
+        if not os.path.isfile(path):
+            self.send_error(404)
+            return
+        filename = filename or os.path.basename(path)
+        with open(path, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Disposition", 'attachment; filename="%s"' % filename)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -669,15 +1390,22 @@ class Handler(BaseHTTPRequestHandler):
             if not path.startswith("/api/"):
                 return self._static(path)
             body = {}
+            raw_body = b""
+            is_upload = (method == "POST" and path == "/api/bundles/upload")
             length = int(self.headers.get("Content-Length", "0") or 0)
             if length > 0:
-                raw = self.rfile.read(min(length, 2 * 1024 * 1024))
-                try:
-                    body = json.loads(raw.decode("utf-8"))
-                    if not isinstance(body, dict):
+                if is_upload:
+                    if length > bundles.MAX_BUNDLE_BYTES:
+                        return self._send_json(413, {"code": 413, "msg": "部署包过大（最大 %d MB）" % (bundles.MAX_BUNDLE_BYTES // (1024 * 1024))})
+                    raw_body = self.rfile.read(length)
+                else:
+                    raw = self.rfile.read(min(length, 4 * 1024 * 1024))
+                    try:
+                        body = json.loads(raw.decode("utf-8"))
+                        if not isinstance(body, dict):
+                            body = {}
+                    except Exception:
                         body = {}
-                except Exception:
-                    body = {}
             # 认证
             token = ""
             auth = self.headers.get("Authorization", "")
@@ -688,7 +1416,8 @@ class Handler(BaseHTTPRequestHandler):
                 user = store.check_session(token)
                 if not user:
                     return self._send_json(401, {"code": 401, "msg": "未登录或登录已过期"})
-            ctx = {"user": user, "token": token, "body": body, "query": query}
+            ctx = {"user": user, "token": token, "body": body, "query": query, "raw": raw_body,
+                   "headers": self.headers, "client": self.client_address[0] if self.client_address else ""}
             for m, rx, fn in ROUTES:
                 if m != method:
                     continue
@@ -701,6 +1430,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json(e.http, {"code": 1, "msg": e.msg})
         except HttpError as e:
             return self._send_json(200, {"code": 1, "msg": "上游服务错误: %s" % str(e.body)[:300]})
+        except ValueError as e:
+            return self._send_json(200, {"code": 1, "msg": str(e)[:400]})
         except Exception as e:
             log("API error %s %s:\n%s" % (method, self.path, traceback.format_exc()[:1500]))
             return self._send_json(200, {"code": 1, "msg": "服务器内部错误: %s" % str(e)[:300]})
@@ -735,6 +1466,14 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     store.query("SELECT 1")
+    settings.invalidate()
+    try:
+        # 启动时：按 settings 中的告警规则写一次规则文件（保持与 Prometheus 同步）
+        if settings.is_set("alert_rules"):
+            settings.write_rules_file(settings.alert_rules())
+    except Exception as e:
+        log("write rules on startup: %s" % str(e)[:200])
+    log("storage backend=%s prom_rules_dir=%s" % (store.backend(), settings.rule_files_dir()))
     sampler.start()
     srv = ThreadingHTTPServer(("0.0.0.0", config.LISTEN_PORT), Handler)
     log("CloudOps platform listening on 0.0.0.0:%d" % config.LISTEN_PORT)

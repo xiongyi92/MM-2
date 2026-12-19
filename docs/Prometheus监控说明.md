@@ -1,5 +1,6 @@
 # OpenStack 单节点 Prometheus 监控部署说明
 
+> 📁 **文件位置**：本文档位于 `docs/`。仪表盘 JSON 在 `../config/grafana-openstack-dashboard.json`，部署脚本在 `../scripts/deploy-monitoring.sh`，生成工具在 `../scripts/gen_grafana_dashboard.py`。
 > 主机：`192.168.43.5`（openEuler 24.03 LTS SP2，OpenStack Antelope 单机 all-in-one）
 > 部署时间：2026-12-19
 
@@ -190,7 +191,7 @@ python3 /root/verify_grafana.py       # 仪表盘加载、数据源代理查询�
 交付目录的 `deploy-monitoring.sh`（主机上也在 `/root/deploy-monitoring.sh`，本次即由它部署并重复执行验证过幂等）：
 
 ```bash
-scp deploy-monitoring.sh root@192.168.43.5:/root/
+scp ../scripts/deploy-monitoring.sh root@192.168.43.5:/root/
 bash /root/deploy-monitoring.sh                    # 完整部署（可重复执行）
 bash /root/deploy-monitoring.sh --skip-grafana     # 不装/不配 Grafana
 bash /root/deploy-monitoring.sh --skip-probe       # 不配 blackbox 探测

@@ -41,9 +41,56 @@ fi
 
 log "[3/6] 同步平台代码到 master 节点（/opt/cloudops/app）..."
 [ -f "$PLATFORM_DIR/frontend/dist/index.html" ] || { echo "缺少前端构建产物 $PLATFORM_DIR/frontend/dist/index.html，请先在 platform/frontend 执行 npm install && npm run build"; exit 1; }
-ssh $SSH_OPTS root@$MASTER_IP "mkdir -p /opt/cloudops/app /opt/cloudops/data"
-tar --exclude=node_modules -C "$PLATFORM_DIR" -czf - backend frontend k8s | ssh $SSH_OPTS root@$MASTER_IP "rm -rf /opt/cloudops/app/backend /opt/cloudops/app/frontend; tar -xzf - -C /opt/cloudops/app"
+ssh $SSH_OPTS root@$MASTER_IP "mkdir -p /opt/cloudops/app /opt/cloudops/data /opt/cloudops/data/prom-rules /opt/cloudops/data/bundles"
+# 平台数据使用 MariaDB 后端时需要 pymysql（纯 Python wheel，任意 python3 版本可用）。
+# 产物目录：backend/pylibs（仅部署时临时生成，同步后删除，不入库）
+PYLIB_DIR="$PLATFORM_DIR/backend/pylibs"
+rm -rf "$PYLIB_DIR"
+if command -v pip3 >/dev/null 2>&1; then
+  mkdir -p "$PYLIB_DIR"
+  WHEEL_DIR=$(mktemp -d)
+  for idx in "${PYPI_INDEX:-https://pypi.tuna.tsinghua.edu.cn/simple}" "https://pypi.org/simple"; do
+    log "     下载 pymysql wheel ..."
+    if pip3 download "${PYMYSQL_WHL:-pymysql==1.1.1}" --only-binary=:all: --no-deps -i "$idx" -d "$WHEEL_DIR" >/dev/null 2>&1 || pip3 download pymysql --no-deps -i "$idx" -d "$WHEEL_DIR" >/dev/null 2>&1; then
+      python3 - "$WHEEL_DIR" "$PYLIB_DIR" <<'PYEOF'
+import glob, sys, zipfile
+whls = sorted(glob.glob(sys.argv[1] + "/PyMySQL-*.whl") + glob.glob(sys.argv[1] + "/pymysql-*.whl")) or sorted(glob.glob(sys.argv[1] + "/*pymysql*.whl")) + sorted(glob.glob(sys.argv[1] + "/*PyMySQL*.whl"))
+if whls:
+    zipfile.ZipFile(whls[-1]).extractall(sys.argv[2])
+    print("     extracted", whls[-1].split("/")[-1], "->", sys.argv[2])
+else:
+    # 源码包 / 目录形式
+    import os, shutil
+    for d in glob.glob(sys.argv[1] + "/*"):
+        if os.path.isdir(d) and os.path.isdir(os.path.join(d, "pymysql")):
+            shutil.copytree(os.path.join(d, "pymysql"), os.path.join(sys.argv[2], "pymysql"))
+            print("     copied pymysql dir from", d)
+            break
+PYEOF
+      break
+    fi
+  done
+  rm -rf "$WHEEL_DIR"
+else
+  log "     [WARN] 未找到 pip3，跳过 pymysql 下载（master 上已有 pylibs 时不受影响）"
+fi
+# 同步代码：backend / frontend / k8s 覆盖到 /opt/cloudops/app
+tar --exclude=node_modules --exclude=backend/pylibs -C "$PLATFORM_DIR" -czf - backend frontend k8s | ssh $SSH_OPTS root@$MASTER_IP "mkdir -p /opt/cloudops/app; tar -xzf - -C /opt/cloudops/app"
+if [ -d "$PYLIB_DIR/pymysql" ]; then
+  tar -C "$PYLIB_DIR" -czf - . | ssh $SSH_OPTS root@$MASTER_IP "rm -rf /opt/cloudops/app/pylibs && mkdir -p /opt/cloudops/app/pylibs && tar -xzf - -C /opt/cloudops/app/pylibs"
+  rm -rf "$PYLIB_DIR"
+fi
 ssh $SSH_OPTS root@$MASTER_IP "ls /opt/cloudops/app/backend/server.py /opt/cloudops/app/frontend/dist/index.html >/dev/null"
+# 同步主机 Agent（新增 /prometheus/rules-sync、/mariadb/ensure-db MariaDB 版、部署包/查询/日志等接口），并重启
+if [ -w /opt/cloudops-agent ] || [ "$(id -u)" = "0" ]; then
+  mkdir -p /opt/cloudops-agent
+  if ! cmp -s "$PLATFORM_DIR/backend/agent.py" /opt/cloudops-agent/agent.py 2>/dev/null; then
+    cp -f "$PLATFORM_DIR/backend/agent.py" /opt/cloudops-agent/agent.py
+    systemctl restart cloudops-agent || true
+    sleep 1
+  fi
+  curl -s -H "X-Agent-Token: $AGENT_TOKEN" http://127.0.0.1:9199/health | grep -q '"ok"' && log "      Agent 已就绪（新版）" || log "      [WARN] Agent 健康检查失败，请查看 journalctl -u cloudops-agent"
+fi
 
 if [ "$SYNC_ONLY" = "1" ]; then
   log "[sync] 重启平台 Deployment 使新代码生效..."

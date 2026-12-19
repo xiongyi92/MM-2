@@ -1,14 +1,19 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { api, toast } from '../api';
 import { useAutoRefresh } from '../composables/useAutoRefresh';
 import { esc, fmtTime, badge } from '../utils';
 import LineChart from '../components/LineChart.vue';
 import DataTable from '../components/DataTable.vue';
 
+const router = useRouter();
 const range = ref('1h');
 const series = ref({});
 const step = ref('');
+const metrics = ref([]);
+const errors = ref({});
+const custom = ref(false);
 const targets = ref([]);
 const rules = ref([]);
 const loading = ref(true);
@@ -18,7 +23,10 @@ async function loadTrend() {
   try {
     const d = await api('/api/monitor/trend?range=' + range.value);
     series.value = d.series || {};
-    step.value = d.step;
+    step.value = d.step || '';
+    metrics.value = d.metrics || [];
+    errors.value = d.errors || {};
+    custom.value = !!d.custom;
     error.value = '';
   } catch (e) {
     toast('监控趋势加载失败：' + e.message, 'err');
@@ -41,10 +49,55 @@ async function load() {
 }
 useAutoRefresh(load, 30000);
 
+/* 每个指标一个图表卡片；网络 rx/tx 默认合并为同一张图 */
+function isNet(m) { return /^net_(rx|tx)$/.test(m.key); }
+const netMerged = computed(() => {
+  const keys = metrics.value.map(m => m.key);
+  return keys.includes('net_rx') && keys.includes('net_tx');
+});
+const cards = computed(() => {
+  const out = [];
+  let netDone = false;
+  for (const m of metrics.value) {
+    if (isNet(m)) {
+      if (netMerged.value) {
+        if (netDone) continue;
+        netDone = true;
+        const rx = metrics.value.find(x => x.key === 'net_rx');
+        const tx = metrics.value.find(x => x.key === 'net_tx');
+        out.push({
+          key: 'net', title: '网络吞吐', hint: 'rx / tx · Mbps', pct: false, unit: rx.unit || tx.unit || ' Mbps',
+          lines: [
+            { name: '接收', color: rx.color || '#34d399', points: series.value.net_rx || [] },
+            { name: '发送', color: tx.color || '#f472b6', points: series.value.net_tx || [] },
+          ],
+          cols: [rx.key, tx.key],
+        });
+      } else {
+        out.push(singleCard(m));
+      }
+      continue;
+    }
+    out.push(singleCard(m));
+  }
+  return out;
+});
+function singleCard(m) {
+  return {
+    key: m.key, title: m.title, hint: m.hint || m.key, pct: !!m.pct, unit: m.unit || '',
+    lines: [{ name: m.title, color: m.color || '#22d3ee', points: series.value[m.key] || [] }],
+    cols: [m.key],
+  };
+}
+function cardError(c) {
+  const errs = c.cols.map(k => errors.value[k]).filter(Boolean);
+  return errs.length ? errs.join('；') : '';
+}
+
 const summary = computed(() => {
   const s = series.value || {};
-  const cnt = Object.values(s).filter(a => a && a.length).length;
-  return `${Object.keys(s).length} 个指标中 ${cnt} 个有数据 · step ${step.value}`;
+  const cnt = metrics.value.filter(m => (s[m.key] || []).length).length;
+  return `${metrics.value.length} 个指标中 ${cnt} 个有数据 · step ${step.value}${custom.value ? ' · 已自定义' : ''}`;
 });
 const targetSummary = computed(() => `${targets.value.filter(t => t.health === 'up').length} / ${targets.value.length} UP`);
 const ruleSummary = computed(() => `${rules.value.length} 条规则 · 告警中 ${rules.value.filter(r => r.state === 'firing').length}`);
@@ -61,6 +114,10 @@ const ruleCols = [
   { title: '状态', html: r => badge(r.state, r.state === 'firing' ? 'err' : (r.state === 'pending' ? 'warn' : 'muted')) },
   { title: '持续', html: r => `<span class="small muted">${esc(r.duration)}s</span>` },
 ];
+
+function goConfig() {
+  router.push({ path: '/settings', query: { tab: 'metrics' } });
+}
 </script>
 
 <template>
@@ -72,50 +129,29 @@ const ruleCols = [
       <option value="24h">最近 24 小时</option>
     </select>
     <span class="spacer"></span>
-    <span class="card-hint">{{ summary }}</span>
+    <span class="card-hint" id="mon-summary">{{ summary }}</span>
+    <button class="btn btn-sm" id="btn-mon-config" @click="goConfig">⚙ 配置监控指标</button>
   </div>
 
-  <div class="grid grid-2">
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>CPU 使用率</div><span class="card-hint">node_exporter</span></div>
-      <div class="card-body">
-        <LineChart :series="[{ name: 'CPU %', color: '#22d3ee', points: series.cpu || [] }]" pct :height="180" />
-      </div>
+  <div v-if="!loading && !cards.length" class="card">
+    <div class="card-body">
+      <div class="empty">尚未配置监控指标，<a href="#/settings?tab=metrics" @click.prevent="goConfig">前往系统配置 › 监控指标</a> 添加。</div>
     </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>内存使用率</div><span class="card-hint">MemAvailable / MemTotal</span></div>
-      <div class="card-body">
-        <LineChart :series="[{ name: '内存 %', color: '#3b82f6', points: series.mem || [] }]" pct :height="180" />
+  </div>
+  <div v-else class="grid grid-2 metrics-grid" id="mon-cards">
+    <div v-for="c in cards" :key="c.key" class="card" :data-metric="c.key">
+      <div class="card-head">
+        <div class="card-title">
+          <span class="bar" :style="{ background: c.lines[0].color }"></span>{{ c.title }}
+        </div>
+        <span v-if="c.lines.length > 1" class="card-hint">
+          <span v-for="(l, li) in c.lines" :key="li" style="margin-left:8px"><i class="m-swatch" :style="{ display: 'inline-block', background: l.color, marginRight: '4px' }"></i>{{ l.name }}</span>
+        </span>
+        <span v-else class="card-hint">{{ c.hint }}</span>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>根分区 / 磁盘使用率</div><span class="card-hint">filesystem avail / size</span></div>
       <div class="card-body">
-        <LineChart :series="[{ name: '磁盘 %', color: '#a78bfa', points: series.disk || [] }]" pct :height="180" />
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>系统负载 load1</div><span class="card-hint">1 分钟平均负载</span></div>
-      <div class="card-body">
-        <LineChart :series="[{ name: 'load1', color: '#fbbf24', points: series.load1 || [] }]" :height="180" />
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>网络吞吐</div><span class="card-hint">rx / tx · Mbps</span></div>
-      <div class="card-body">
-        <LineChart
-          :series="[
-            { name: '接收', color: '#34d399', points: series.net_rx || [] },
-            { name: '发送', color: '#f472b6', points: series.net_tx || [] },
-          ]"
-          :height="180" unit=" Mbps"
-        />
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><div class="card-title"><span class="bar"></span>Swap 使用率</div><span class="card-hint">SwapFree / SwapTotal</span></div>
-      <div class="card-body">
-        <LineChart :series="[{ name: 'Swap %', color: '#f87171', points: series.swap || [] }]" pct :height="180" />
+        <LineChart :series="c.lines" :pct="c.pct" :unit="c.pct ? '' : c.unit" :height="180" />
+        <div v-if="cardError(c)" class="m-err">查询失败：{{ cardError(c) }}</div>
       </div>
     </div>
   </div>

@@ -15,6 +15,9 @@ const error = ref('');
 
 const showCreate = ref(false);
 const showConfirm = ref(false);
+const showVnc = ref(false);
+const vnc = reactive({ url: '', name: '', project: '', server_id: '', loading: false, error: '' });
+const vncBusy = ref('');
 const confirmState = reactive({ title: '', message: '', okText: '确认', action: null });
 const createForm = reactive({ project: '', name: '', image_id: '', flavor_id: '', network_id: '', key_name: '' });
 const options = reactive({ images: [], flavors: [], networks: [], projects: [] });
@@ -50,6 +53,7 @@ const cols = [
       let btns = '';
       if (s.status === 'ACTIVE') btns += `<button class="btn-link warn" data-act="stop" data-id="${esc(s.id)}">停止</button><button class="btn-link" data-act="reboot" data-id="${esc(s.id)}">重启</button>`;
       if (s.status === 'SHUTOFF') btns += `<button class="btn-link" data-act="start" data-id="${esc(s.id)}">启动</button>`;
+      btns += `<button class="btn-link" data-act="vnc" data-id="${esc(s.id)}" title="通过 noVNC 打开图形控制台">VNC</button>`;
       btns += `<button class="btn-link danger" data-act="delete" data-id="${esc(s.id)}">删除</button>`;
       return btns;
     },
@@ -65,6 +69,7 @@ function onTableClick(e) {
 async function onAction(id, act) {
   const s = servers.value.find(x => x.id === id);
   if (!s) return;
+  if (act === 'vnc') { return openVnc(s); }
   if (act === 'delete') {
     Object.assign(confirmState, {
       title: '删除虚拟机',
@@ -86,6 +91,29 @@ async function onAction(id, act) {
   } catch (e) {
     toast(e.message, 'err');
   }
+}
+
+/* ---------- noVNC 图形控制台 ---------- */
+async function openVnc(s) {
+  if (vncBusy.value) return;
+  vncBusy.value = s.id;
+  Object.assign(vnc, { url: '', name: s.name, project: s.project, server_id: s.id, loading: true, error: '' });
+  showVnc.value = true;
+  try {
+    const r = await api(`/api/iaas/servers/${encodeURIComponent(s.id)}/console?project=${encodeURIComponent(s.project)}&name=${encodeURIComponent(s.name)}`);
+    if (!r || !r.url) throw new Error('Nova 未返回控制台地址');
+    vnc.url = r.url;
+  } catch (e) {
+    vnc.error = e.message || String(e);
+    toast('获取 VNC 控制台失败：' + vnc.error, 'err');
+  } finally {
+    vnc.loading = false;
+    vncBusy.value = '';
+  }
+}
+function refreshVnc() {
+  const s = servers.value.find(x => x.id === vnc.server_id);
+  if (s) openVnc(s);
 }
 
 async function openCreate() {
@@ -172,4 +200,18 @@ async function submitCreate() {
   </Modal>
 
   <ConfirmModal v-model="showConfirm" :title="confirmState.title" :message="confirmState.message" :ok-text="confirmState.okText" :action="confirmState.action" />
+
+  <Modal v-model="showVnc" :title="`VNC 控制台 · ${vnc.name}`" width="1080px" hide-ok cancel-text="关闭" @close="vnc.url = ''">
+    <div class="vnc-bar">
+      <span class="chip">{{ vnc.project }}</span>
+      <span class="mono dim" style="font-size:11px">{{ vnc.server_id }}</span>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn btn-sm" :disabled="vnc.loading" @click="refreshVnc">↻ 重新获取地址</button>
+      <a v-if="vnc.url" class="btn btn-sm" :href="vnc.url" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    </div>
+    <div v-if="vnc.loading" class="loading" style="padding:120px 0"><span class="spinner"></span>正在向 Nova 申请 VNC 控制台令牌...</div>
+    <div v-else-if="vnc.error" class="banner banner-err" style="margin:0">无法打开控制台：{{ vnc.error }}</div>
+    <iframe v-else-if="vnc.url" id="vnc-frame" class="vnc-frame" :src="vnc.url" allowfullscreen allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+    <div class="muted small" style="margin-top:8px">控制台通过 Nova os-getVNCConsole 获取一次性令牌并由 noVNC（192.168.43.5:6080）提供图形界面；黑屏表示虚拟机未运行、未安装图形环境或尚未完成启动，可先点击「启动」或等待系统引导。</div>
+  </Modal>
 </template>

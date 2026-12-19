@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """主机 Agent 客户端"""
-import config
+import settings
 from util import http_json
 
 
 def _url(path):
-    return config.AGENT_URL.rstrip("/") + path
+    return (settings.get("agent_url") or "").rstrip("/") + path
 
 
 def _headers():
-    return {"X-Agent-Token": config.AGENT_TOKEN}
+    return {"X-Agent-Token": settings.get("agent_token") or ""}
 
 
 def get(path, timeout=20):

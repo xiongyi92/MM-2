@@ -8,6 +8,7 @@ import traceback
 import agent_client
 import config
 import prom_client
+import settings
 import store
 from util import http_json, log, now_ts
 
@@ -20,7 +21,7 @@ SAMPLE_METRICS = [
 
 
 def _rmq_headers():
-    tok = base64.b64encode(("%s:%s" % (config.RMQ_USER, config.RMQ_PASS)).encode()).decode()
+    tok = base64.b64encode(("%s:%s" % (settings.get("rmq_user"), settings.get("rmq_pass"))).encode()).decode()
     return {"Authorization": "Basic " + tok}
 
 
@@ -55,7 +56,7 @@ def sample_once():
 
     # RabbitMQ
     try:
-        d = http_json(config.RMQ_URL.rstrip("/") + "/api/overview", headers=_rmq_headers(), timeout=8) or {}
+        d = http_json(settings.get("rmq_url").rstrip("/") + "/api/overview", headers=_rmq_headers(), timeout=8) or {}
         ot = d.get("object_totals", {})
         qt = d.get("queue_totals", {})
         store.add_sample(ts, "rmq_queues", ot.get("queues", 0))

@@ -39,3 +39,19 @@ SAMPLE_RETENTION_HOURS = int(_env("SAMPLE_RETENTION_HOURS", "48"))
 LISTEN_PORT = int(_env("LISTEN_PORT", "8080"))
 # 前端为 Vue 3 + Vite 工程，后端托管其构建产物 dist/ 目录
 FRONTEND_DIR = _env("FRONTEND_DIR", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist"))
+
+# ---- 扩展配置（可在平台「系统配置」中动态修改并持久化） ----
+# Prometheus 规则文件目录（平台写入 cloudops-rules.yml，Prometheus 需在 rule_files 中加载）
+PROM_RULE_DIR = _env("PROM_RULE_DIR", os.path.join(DATA_DIR, "prom-rules"))
+# 可选：promtool 路径（存在时保存自定义告警规则会先校验）
+PROMTOOL_BIN = _env("PROMTOOL_BIN", "")
+# 平台数据存储后端：sqlite | mariadb（mariadb 使用平台数据所在 MariaDB 实例的 cloudops 库，需 pymysql）
+DATA_BACKEND = _env("DATA_BACKEND", "sqlite")
+# 平台数据使用 MariaDB 时的连接参数（与主机 Agent 同机；MariaDB 监听 192.168.43.5:3306）
+PLATFORM_DB_HOST = _env("PLATFORM_DB_HOST", AGENT_URL.replace("http://", "").split("/")[0].split(":")[0])
+PLATFORM_DB_PORT = int(_env("PLATFORM_DB_PORT", "3306"))
+PLATFORM_DB_USER = _env("PLATFORM_DB_USER", "cloudops")
+PLATFORM_DB_PASS = _env("PLATFORM_DB_PASS", "CloudOps_2026")
+PLATFORM_DB_NAME = _env("PLATFORM_DB_NAME", "cloudops")
+# 部署包存放目录（/data 下，hostPath 持久化）
+BUNDLE_DIR = _env("BUNDLE_DIR", os.path.join(DATA_DIR, "bundles"))

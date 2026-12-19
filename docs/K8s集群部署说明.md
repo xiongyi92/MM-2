@@ -1,5 +1,6 @@
 # Kubernetes 集群部署说明（OpenStack 单机版 · mm-2 项目）
 
+> 📁 **文件位置**：本文档位于 `docs/`。文中提到的部署脚本在 `../scripts/deploy-k8s-openstack.sh`，kubeconfig（`k8s-admin*.conf`）与 SSH 公钥在 `../config/`（本地 kubectl 命令请在该目录执行或写全路径）。
 > 部署日期：2026-12-19
 > 环境：openEuler 24.03 LTS SP2 单机 OpenStack Antelope（主机 192.168.43.5，4C / 15G 内存，无 KVM，QEMU TCG 模拟）
 > 项目：`mm-2`（ID `b257e0a50ff9458e9f642afad2763a9a`）
@@ -61,7 +62,7 @@ kubectl get pods -A -o wide
 工作目录中的 `k8s-admin-local.conf` 已把 server 改为 `https://192.168.43.5:16443` 并设置 `tls-server-name: 192.168.100.101`：
 
 ```bash
-kubectl --kubeconfig k8s-admin-local.conf get nodes
+kubectl --kubeconfig ../config/k8s-admin-local.conf get nodes
 ```
 
 - `192.168.43.5:16443` → `192.168.100.101:6443`（API Server 映射）。

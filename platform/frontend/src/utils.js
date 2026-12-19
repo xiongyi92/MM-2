@@ -82,6 +82,28 @@ export function typeBadge(type) {
   return `<span class="badge badge-${type === 'upgrade' ? 'purple' : 'info'}">${type === 'upgrade' ? '升级' : '部署'}</span>`;
 }
 
+/* 流水线部署模式：deploy（Deployment）/ sts（StatefulSet）/ custom（自定义清单） */
+export function appTypeBadge(at, bundle) {
+  if (bundle) return `<span class="badge badge-cyan" title="部署包模式：${esc(bundle)}">部署包</span>`;
+  if (at === 'sts') return '<span class="badge badge-cyan">StatefulSet</span>';
+  if (at === 'custom') return '<span class="badge badge-purple">自定义</span>';
+  return '<span class="badge badge-info">Deployment</span>';
+}
+
+export function appTypeText(at, bundle) {
+  if (bundle) return '部署包';
+  if (at === 'sts') return 'StatefulSet';
+  if (at === 'custom') return '自定义';
+  return 'Deployment';
+}
+
+export function bundleBadge(type) {
+  const t = String(type || '').toLowerCase();
+  if (t === 'chart') return '<span class="badge badge-purple">Chart</span>';
+  if (t === 'zip' || t === 'tar' || t === 'tgz' || t === 'gz') return '<span class="badge badge-cyan">归档包</span>';
+  return '<span class="badge badge-info">YAML</span>';
+}
+
 export function sevKind(sev) {
   if (sev === 'critical' || sev === 'error') return 'critical';
   if (sev === 'warning' || sev === 'warn') return 'warning';

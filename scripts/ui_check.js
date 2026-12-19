@@ -11,7 +11,7 @@ const PORT = 9333;
 const OUT = 'downloads/ui';
 const BASE = 'http://192.168.43.5:30888';
 const pages = ['overview', 'iaas/servers', 'iaas/resources', 'paas/nodes', 'paas/workloads', 'paas/events',
-  'saas/database', 'saas/middleware', 'monitor', 'alerts', 'pipelines', 'upgrades', 'audit'];
+  'saas/database', 'saas/middleware', 'services', 'monitor', 'alerts', 'pipelines', 'upgrades', 'audit'];
 
 function getJSON(url) {
   return new Promise((res, rej) => {
@@ -120,7 +120,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await closeModal();
 
     await goto('iaas/servers');
-    await evalJs(`(function(){const b=[...document.querySelectorAll('#content button')].find(x=>x.textContent.includes('创建虚拟机'));b.click();})()`, 1200);
+    await evalJs(`(function(){const b=[...document.querySelectorAll('#content button')].find(x=>x.textContent.includes('创建虚拟机'));if(b)b.click();return !!b;})()`, 2500);
     checks.createVmModal = await modalTitle();
     checks.createVmFields = await evalJs(`document.querySelectorAll('.modal .form-grid .field').length`, 50);
     await closeModal();
@@ -137,6 +137,75 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await goto('monitor');
     await evalJs(`(function(){const s=document.querySelector('#content svg');const r=s.getBoundingClientRect();s.dispatchEvent(new MouseEvent('mousemove',{clientX:r.left+r.width*0.5,clientY:r.top+r.height*0.5,bubbles:true}));return true;})()`, 300);
     checks.chartTooltip = await evalJs(`(function(){const t=document.querySelector('.chart-tip');return t&&t.style.display==='block'?t.innerText.replace(/\\s+/g,' ').slice(0,40):null;})()`, 50);
+
+    // ---------- 新增功能交互（R1-R6）----------
+    await goto('paas/workloads');
+    await clickText('.tab', 'StatefulSet');
+    checks.stsTab = await evalJs(`document.getElementById('content').innerText.includes('StatefulSet')`, 50);
+
+    await goto('iaas/servers');
+    checks.vncBtn = await evalJs(`(function(){const b=document.querySelector('[data-act="vnc"]');if(!b)return false;b.click();return true;})()`, 3500);
+    checks.vncModal = await modalTitle();
+    checks.vncIframe = await evalJs(`(function(){const f=document.querySelector('#vnc-frame');return f?f.getAttribute('src').slice(0,60):null;})()`, 50);
+    const vncShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/iaas-vnc-modal.png`, Buffer.from(vncShot.result.data, 'base64'));
+    await closeModal();
+
+    await goto('saas/database');
+    await evalJs(`document.querySelector('[data-dbtab="query"]').click()`, 1200);
+    checks.dbQueryTab = await evalJs(`document.getElementById('content').innerText.includes('执行')`, 50);
+    // 执行查询并验证结果单元格展开弹窗
+    await evalJs(`(function(){const b=document.getElementById('btn-q-run');if(b)b.click();})()`, 2600);
+    checks.qrTable = await evalJs(`document.querySelectorAll('.qr-table .qr-cell').length`, 50);
+    checks.qrSingleLine = await evalJs(`(function(){const c=document.querySelector('.qr-cell');if(!c)return null;const cs=getComputedStyle(c.querySelector('.mono'));return cs.whiteSpace;})()`, 50);
+    if (checks.qrTable > 0) {
+      await evalJs(`document.querySelector('.qr-cell').click()`, 500);
+      checks.cellModal = await evalJs(`(function(){const h=document.querySelector('.modal .modal-head h3');return h?h.textContent:null;})()`, 50);
+      checks.cellDetail = await evalJs(`!!document.querySelector('.qr-detail')`, 50);
+      await closeModal();
+    }
+    await evalJs(`document.querySelector('[data-dbtab="logs"]').click()`, 2200);
+    checks.dbLogsTab = await evalJs(`document.getElementById('content').innerText.includes('慢查询')||document.getElementById('content').innerText.includes('错误日志')`, 50);
+    const logShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/saas-database-logs.png`, Buffer.from(logShot.result.data, 'base64'));
+
+    await goto('services');
+    checks.svcCards = await evalJs(`document.querySelectorAll('.svc-card').length`, 50);
+    checks.svcKpis = await evalJs(`document.querySelectorAll('.svc-kpis .kpi').length`, 50);
+    checks.svcInstances = await evalJs(`(function(){const t=document.getElementById('content').innerText;return t.includes('prod-mysql-01')||t.includes('服务订阅');})()`, 50);
+    const svcShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/services.png`, Buffer.from(svcShot.result.data, 'base64'));
+    await evalJs(`document.querySelector('.svc-card').click()`, 800);
+    checks.svcFormModal = await modalTitle();
+    checks.svcParamFields = await evalJs(`document.querySelectorAll('.modal .form-grid .field').length`, 50);
+    await closeModal();
+
+    await goto('pipelines');
+    await evalJs(`(function(){const b=[...document.querySelectorAll('#content button')].find(x=>x.textContent.includes('新建流水线')||x.textContent.includes('设计流水线'));if(b)b.click();})()`, 1200);
+    checks.pipelineForm = await modalTitle();
+    const plShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/pipelines-form.png`, Buffer.from(plShot.result.data, 'base64'));
+    await closeModal();
+
+    await goto('settings');
+    await evalJs(`document.querySelector('[data-stab="platform"]').click()`, 800);
+    checks.settingsSwatch = await evalJs(`document.querySelectorAll('.theme-swatch .sw').length`, 50);
+    await evalJs(`document.querySelector('[data-theme-opt="light"]').click()`, 400);
+    checks.themeAfterLight = await evalJs(`document.documentElement.getAttribute('data-theme')`, 50);
+    await evalJs(`(function(){const b=document.getElementById('btn-save-platform');if(b)b.click();})()`, 1500);
+    checks.themeAfterSaveLight = await evalJs(`document.documentElement.getAttribute('data-theme')`, 50);
+    const lightShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/theme-light-settings.png`, Buffer.from(lightShot.result.data, 'base64'));
+    await goto('overview');
+    const lightOverview = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${OUT}/theme-light-overview.png`, Buffer.from(lightOverview.result.data, 'base64'));
+    checks.themePersisted = await evalJs(`document.documentElement.getAttribute('data-theme')`, 50);
+    // 切回深色
+    await goto('settings');
+    await evalJs(`document.querySelector('[data-stab="platform"]').click()`, 800);
+    await evalJs(`document.querySelector('[data-theme-opt="dark"]').click()`, 400);
+    await evalJs(`(function(){const b=document.getElementById('btn-save-platform');if(b)b.click();})()`, 1500);
+    checks.themeBackDark = await evalJs(`document.documentElement.getAttribute('data-theme')`, 50);
 
     console.log('interactions:', JSON.stringify(checks, null, 1));
 
