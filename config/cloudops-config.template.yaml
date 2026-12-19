@@ -1,0 +1,42 @@
+# CloudOps 通用配置模板（可移植）
+# 用法：平台「配置中心 → 导入配置」粘贴本文件内容，或用脚本导入。
+# 说明：
+#   - 地址/口令留空表示暂不接入该组件；填好后再用「连接测试」验证。
+#   - 密钥项填写真实值后，导出时请选择「导出完整配置」才能带出口令。
+#   - db_backend 不通过导入切换，请在「系统配置 → 数据存储」用专用接口切换（含数据迁移）。
+kind: CloudOpsConfig
+version: 1
+exported_at: template
+include_secrets: false
+settings:
+  # 平台与外观
+  platform_name: CloudOps
+  platform_subtitle: 云管平台
+  platform_logo: CO
+  platform_footer: IaaS · PaaS · SaaS 统一管理
+  theme: dark
+  alert_sound: "1"
+  # OpenStack（I 层）—— 填 Keystone 地址与凭据
+  os_auth_url: ""
+  os_username: admin
+  os_password: ""
+  os_user_domain: Default
+  os_project_domain: Default
+  os_project_name: admin
+  # Kubernetes（P 层）—— incluster 自动用 ServiceAccount；外部集群用 kubeconfig 或 API Server+Token
+  k8s_mode: incluster
+  k8s_api_server: ""
+  k8s_token: ""
+  k8s_kubeconfig: ""
+  # Prometheus / Alertmanager
+  prom_url: ""
+  am_url: ""
+  # RabbitMQ 管理接口
+  rmq_url: ""
+  rmq_user: guest
+  rmq_pass: ""
+  # 主机 Agent（S 层）
+  agent_url: ""
+  agent_token: ""
+  # 平台数据存储（切换需在界面操作）
+  db_backend: sqlite

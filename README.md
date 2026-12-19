@@ -23,6 +23,7 @@
 - **监控**：14 个抓取目标全部 UP、3 个规则组共 10 条告警规则、2 套 Grafana 仪表盘（自建 `openstack-aio` 29 面板 + Node Exporter Full）。
 - **云管平台 CloudOps**：http://192.168.43.5:30888 （`admin` / `Xiong123456`），统一管理 I 层（OpenStack 云主机/镜像/网络/配额）、P 层（K8s 节点/工作负载/扩缩容/滚动升级/回滚）、S 层（MariaDB 数据库查询/变量/日志/备份、RabbitMQ/Memcached/OVS 等中间件、systemd 服务）、**服务订阅**（MySQL/PostgreSQL/高斯数据库/Redis/RabbitMQ/Kafka/Nginx 目录，参数配置与项目绑定）、性能监控（Prometheus 趋势图）、告警管理（Alertmanager 告警与静默、提示音）、部署/升级流水线（Deployment/StatefulSet/部署包、可视化步骤、版本历史、失败自动回滚）、主题切换与审计日志。平台数据支持 SQLite / MariaDB 双后端切换。部署于 K8s `cloudops` 命名空间，主机侧配套 `cloudops-agent` systemd 服务。
 - **KubeSphere 风格增强（v3.0）**：新增**工作台门户**（KPI/快捷入口收藏/待办/最近操作）、**多租户项目空间**（工作空间→项目→成员角色→ResourceQuota 配额）、**统一日志中心**（容器/审计/数据库/告警四类日志聚合检索）、**通知管理**（Webhook/邮件渠道 + 告警/流水线事件联动）、**用户与角色 RBAC**（PBKDF2 密码哈希、内置 4 角色 + 自定义、写操作权限校验）、**应用视角管理**（Deployment/StatefulSet 聚合版本与流水线）。
+- **通用化 / 可移植（v3.1）**：新增**配置中心**（分组配置 / 密钥脱敏 / 来源标识 / 环境模板 / 连接测试 / 配置导入导出），所有组件地址凭据不再写死在代码中，改由环境变量或配置中心在线管理；平台名称/Logo/主题可自定义；K8s 支持 incluster / kubeconfig / API Server+Token 三种接入方式，可移植到任意环境。详见 [可移植部署说明.md](docs/可移植部署说明.md)。
 
 ## 文档（docs/）
 
@@ -34,6 +35,7 @@
 | [Prometheus监控说明.md](docs/Prometheus监控说明.md) | 监控入口、抓取任务、指标、告警规则、仪表盘与运维 |
 | [K8s集群部署说明.md](docs/K8s集群部署说明.md) | K8s 集群概览、访问方式、部署流程、踩坑记录、运维命令 |
 | [云管平台说明.md](docs/云管平台说明.md) | CloudOps 平台功能总览、架构、部署运维、流水线引擎、服务订阅、Agent 接口、API 清单、验证结果、已知限制 |
+| [可移植部署说明.md](docs/可移植部署说明.md) | 通用化改造、配置中心使用、环境模板、配置导入导出、移植到新环境的步骤 |
 | **访问凭据清单.xlsx** | 各组件名称、访问地址、端口、账号密码一览表（在主机/本地生成，含明文口令，不入 git） |
 
 ## 一键部署脚本（scripts/）
@@ -85,7 +87,8 @@
 │   ├── k8s-admin.conf           # 主机内 kubeconfig
 │   ├── k8s-admin-local.conf     # 本地 kubeconfig（走 192.168.43.5:16443）
 │   ├── k8s_key.pub              # K8s 节点 SSH 公钥（私钥 k8s_key 不入库）
-│   └── k8s-dashboard-token.txt  # Dashboard Token（不入库）
+│   ├── k8s-dashboard-token.txt  # Dashboard Token（不入库）
+│   └── cloudops-config.template.yaml  # 通用配置模板（可移植，导入配置中心）
 ├── platform/                    # 【平台代码】CloudOps 云管平台
 │   ├── backend/                 # Python 标准库后端（含 services.py 服务订阅）
 │   ├── frontend/                # Vue 3 + Vite 前端（含 ServicesView.vue）

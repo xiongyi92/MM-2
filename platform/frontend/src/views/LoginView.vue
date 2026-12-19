@@ -1,9 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, setAuth } from '../api';
+import { branding, loadBranding } from '../branding';
 
 const router = useRouter();
+const brandName = computed(() => branding.name || 'CloudOps');
+const brandSub = computed(() => branding.subtitle || '云管平台');
+const brandLogo = computed(() => branding.logo || 'CO');
 const username = ref('admin');
 const password = ref('');
 const error = ref('');
@@ -29,6 +33,7 @@ async function doLogin() {
 }
 
 onMounted(() => {
+  loadBranding();
   setTimeout(() => { if (passRef.value) passRef.value.focus(); }, 60);
 });
 </script>
@@ -36,8 +41,8 @@ onMounted(() => {
 <template>
   <div id="login-page" class="login-page">
     <div class="login-card">
-      <div class="login-logo"><span class="logo-mark">CO</span></div>
-      <h1>CloudOps 云管平台</h1>
+      <div class="login-logo"><span class="logo-mark" id="login-logo">{{ brandLogo }}</span></div>
+      <h1 id="login-brand">{{ brandName }} {{ brandSub }}</h1>
       <p class="login-sub">I 层 OpenStack · P 层 Kubernetes · S 层服务与中间件</p>
       <form id="login-form" autocomplete="off" @submit.prevent="doLogin">
         <label class="field">
@@ -53,7 +58,7 @@ onMounted(() => {
           {{ submitting ? '登录中...' : '登 录' }}
         </button>
       </form>
-      <div class="login-foot">CloudOps Platform v2.0 · Vue 3 · 运行于 Kubernetes</div>
+      <div class="login-foot">{{ brandName }} Platform v3.0 · Vue 3 · 运行于 Kubernetes</div>
     </div>
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, auth, setAuth, toast } from './api';
+import { branding, loadBranding } from './branding';
 import { routes } from './router';
 import { playAlertSound, unlockAudio } from './sound';
 import ToastHost from './components/ToastHost.vue';
@@ -15,6 +16,10 @@ const isLogin = computed(() => route.path === '/login');
 const pageTitle = computed(() => (route.meta && route.meta.title) || '');
 const pageSub = computed(() => (route.meta && route.meta.sub) || '');
 const avatarText = computed(() => (auth.user || 'admin').slice(0, 1).toUpperCase());
+const brandLogo = computed(() => branding.logo || 'CO');
+const brandName = computed(() => branding.name || 'CloudOps');
+const brandSub = computed(() => branding.subtitle || '云管平台');
+const brandFooter = computed(() => branding.footer || 'IaaS · PaaS · SaaS 统一管理');
 
 /* ---------------- 主题（深色 / 浅色） ---------------- */
 const theme = ref(localStorage.getItem('cloudops_theme') || 'dark');
@@ -150,9 +155,13 @@ watch(() => auth.token, (t) => {
 });
 
 onMounted(async () => {
-  applyTheme(theme.value);
   window.addEventListener('pointerdown', onFirstInteract, true);
   window.addEventListener('keydown', onFirstInteract, true);
+  // 加载平台品牌与默认主题（无需登录）
+  await loadBranding();
+  if (!localStorage.getItem('cloudops_theme') && branding.theme) applyTheme(branding.theme);
+  else applyTheme(theme.value);
+  if (localStorage.getItem('cloudops_sound') === null && typeof branding.sound === 'boolean') soundOn.value = branding.sound;
   if (!auth.token) return;
   try {
     const me = await api('/api/me');
@@ -181,10 +190,10 @@ onBeforeUnmount(() => {
   <div v-else id="app" class="app">
     <aside class="sidebar">
       <div class="brand">
-        <span class="logo-mark">CO</span>
+        <span class="logo-mark" id="brand-logo">{{ brandLogo }}</span>
         <div>
-          <div class="brand-name">CloudOps</div>
-          <div class="brand-sub">云管平台</div>
+          <div class="brand-name" id="brand-name">{{ brandName }}</div>
+          <div class="brand-sub" id="brand-sub">{{ brandSub }}</div>
         </div>
       </div>
       <nav id="nav" class="nav">
@@ -200,8 +209,8 @@ onBeforeUnmount(() => {
         </template>
       </nav>
       <div class="side-foot">
-        <div class="side-host"><span class="dot dot-ok"></span> 192.168.43.5</div>
-        <div class="side-ver">v2.1.0 · Vue 3 · K8s</div>
+        <div class="side-host" id="side-footer">{{ brandFooter }}</div>
+        <div class="side-ver">v3.0 · Vue 3 · K8s</div>
       </div>
     </aside>
 

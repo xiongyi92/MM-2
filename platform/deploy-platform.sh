@@ -126,6 +126,7 @@ echo
 echo "=============================================="
 echo " CloudOps 云管平台部署完成"
 echo " 访问地址: http://$APP_HOST:$NODE_PORT"
-echo " 默认账号: admin / Xiong123456"
+echo " 默认账号: admin / 初始口令见 platform.yaml 的 PLATFORM_PASS"
+echo " 下一步: 登录 → 系统 → 配置中心，套用环境模板并填写各组件地址/口令"
 echo "=============================================="
 $KUBECTL -n $NS get pods -o wide

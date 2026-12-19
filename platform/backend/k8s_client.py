@@ -15,6 +15,18 @@ from util import HttpError, qs, to_float, utc_to_local
 SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
 
 
+def _cfg(key, default=""):
+    """从配置中心 settings 表直接读取（含 config_center 新增键，不受 settings 白名单限制）"""
+    try:
+        import store
+        row = store.local_query("SELECT value FROM settings WHERE key=?", (key,))
+        if row and row[0]["value"]:
+            return row[0]["value"]
+    except Exception:
+        pass
+    return default
+
+
 def parse_cpu(v):
     """'123m' -> 0.123, '2' -> 2.0"""
     if v is None:
@@ -51,6 +63,14 @@ class K8sClient:
     def _load(self):
         host = os.environ.get("KUBERNETES_SERVICE_HOST")
         port = os.environ.get("KUBERNETES_SERVICE_PORT", "443")
+        # 配置中心显式指定 API Server + Token（外部集群接入，优先级最高）
+        api_server = _cfg("k8s_api_server").strip()
+        api_token = _cfg("k8s_token").strip()
+        if api_server:
+            self.base = api_server.rstrip("/")
+            self.token = api_token or None
+            self.ssl_ctx = ssl._create_unverified_context()
+            return
         if host:
             self.base = "https://%s:%s" % (host, port)
             with open(os.path.join(SA_DIR, "token"), "r") as f:
@@ -58,8 +78,10 @@ class K8sClient:
             ca = os.path.join(SA_DIR, "ca.crt")
             self.ssl_ctx = ssl.create_default_context(cafile=ca) if os.path.exists(ca) else ssl._create_unverified_context()
             return
-        # 本地 kubeconfig
-        path = os.environ.get("KUBECONFIG", "/root/kubeconfig")
+        # 本地 kubeconfig（路径可由配置中心指定）
+        path = _cfg("k8s_kubeconfig").strip() or os.environ.get("KUBECONFIG", "")
+        if not path:
+            raise HttpError(0, "未配置集群接入：请在配置中心设置 API Server+Token，或提供 kubeconfig 路径")
         try:
             text = open(path, "r", encoding="utf-8").read()
         except Exception:

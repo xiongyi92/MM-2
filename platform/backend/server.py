@@ -20,6 +20,7 @@ for _p in ("/app/pylibs", os.path.join(os.path.dirname(os.path.dirname(os.path.a
 import applications
 import bundles
 import config
+import config_center
 import iam
 import k8s_ext
 import logcenter
@@ -1105,6 +1106,72 @@ def api_settings_test(ctx):
     return {"results": results}
 
 
+# ==================== 通用配置中心（KubeSphere 风格 / 可移植）====================
+@route("GET", "/api/config/branding")
+def api_config_branding(ctx):
+    return config_center.branding()
+
+
+@route("GET", "/api/config/schema")
+def api_config_schema(ctx):
+    return config_center.get_all()
+
+
+@route("PUT", "/api/config/values")
+def api_config_values(ctx):
+    try:
+        return config_center.set_values(ctx["body"].get("values", ctx["body"]), ctx["user"])
+    except ValueError as e:
+        raise ApiError(str(e))
+
+
+@route("GET", "/api/config/templates")
+def api_config_templates(ctx):
+    return [{"key": k, "name": v["name"], "desc": v["desc"]} for k, v in config_center.TEMPLATES.items()]
+
+
+@route("POST", "/api/config/templates/(?P<tpl>[a-z-]+)/apply")
+def api_config_template_apply(ctx, tpl):
+    try:
+        return config_center.apply_template(tpl, ctx["user"])
+    except ValueError as e:
+        raise ApiError(str(e))
+
+
+@route("GET", "/api/config/export")
+def api_config_export(ctx):
+    inc = ctx["query"].get("secrets", ["0"])[0] in ("1", "true", "True")
+    fmt = ctx["query"].get("format", ["json"])[0]
+    if fmt == "yaml":
+        data = config_center.export_yaml(include_secrets=inc)
+        return {"__bytes__": ("text/yaml; charset=utf-8", data.encode("utf-8"), "cloudops-config.yaml")}
+    return config_center.export_config(include_secrets=inc)
+
+
+@route("POST", "/api/config/import")
+def api_config_import(ctx):
+    b = ctx["body"]
+    text = b.get("content")
+    fmt = b.get("format", "auto")
+    try:
+        doc = config_center.parse_config_text(text, fmt) if isinstance(text, str) else text
+        return config_center.import_config(doc, ctx["user"])
+    except ValueError as e:
+        raise ApiError(str(e))
+    except Exception as e:
+        raise ApiError("配置解析失败：%s" % str(e)[:200])
+
+
+@route("GET", "/api/config/test")
+def api_config_test_all(ctx):
+    return config_center.test_all()
+
+
+@route("GET", "/api/config/test/(?P<group>[a-z]+)")
+def api_config_test_group(ctx, group):
+    return config_center.test_group(group)
+
+
 # ==================== 监控：自定义告警规则 ====================
 def _sync_prom_rules(rules):
     """写规则文件到 Prometheus 规则目录（通过 Agent 同步并热加载），返回同步结果 dict"""
@@ -1587,6 +1654,16 @@ class Handler(BaseHTTPRequestHandler):
         # handler 可直接返回 {"__file__": path} 或 {"__bytes__": (ctype, data, filename)} 自定义响应
         if isinstance(payload, dict) and "__file__" in payload:
             return self._send_download(payload["__file__"], payload.get("filename"))
+        if isinstance(payload, dict) and "__bytes__" in payload:
+            ctype, raw, filename = payload["__bytes__"]
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Disposition", 'attachment; filename="%s"' % filename)
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -1654,7 +1731,7 @@ class Handler(BaseHTTPRequestHandler):
             if auth.startswith("Bearer "):
                 token = auth[7:].strip()
             user = None
-            if path not in ("/api/login", "/api/health"):
+            if path not in ("/api/login", "/api/health", "/api/config/branding"):
                 user = store.check_session(token)
                 if not user:
                     return self._send_json(401, {"code": 401, "msg": "未登录或登录已过期"})
@@ -1670,6 +1747,19 @@ class Handler(BaseHTTPRequestHandler):
                 mt = rx.match(path)
                 if mt:
                     data = fn(ctx, **mt.groupdict())
+                    # 文件/字节下载指令：由 handler 直接输出文件，不包装 JSON
+                    if isinstance(data, dict) and "__file__" in data:
+                        return self._send_download(data["__file__"], data.get("filename"))
+                    if isinstance(data, dict) and "__bytes__" in data:
+                        ctype, raw, filename = data["__bytes__"]
+                        self.send_response(200)
+                        self.send_header("Content-Type", ctype)
+                        self.send_header("Content-Disposition", 'attachment; filename="%s"' % filename)
+                        self.send_header("Content-Length", str(len(raw)))
+                        self.send_header("Cache-Control", "no-store")
+                        self.end_headers()
+                        self.wfile.write(raw)
+                        return
                     return self._send_json(200, {"code": 0, "data": data})
             return self._send_json(404, {"code": 404, "msg": "接口不存在: %s %s" % (method, path)})
         except ApiError as e:

@@ -23,6 +23,7 @@ import WorkspacesView from './views/WorkspacesView.vue';
 import AccessView from './views/AccessView.vue';
 import LogsView from './views/LogsView.vue';
 import NotificationsView from './views/NotificationsView.vue';
+import ConfigCenterView from './views/ConfigCenterView.vue';
 
 export const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { title: '登录', public: true } },
@@ -45,6 +46,7 @@ export const routes = [
   { path: '/notifications', name: 'notifications', component: NotificationsView, meta: { title: '通知管理', sub: 'Webhook / 邮件渠道、通知规则、告警联动', group: '监控与告警', icon: '✉' } },
   { path: '/pipelines', name: 'pipelines', component: PipelinesView, meta: { title: '部署流水线', sub: '通用流水线（Deployment / StatefulSet / 部署包 / 自定义步骤）', group: '流水线', icon: '⇪' } },
   { path: '/upgrades', name: 'upgrades', component: UpgradesView, meta: { title: '升级流水线', sub: '应用版本升级、历史与回滚', group: '流水线', icon: '⇧' } },
+  { path: '/config-center', name: 'config-center', component: ConfigCenterView, meta: { title: '配置中心', sub: '平台设置 / 环境模板 / 配置字典 / 导入导出（可移植）', group: '系统', icon: '⚙' } },
   { path: '/settings', name: 'settings', component: SettingsView, meta: { title: '系统配置', sub: '组件连接 / 监控指标 / 告警规则 / 数据存储', group: '系统', icon: '☸' } },
   { path: '/audit', name: 'audit', component: AuditView, meta: { title: '审计日志', sub: '平台操作记录', group: '系统', icon: '☰' } },
   { path: '/access', name: 'access', component: AccessView, meta: { title: '用户与角色', sub: '用户管理 / 角色定义 / 权限绑定（RBAC）', group: '系统', icon: '☺' } },
