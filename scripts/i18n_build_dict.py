@@ -1,0 +1,1029 @@
+#!/usr/bin/env python3
+"""Build the frontend zh->en dictionary used by src/i18n.js.
+
+The dictionary has three layers:
+  1. exact: full UI strings and messages with hand-written translations
+  2. phrases: domain vocabulary and common fragments for composition
+  3. chars: last-resort single-character fallbacks (unknown Chinese is dropped)
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+EXACT_TEXT = """
+状态|Status
+操作|Action
+删除|Delete
+加载中...|Loading...
+关闭|Close
+全部|All
+端口|Port
+镜像|Image
+命名空间|Namespace
+密码|Password
+用户名|Username
+确认删除|Confirm delete
+类型|Type
+项目|Project
+应用|App
+编辑|Edit
+↻ 刷新|Refresh
+主机地址|Host
+时间|Time
+流水线|Pipeline
+级别|Level
+创建时间|Created at
+名称|Name
+已保存|Saved
+说明|Description
+云管平台|Cloud management platform
+大小|Size
+工作空间|Workspace
+条|records
+活跃告警|Active alerts
+测试中...|Testing...
+监控与告警|Monitoring & Alerts
+详情|Details
+重启|Restart
+开始时间|Start time
+描述|Description
+显示名称|Display name
+服务健康检查|Service health check
+用户|User
+系统|System
+平台|Platform
+当前镜像|Current image
+摘要|Summary
+数据库|Database
+数据库名|Database name
+暂无数据|No data
+服务目录|Service catalog
+服务订阅|Service subscriptions
+未配置地址|No address configured
+浮动 IP|Floating IP
+渠道|Channel
+规则名称|Rule name
+角色|Role
+部署流水线|Deployment pipeline
+默认主题|Default theme
+上移|Move up
+下移|Move down
+保存|Save
+信息|Info
+修订历史|Revision history
+全部命名空间|All namespaces
+创建|Create
+升级|Upgrade
+参数|Parameters
+取消|Cancel
+回滚|Rollback
+子网|Subnet
+存储|Storage
+审计日志|Audit log
+对象|Object
+导入配置|Import config
+工作台|Workbench
+已停用|Disabled
+已启用|Enabled
+平台偏好|Platform preferences
+平台管理员|Platform admin
+开始|Start
+开始升级|Start upgrade
+归属项目|Project
+总览|Overview
+慢查询|Slow query
+成功|Success
+扩缩容|Scale
+持久化|Persistent
+提交中...|Submitting...
+操作失败: %s|Operation failed: %s
+数据库日志|Database logs
+无工作负载需要等待|No workload to wait for
+暂无告警规则|No alert rules
+暂无流水线运行记录|No pipeline runs
+暂无节点|No nodes
+暂无运行记录|No runs
+最大连接数|Max connections
+最近流水线运行|Recent pipeline runs
+服务名称|Service name
+权限|Permissions
+条数|Count
+标识|Key
+测试连接|Test connection
+消息|Message
+消息队列|Message queue
+消费者|Consumer
+添加 OVS 流表|Add OVS flow
+清空 Memcached|Flush Memcached
+用户域|User domain
+用途说明|Description
+监控指标最多 24 个|Maximum 24 metrics
+确认清空|Confirm flush
+确认重启|Confirm restart
+移除|Remove
+等待滚动发布就绪|Waiting for rollout
+等待超时|Timeout
+系统配置|System settings
+统一日志中心|Unified log center
+自定义|Custom
+自定义告警规则|Custom alert rule
+节点|Node
+规则不存在|Rule not found
+警告|Warning
+请选择项目|Select a project
+读取日志文件...|Reading log file...
+资源配额|Resource quota
+路由|Route
+过期|Expired
+选择项目|Select project
+通知渠道|Notification channel
+邮箱|Email
+部署包|Bundle
+配置|Config
+配置中心|Config center
+配置参数|Parameters
+配额|Quota
+错误日志|Error log
+队列|Queue
+队列名称|Queue name
+静默|Silence
+静默规则|Silence rule
+项目域|Project domain
+项目空间|Project space
+默认开启告警提示音|Enable alert sound by default
+默认项目|Default project
+确认|Confirm
+绑定项目|Bind project
+网络|Network
+查看|View
+查询|Query
+查询数据|Query data
+查询结果|Query result
+数据查询|Data query
+数据库管理|Database management
+中间件管理|Middleware management
+服务订阅|Service subscription
+性能监控|Performance monitoring
+告警管理|Alert management
+日志中心|Log center
+通知管理|Notification management
+升级流水线|Upgrade pipeline
+用户与角色|Users & roles
+退出|Logout
+刷新|Refresh
+语言|Language
+登录|Login
+登 录|Sign in
+登录中...|Signing in...
+登录失败|Login failed
+登录平台|Sign in to platform
+登录成功|Signed in
+无|None
+正常|Normal
+失败|Failed
+删除失败: %s|Delete failed: %s
+连接失败: %s|Connection failed: %s
+测试失败：|Test failed:
+测试成功：|Test succeeded:
+上传中...|Uploading...
+上传失败|Upload failed
+上传部署包|Upload bundle
+主机|Host
+时间范围|Time range
+来源|Source
+关键字|Keyword
+日志级别|Log level
+日志类型|Log type
+搜索日志内容|Search logs
+导出|Export
+导入|Import
+套用|Apply
+下载|Download
+查看日志|View logs
+查看表|View tables
+查看步骤|View steps
+查看监控|View monitoring
+查看流表|View flows
+查看网桥流表|View bridge flows
+查看详情 →|View details →
+返回|Back
+告警提示音已开启|Alert sound enabled
+告警提示音已关闭|Alert sound disabled
+另有 ${fresh.length - 3} 条新告警|${fresh.length - 3} more new alerts
+服务实例不存在|Service instance not found
+项目不存在|Project not found
+流水线不存在|Pipeline not found
+应用不存在|Application not found
+用户不存在|User not found
+角色不存在|Role not found
+工作空间不存在|Workspace not found
+用户名或密码错误|Invalid username or password
+登录已过期，请重新登录|Session expired, please sign in again
+未登录或登录已过期|Not logged in or session expired
+权限不足：需要「%s」权限|Insufficient permission: requires "%s"
+SQL 不能为空|SQL cannot be empty
+请选择数据库并填写 SQL|Select a database and enter SQL
+请选择数据库|Select a database
+请输入 SQL 语句|Please enter SQL
+请输入 key|Please enter key
+请输入新镜像|Please enter a new image
+请输入变量值|Please enter a value
+请输入密码|Please enter password
+请输入服务名称|Please enter service name
+请输入虚拟机名称|Please enter VM name
+请输入队列名称|Please enter queue name
+请填写用户名|Please enter username
+请至少选择一个通知渠道|Please select at least one notification channel
+用户名已存在|Username already exists
+密码至少 6 位|Password must be at least 6 characters
+端口必须为整数|Port must be an integer
+端口范围 1~65535|Port range 1-65535
+副本数必须为整数|Replicas must be an integer
+副本数范围 0~20|Replicas range 0-20
+镜像地址不能为空且不能含空格|Image address cannot be empty or contain spaces
+目标副本数（0~20）|Target replicas (0-20)
+新镜像与当前镜像相同|New image is the same as the current image
+当前镜像已是 %s，无需回滚|Current image is already %s, no rollback needed
+确认切换|Confirm switch
+确认执行|Confirm execute
+确认取出|Confirm fetch
+确认重建|Confirm recreate
+确认开启|Confirm enable
+确认关闭|Confirm disable
+确定|OK
+处理中...|Processing...
+查询中...|Querying...
+执行中...|Executing...
+切换中...|Switching...
+备份中...|Backing up...
+导出中...|Exporting...
+运行中|Running
+异常|Abnormal
+就绪|Ready
+未确认|Unacked
+可达|Reachable
+内置|Built-in
+系统库|System DB
+业务库|Business DB
+管理员|Admin
+项目管理员|Project admin
+编辑者|Editor
+只读观察者|Read-only observer
+全部权限|All permissions
+启用|Enable
+停用|Disable
+测试|Test
+复制|Copy
+清空|Clear
+启动|Start
+停止|Stop
+部署|Deploy
+执行|Run
+搜索|Search
+绑定|Bind
+解绑|Unbind
+收藏|Favorite
+取消收藏|Unfavorite
+已收藏|Favorited
+已取消收藏|Unfavorited
+已加入收藏|Added to favorites
+已移除|Removed
+已加载|Loaded
+已刷新|Refreshed
+已执行|Executed
+已记录|Recorded
+已同步|Synchronized
+已热加载|Hot-reloaded
+已复制|Copied
+已导出|Exported
+已导入|Imported
+已应用|Applied
+已配置|Configured
+已连接|Connected
+已发送|Sent
+已回滚|Rolled back
+已升级|Upgraded
+已扩容|Scaled
+已保存并应用|Saved and applied
+已创建|Created
+已更新|Updated
+已重启|Restarted
+已停止|Stopped
+已启动|Started
+已清空|Cleared
+已绑定|Bound
+已解绑|Unbound
+已恢复|Restored
+已关闭慢查询日志|Slow query log disabled
+已开启慢查询日志（SET GLOBAL slow_query_log = ON）|Slow query log enabled (SET GLOBAL slow_query_log = ON)
+请求失败|Request failed
+网络请求失败，请检查平台服务|Network request failed, please check platform service
+工作台门户 · 全局概览与快捷入口|Portal · global overview and shortcuts
+资源总览|Resource overview
+I / P / S 三层资源全局视图|Global view of I/P/S layers
+虚拟机|Virtual machines
+OpenStack 实例管理|OpenStack instance management
+网络与镜像|Networks & images
+镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额|Images / networks / subnets / floating IPs / routers / quotas
+集群节点|Cluster nodes
+Kubernetes 节点与命名空间|Kubernetes nodes and namespaces
+工作负载|Workloads
+Deployment / StatefulSet / Pod / Service 管理|Deployment / StatefulSet / Pod / Service management
+集群事件|Cluster events
+应用管理|Application management
+应用视角统一管理 Deployment / StatefulSet / 版本 / 流水线|Unified app-centric management of Deployments / StatefulSets / versions / pipelines
+MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份|MariaDB monitoring / query / variables / logs / backup
+RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务|RabbitMQ messages / Memcached KV / OVS flows / system services
+数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅|Database / MQ / cache / web service catalog and project subscriptions
+工作空间 / 项目 / 成员角色 / 资源配额（多租户）|Workspaces / projects / members & roles / quotas (multi-tenancy)
+Prometheus 指标趋势（可配置）与抓取目标|Prometheus metric trends (configurable) and scrape targets
+Alertmanager 告警 / 静默 / 规则 / 历史|Alertmanager alerts / silences / rules / history
+容器 / 审计 / 数据库 / 告警日志统一检索|Unified search across container / audit / database / alert logs
+Webhook / 邮件渠道、通知规则、告警联动|Webhook / email channels, notification rules, alert integration
+通用流水线（Deployment / StatefulSet / 部署包 / 自定义步骤）|Generic pipeline (Deployment / StatefulSet / bundle / custom steps)
+应用版本升级、历史与回滚|Application version upgrades, history and rollback
+平台设置 / 环境模板 / 配置字典 / 导入导出（可移植）|Platform settings / environment templates / config dictionary / import-export (portable)
+组件连接 / 监控指标 / 告警规则 / 数据存储|Component connections / metrics / alert rules / data storage
+用户管理 / 角色定义 / 权限绑定（RBAC）|User management / role definition / permission binding (RBAC)
+总览|Overview
+监控与告警|Monitoring & alerts
+流水线|Pipelines
+系统|System
+服务目录|Service catalog
+I 层 · 基础设施|Layer I · Infrastructure
+P 层 · 容器平台|Layer P · Container platform
+S 层 · 服务与中间件|Layer S · Services & middleware
+集群|Cluster
+环境变量|Environment variables
+版本|Version
+版本历史|Version history
+历史记录|History
+变更原因|Reason
+来源|Source
+目标|Target
+当前值|Current value
+新值|New value
+格式|Format
+单位|Unit
+颜色|Color
+标题|Title
+描述|Description
+备注|Remark
+别名|Alias
+名称|Name
+值|Value
+列|Column
+行|Row
+条|records
+个|items
+项|items
+台|hosts
+次|times
+秒|seconds
+分钟|minutes
+小时|hours
+天|days
+字节|bytes
+无内容|No content
+暂无|No
+""".strip()
+
+PHRASES_TEXT = """
+不能为空|cannot be empty
+不能包含空格|cannot contain spaces
+不存在|does not exist
+不合法|invalid
+不支持|not supported
+不允许|not allowed
+不能修改|cannot be changed
+不能删除|cannot be deleted
+不能为空且不能含空格|cannot be empty or contain spaces
+需要整数|must be an integer
+需要数字|must be a number
+必须为整数|must be an integer
+必须为数组|must be an array
+必须为对象|must be an object
+需为整数|must be an integer
+需为数组|must be an array
+需为 JSON 数组|must be a JSON array
+需为 JSON 对象|must be a JSON object
+需以字母开头|must start with a letter
+范围|range
+取值|value
+最大值|max
+最小值|min
+最多|maximum
+至少|at least
+超过|exceeds
+上限|limit
+下限|minimum
+已存在|already exists
+已删除|deleted
+已创建|created
+已更新|updated
+已保存|saved
+已启用|enabled
+已停用|disabled
+已连接|connected
+已断开|disconnected
+已过期|expired
+已恢复|restored
+已取消|cancelled
+已完成|completed
+已开始|started
+已结束|finished
+已失败|failed
+已成功|succeeded
+已回滚|rolled back
+已升级|upgraded
+已部署|deployed
+已应用|applied
+已绑定|bound
+已解绑|unbound
+已清空|flushed
+已移除|removed
+已添加|added
+已发送|sent
+已接收|received
+已加载|loaded
+已刷新|refreshed
+已同步|synchronized
+已记录|recorded
+已执行|executed
+已选择|selected
+未配置|not configured
+未设置|not set
+未找到|not found
+未绑定|unbound
+未确认|unacked
+未开启|disabled
+未启用|not enabled
+未登录|not logged in
+未指定|not specified
+未实现|not implemented
+未解析|not parsed
+无法解析|cannot parse
+无法连接|cannot connect
+无法读取|cannot read
+无法写入|cannot write
+无法执行|cannot execute
+请填写|Please enter
+请输入|Please enter
+请选择|Please select
+请确认|Please confirm
+请检查|Please check
+请先|Please first
+请勿|Please do not
+是否|whether
+确定|confirm
+确认|confirm
+取消|cancel
+关闭|close
+删除|delete
+编辑|edit
+创建|create
+新建|create
+添加|add
+移除|remove
+清空|flush
+保存|save
+提交|submit
+执行|execute
+运行|run
+启动|start
+停止|stop
+重启|restart
+回滚|rollback
+升级|upgrade
+部署|deploy
+应用|apply
+绑定|bind
+解绑|unbind
+测试|test
+连接|connect
+断开|disconnect
+查询|query
+搜索|search
+过滤|filter
+导出|export
+导入|import
+套用|apply
+切换|switch
+刷新|refresh
+重试|retry
+返回|back
+查看|view
+详情|details
+复制|copy
+上传|upload
+下载|download
+收藏|favorite
+取消收藏|unfavorite
+上移|move up
+下移|move down
+启用|enable
+停用|disable
+开启|enable
+禁用|disable
+恢复默认|restore defaults
+重置|reset
+继续|continue
+完成|complete
+跳过|skip
+等待|wait
+超时|timeout
+失败|failed
+成功|success
+错误|error
+警告|warning
+信息|info
+严重|critical
+正常|normal
+异常|abnormal
+健康|healthy
+可用|available
+不可用|unavailable
+就绪|ready
+活跃|active
+作用中|active
+过期|expired
+有效|valid
+无效|invalid
+只读|read-only
+持久化|persistent
+临时|temporary
+动态|dynamic
+静态|static
+本地|local
+外部|external
+共享|shared
+私有|private
+公开|public
+内置|built-in
+自定义|custom
+默认|default
+可选|optional
+必填|required
+当前|current
+目标|target
+新|new
+旧|old
+前|previous
+后|next
+上|up
+下|down
+开始|start
+结束|end
+最小|min
+最大|max
+总计|total
+合计|total
+平均|average
+峰值|peak
+使用率|usage
+命中率|hit rate
+连接数|connections
+查询数|queries
+线程数|threads
+缓存|cache
+缓冲池|buffer pool
+流表|flow
+网桥|bridge
+交换机|switch
+主机|host
+服务|service
+系统服务|system service
+消息队列|message queue
+数据库|database
+中间件|middleware
+工作负载|workload
+应用|application
+项目|project
+工作空间|workspace
+命名空间|namespace
+集群|cluster
+节点|node
+容器|container
+镜像|image
+网络|network
+子网|subnet
+路由|router
+安全组|security group
+实例|instance
+虚拟机|virtual machine
+云主机|cloud host
+配额|quota
+权限|permission
+角色|role
+用户|user
+成员|member
+事件|event
+日志|log
+审计|audit
+告警|alert
+静默|silence
+通知|notification
+渠道|channel
+规则|rule
+指标|metric
+监控|monitoring
+流水线|pipeline
+步骤|step
+版本|version
+修订|revision
+副本|replicas
+端口|port
+地址|address
+协议|protocol
+参数|parameter
+配置|config
+设置|settings
+平台|platform
+系统|system
+资源|resource
+状态|status
+操作|action
+类型|type
+名称|name
+时间|time
+值|value
+描述|description
+备注|remark
+标识|key
+标签|tag
+来源|source
+结果|result
+摘要|summary
+原因|reason
+耗时|duration
+大小|size
+条数|count
+行数|rows
+时间范围|time range
+关键字|keyword
+级别|level
+列|column
+行|row
+个| 
+项| 
+条| 
+台| 
+次| 
+位| 
+秒|s
+分钟|min
+小时|h
+天|d
+字节|bytes
+层|Layer
+的| 
+了| 
+和|and
+与|and
+或|or
+及|and
+在|in
+从|from
+到|to
+为|to
+是|is
+不|not
+可|can
+已| 
+未|not 
+将|will 
+请|Please 
+如|e.g. 
+把| 
+按|by
+该|this 
+此|this 
+其|its 
+它|it
+我|my
+你|you
+们|s
+吗|?
+呢|?
+吧| 
+了| 
+着| 
+过| 
+很|very 
+最|most 
+更|more 
+再|again 
+也|also 
+都|all 
+只|only 
+就|then 
+而|and 
+但|but 
+因|because 
+所以|so 
+如果|if 
+否则|otherwise 
+并且|and
+或者|or
+以及|and
+对于|for
+关于|about
+通过|via
+使用|use
+用于|for
+可以|can
+应该|should
+需要|need
+必须|must
+可能|may
+已经| 
+正在|ing 
+之后|after
+之前|before
+其中|among
+同时|also
+另外|also
+例如|e.g.
+等等|etc.
+新告警|New alert
+无需|no need
+已是|is
+原地|in place
+队列属性|queue properties
+并按|and
+新参数|new parameters
+重建|rebuild
+确定删除|Confirm delete
+多租户|multi-tenant
+达到上限|limit reached
+结果已截断|result truncated
+立即|immediately
+可选|optional
+必填|required
+值不合法|invalid value
+格式不合法|invalid format
+健康检查|health check
+滚动更新|rolling update
+滚动发布|rollout
+资源配额|resource quota
+无状态应用|stateless application
+有状态应用|stateful application
+应用视角|application view
+版本记录|version record
+回滚到|roll back to
+升级到|upgrade to
+部署到|deploy to
+执行时间|execution time
+当前会话|current sessions
+累计|total
+增量|delta
+瞬时|instant
+连接状态|connection status
+服务发现|service discovery
+环境模板|environment template
+导入导出|import/export
+配置项|config item
+配置分组|config group
+配置文档|config document
+密钥|secret
+脱敏|masked
+保留原值|keep original
+留空|leave blank
+仅|only
+同时|also
+默认开启|enabled by default
+默认使用|uses by default
+登录后|after login
+浏览器|browser
+顶栏|top bar
+侧边栏|sidebar
+页面|page
+卡片|card
+表格|table
+弹窗|modal
+按钮|button
+提示|tip
+副标题|subtitle
+页脚|footer
+主题切换|theme switch
+提示音|notification sound
+告警规则|alert rule
+告警历史|alert history
+抓取目标|scrape target
+指标趋势|metric trend
+通知规则|notification rule
+发送历史|send history
+渠道类型|channel type
+邮件|email
+网关|gateway
+端口探测|port probe
+服务可用性|service availability
+唯一标识|unique key
+项目标识|project key
+工作空间标识|workspace key
+角色标识|role key
+内置角色|built-in role
+权限点|permission
+权限不足|insufficient permission
+资源类型|resource type
+操作记录|operation record
+最近操作|recent operations
+日志检索|log search
+日志来源|log source
+节点状态|node status
+三层|three layers
+基础设施|infrastructure
+容器平台|container platform
+服务与中间件|services and middleware
+多租户项目空间|Multi-tenant project spaces
+队列|queue
+空间|space
+自动|auto
+清理|clean
+降级|downgrade
+组通过|groups passed
+通过|passed
+吗？|?
+删除队列|delete queue
+创建队列|create queue
+修改队列|modify queue
+清空队列|purge queue
+队列参数|queue parameters
+队列消息|queue messages
+消费者|consumer
+消息数|messages
+消息内容|message content
+未消费消息|unconsumed messages
+重建队列|recreate queue
+按新参数|with new parameters
+原地修改|modify in place
+将删除|will delete
+需要确认|requires confirmation
+确认继续|confirm to continue
+""".strip()
+
+CHARS_TEXT = """
+的| 
+了| 
+和| and 
+与| and 
+或| or 
+及| and 
+在| in 
+从| from 
+到| to 
+为| to 
+是| is 
+不| not 
+可| can 
+已| 
+未| not 
+将| will 
+请| Please 
+如| e.g. 
+把| 
+按| by 
+该| this 
+此| this 
+其| its 
+它| it 
+我| my 
+你| you 
+们| s 
+吗| ? 
+呢| ? 
+吧| 
+着| 
+过| 
+很| very 
+最| most 
+更| more 
+再| again 
+也| also 
+都| all 
+只| only 
+就| then 
+而| and 
+但| but 
+因| because 
+所| so 
+如| e.g. 
+并| and 
+或| or 
+以| with 
+对| for 
+关| about 
+通| via 
+用| use 
+于| for 
+可| can 
+应| should 
+需| need 
+必| must 
+可| may 
+已| 
+正| 
+之| of 
+后| after 
+前| before 
+其| its 
+中| in 
+同| also 
+另| also 
+例| e.g. 
+等| etc. 
+个| 
+项| 
+条| 
+台| 
+次| 
+位| 
+秒| s 
+分| min 
+时| h 
+天| d 
+层| Layer 
+上| up 
+下| down 
+左| left 
+右| right 
+大| large 
+小| small 
+多| multi 
+少| less 
+无| no 
+有| has 
+好| OK 
+新| new 
+旧| old 
+高| high 
+低| low 
+长| long 
+短| short 
+快| fast 
+慢| slow 
+真| true 
+假| false 
+空| empty 
+满| full 
+开| on 
+关| off 
+是| yes 
+否| no 
+，|, 
+。|. 
+；|; 
+：|: 
+？|? 
+！|! 
+「|" 
+」|" 
+（|( 
+）|) 
+【|[ 
+】|] 
+、|, 
+·| · 
+…|... 
+—| - 
+～|~ 
+""".strip()
+
+
+def parse(block: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for line in block.splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '|' not in line:
+            continue
+        zh, en = line.split('|', 1)
+        zh = zh.strip()
+        en = en.strip()
+        if zh and en:
+            out[zh] = en
+    return out
+
+
+def main() -> int:
+    exact = parse(EXACT_TEXT)
+    phrases = parse(PHRASES_TEXT)
+    chars = parse(CHARS_TEXT)
+    payload = {
+        "exact": exact,
+        "phrases": phrases,
+        "chars": chars,
+        "phrase_keys": sorted(phrases, key=len, reverse=True),
+    }
+    out = ROOT / "platform" / "frontend" / "src" / "i18n" / "zh-en.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"dictionary written: {out}")
+    print(f"  exact={len(exact)} phrases={len(phrases)} chars={len(chars)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

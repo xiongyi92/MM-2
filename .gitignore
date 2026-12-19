@@ -21,3 +21,4 @@ _agent_smoke.py
 # Excel 生成临时素材与脚本
 .sheet-materials/
 .访问凭据清单.ref/
+downloads/chrome-profile-*/

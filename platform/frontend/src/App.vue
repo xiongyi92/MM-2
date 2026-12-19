@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { api, auth, setAuth, toast } from './api';
 import { branding, loadBranding } from './branding';
 import { routes } from './router';
+import { locale, toggleLocale } from './i18n';
 import { playAlertSound, unlockAudio } from './sound';
 import ToastHost from './components/ToastHost.vue';
 
@@ -226,6 +227,9 @@ onBeforeUnmount(() => {
           </router-link>
           <button class="icon-btn" :class="soundOn ? 'on' : 'off'" id="btn-sound" :title="soundOn ? '告警提示音：已开启（点击关闭）' : '告警提示音：已关闭（点击开启）'" @click="toggleSound">
             {{ soundOn ? '🔔' : '🔕' }}
+          </button>
+          <button class="icon-btn" id="btn-lang" title="Language" @click="toggleLocale">
+            {{ locale === 'zh' ? 'EN' : 'ZH' }}
           </button>
           <button class="icon-btn" id="btn-theme" :title="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'" @click="toggleTheme">
             {{ theme === 'dark' ? '☀' : '☾' }}

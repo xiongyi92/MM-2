@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { auth } from './api';
+import { setRawTitle } from './i18n';
 
 import OverviewView from './views/OverviewView.vue';
 import AuditView from './views/AuditView.vue';
@@ -66,7 +67,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
   const t = to.meta.title ? to.meta.title + ' · CloudOps 云管平台' : 'CloudOps 云管平台';
-  document.title = t;
+  setRawTitle(t);
 });
 
 export default router;
