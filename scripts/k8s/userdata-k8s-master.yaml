@@ -1,0 +1,44 @@
+#cloud-config
+hostname: k8s-master
+preserve_hostname: false
+manage_etc_hosts: false
+disable_root: false
+ssh_pwauth: true
+chpasswd:
+  expire: false
+  list: |
+    root:Xiong#123456
+    ubuntu:Xiong#123456
+users:
+  - name: root
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCriLuG5uhtrer22w1JfROhZmHs1ZI97xCjGXmOqghKSfHaUsMngGecymnYmaFU6BCqQBUNsnOZFmUXbe2u805z4Z8dHEqk63AGeZNy22ErEglfQ0EmbrIwbuvZltXG0j1dKkU0tx1AokHFJo0NCEPhxqBYQ51QlnxoOWmMliUN0NMSVKKDSOe2Wr519xEkhVaZMh7lP3MJ0f3sQx8HQwoC+hNmJJMZ2V6HNFRhmO1uErD0ob1hD2nKo8bhN2cA44fcoxHHShszYXEaYRg9fx3X08OZ38KUUwCMHNOZ/AqmvLQcu8aOOzgYckGHjv6qMDaxPolX1Kj3ls2GMy3rkHzx root@openstack.localdomain
+write_files:
+  - path: /etc/apt/sources.list.d/ubuntu.sources
+    content: |
+      Types: deb
+      URIs: https://mirrors.aliyun.com/ubuntu/
+      Suites: noble noble-updates noble-backports noble-security
+      Components: main restricted universe multiverse
+      Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+  - path: /etc/hosts
+    content: |
+      127.0.0.1 localhost
+      192.168.100.101 k8s-master
+      192.168.100.102 k8s-worker1
+      192.168.100.103 k8s-worker2
+  - path: /etc/modules-load.d/k8s.conf
+    content: |
+      overlay
+      br_netfilter
+  - path: /etc/sysctl.d/99-k8s.conf
+    content: |
+      net.bridge.bridge-nf-call-iptables = 1
+      net.bridge.bridge-nf-call-ip6tables = 1
+      net.ipv4.ip_forward = 1
+runcmd:
+  - [ sh, -c, "swapoff -a; sed -i '/swap/d' /etc/fstab" ]
+  - [ sh, -c, "modprobe overlay; modprobe br_netfilter; sysctl --system" ]
+  - [ sh, -c, "systemctl disable --now ufw || true" ]
+  - [ sh, -c, "hostnamectl set-hostname k8s-master" ]

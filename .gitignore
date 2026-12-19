@@ -1,0 +1,6 @@
+# 敏感文件：SSH 私钥不入库
+k8s_key
+# 临时与缓存
+downloads/
+__pycache__/
+*.pyc
