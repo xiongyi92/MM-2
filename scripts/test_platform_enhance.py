@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""KubeSphere 风格增强功能专项验证：项目空间 / 日志中心 / 通知 / RBAC / 应用视角。
+"""企业级增强功能专项验证：项目空间 / 日志中心 / 通知 / RBAC / 应用视角。
 
 对运行中的平台执行 REST API 测试（读写），验证 20 项能力。
-用法: python scripts/test_platform_kubesphere.py [base_url]
+用法: python scripts/test_platform_enhance.py [base_url]
 """
 import json
 import sys

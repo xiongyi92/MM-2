@@ -22,7 +22,7 @@
 - **Kubernetes Dashboard**：https://192.168.43.5:30443/ （Token 登录，`admin-user` 绑定 `cluster-admin`；`metrics-server` 提供 CPU/内存指标）。Token 通过 `kubectl -n kubernetes-dashboard create token admin-user --duration=8760h` 获取，不随仓库分发。
 - **监控**：14 个抓取目标全部 UP、3 个规则组共 10 条告警规则、2 套 Grafana 仪表盘（自建 `openstack-aio` 29 面板 + Node Exporter Full）。
 - **云管平台 CloudOps**：http://192.168.43.5:30888 （`admin` / `Xiong123456`），统一管理 I 层（OpenStack 云主机/镜像/网络/配额）、P 层（K8s 节点/工作负载/扩缩容/滚动升级/回滚）、S 层（MariaDB 数据库查询/变量/日志/备份、RabbitMQ/Memcached/OVS 等中间件、systemd 服务）、**服务订阅**（MySQL/PostgreSQL/高斯数据库/Redis/RabbitMQ/Kafka/Nginx 目录，参数配置与项目绑定）、性能监控（Prometheus 趋势图）、告警管理（Alertmanager 告警与静默、提示音）、部署/升级流水线（Deployment/StatefulSet/部署包、可视化步骤、版本历史、失败自动回滚）、主题切换与审计日志。平台数据支持 SQLite / MariaDB 双后端切换。部署于 K8s `cloudops` 命名空间，主机侧配套 `cloudops-agent` systemd 服务。
-- **KubeSphere 风格增强（v3.0）**：新增**工作台门户**（KPI/快捷入口收藏/待办/最近操作）、**多租户项目空间**（工作空间→项目→成员角色→ResourceQuota 配额）、**统一日志中心**（容器/审计/数据库/告警四类日志聚合检索）、**通知管理**（Webhook/邮件渠道 + 告警/流水线事件联动）、**用户与角色 RBAC**（PBKDF2 密码哈希、内置 4 角色 + 自定义、写操作权限校验）、**应用视角管理**（Deployment/StatefulSet 聚合版本与流水线）。
+- **企业级能力增强（v3.0）**：新增**工作台门户**（KPI/快捷入口收藏/待办/最近操作）、**多租户项目空间**（工作空间→项目→成员角色→ResourceQuota 配额）、**统一日志中心**（容器/审计/数据库/告警四类日志聚合检索）、**通知管理**（Webhook/邮件渠道 + 告警/流水线事件联动）、**用户与角色 RBAC**（PBKDF2 密码哈希、内置 4 角色 + 自定义、写操作权限校验）、**应用视角管理**（Deployment/StatefulSet 聚合版本与流水线）。
 - **通用化 / 可移植（v3.1）**：新增**配置中心**（分组配置 / 密钥脱敏 / 来源标识 / 环境模板 / 连接测试 / 配置导入导出），所有组件地址凭据不再写死在代码中，改由环境变量或配置中心在线管理；平台名称/Logo/主题可自定义；K8s 支持 incluster / kubeconfig / API Server+Token 三种接入方式，可移植到任意环境。详见 [可移植部署说明.md](docs/可移植部署说明.md)。
 
 ## 文档（docs/）
@@ -78,9 +78,9 @@
 │   ├── test_platform_api.py     # 平台 API 只读冒烟测试
 │   ├── test_platform_flows.py   # 平台端到端写操作测试
 │   ├── test_platform_r1_r7.py   # R1–R7 增强功能专项验证
-│   ├── test_platform_kubesphere.py  # KubeSphere 增强专项验证（31 项）
+│   ├── test_platform_enhance.py     # 增强功能专项验证（31 项）
 │   ├── ui_check.js              # 无头 Chrome 页面渲染/交互检查
-│   ├── ui_check_kubesphere.js   # KubeSphere 增强页面无头 UI 检查
+│   ├── ui_check_enhance.js      # 增强页面无头 UI 检查
 │   └── ...(gen_*/verify_*/diag_* 等工具脚本)
 ├── config/                      # 【配置与凭据】（含明文口令，勿外泄）
 │   ├── grafana-openstack-dashboard.json

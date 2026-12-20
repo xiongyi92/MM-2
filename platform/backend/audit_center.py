@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """审计中心：多维查询、统计聚合与 CSV 导出。
 
-基于 store.audit_logs 表，提供 KubeSphere 风格的审计能力：
+基于 store.audit_logs 表，提供企业级审计能力：
   - query(): 按用户 / 动作 / 对象 / 关键字 / 时间范围过滤，分页返回
   - stats(): 操作总数、活跃用户数、按动作 TopN、按用户 TopN、按天趋势
   - export_csv(): 按当前过滤条件导出 CSV

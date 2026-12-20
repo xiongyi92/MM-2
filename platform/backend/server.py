@@ -1110,7 +1110,7 @@ def api_settings_test(ctx):
     return {"results": results}
 
 
-# ==================== 通用配置中心（KubeSphere 风格 / 可移植）====================
+# ==================== 通用配置中心（可移植）====================
 @route("GET", "/api/config/branding")
 def api_config_branding(ctx):
     return config_center.branding()
@@ -1677,15 +1677,37 @@ def api_apps_get(ctx, ns, name):
     return a
 
 
-# ==================== 应用商店（KubeSphere 风格） ====================
+# ==================== 应用商店 ====================
 @route("GET", "/api/appstore/stats")
 def api_appstore_stats(ctx):
     return appstore.stats()
 
 
+def _appstore_page(ctx):
+    """解析应用商店列表的分页参数；无 paged 标记时返回 None（兼容旧调用）。"""
+    q = ctx["query"]
+    if "paged" not in q:
+        return None
+
+    def _int(name, default):
+        try:
+            return int(q.get(name, [str(default)])[0])
+        except (TypeError, ValueError):
+            return default
+
+    kw = q.get("keyword", [""])[0] or q.get("q", [""])[0]
+    return dict(
+        keyword=str(kw).strip(),
+        limit=_int("limit", 12),
+        offset=_int("offset", 0),
+        paged=True,
+    )
+
+
 @route("GET", "/api/appstore/repos")
 def api_appstore_repos(ctx):
-    return appstore.list_repos()
+    p = _appstore_page(ctx)
+    return appstore.list_repos(**p) if p else appstore.list_repos()
 
 
 @route("POST", "/api/appstore/repos")
@@ -1721,12 +1743,14 @@ def api_appstore_repo_refresh(ctx, rid):
 
 @route("GET", "/api/appstore/repos/(?P<rid>\\d+)/charts")
 def api_appstore_repo_charts(ctx, rid):
-    return appstore.get_repo_charts(int(rid))
+    p = _appstore_page(ctx)
+    return appstore.get_repo_charts(int(rid), **p) if p else appstore.get_repo_charts(int(rid))
 
 
 @route("GET", "/api/appstore/templates")
 def api_appstore_templates(ctx):
-    return appstore.list_templates()
+    p = _appstore_page(ctx)
+    return appstore.list_templates(**p) if p else appstore.list_templates()
 
 
 @route("POST", "/api/appstore/templates")
@@ -1748,7 +1772,8 @@ def api_appstore_template_delete(ctx, tid):
 
 @route("GET", "/api/appstore/instances")
 def api_appstore_instances(ctx):
-    return appstore.list_instances()
+    p = _appstore_page(ctx)
+    return appstore.list_instances(**p) if p else appstore.list_instances()
 
 
 @route("POST", "/api/appstore/instances")

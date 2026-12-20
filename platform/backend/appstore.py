@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""KubeSphere 风格应用商店：Helm 仓库管理、chart 索引、应用模板、应用实例发布。
+"""应用商店：Helm 仓库管理、chart 索引、应用模板、应用实例发布。
 
 设计为平台内置的轻量实现，不依赖 helm 二进制：
 - 应用商店仓库：保存 Helm repository 的 name / url / 描述 / 认证，并拉取 index.yaml 解析 chart 列表
@@ -18,6 +18,30 @@ def _now():
     return now_str()
 
 
+def _paginate(base_sql, args, keyword="", search_cols=(), order="", limit=50, offset=0):
+    """通用分页 + 关键字搜索。返回 {rows, total, limit, offset}。
+
+    base_sql 不含 ORDER BY / LIMIT；order 为 "ORDER BY ..." 片段；
+    search_cols 为参与 LIKE 的列名（调用方保证列安全）。
+    """
+    limit = max(1, min(int(limit or 50), 200))
+    offset = max(0, int(offset or 0))
+    where, wargs = "", list(args or ())
+    kw = str(keyword or "").strip()
+    if kw and search_cols:
+        cond = " OR ".join("%s LIKE ?" % c for c in search_cols)
+        where = (" AND " if " WHERE " in base_sql.upper() else " WHERE ") + "(" + cond + ")"
+        wargs = wargs + ["%" + kw + "%"] * len(search_cols)
+    filtered = base_sql + where
+    try:
+        total = store.query("SELECT COUNT(*) AS c FROM (" + filtered + ") AS _t", tuple(wargs))[0]["c"]
+    except Exception:
+        total = 0
+    paged = filtered + (" " + order if order else "") + " LIMIT %d OFFSET %d" % (limit, offset)
+    rows = store.query(paged, tuple(wargs))
+    return {"rows": [dict(r) for r in rows], "total": int(total), "limit": limit, "offset": offset}
+
+
 def _slug(s):
     s = str(s or "").strip().lower()
     out = "".join(c if c.isalnum() or c in "-_." else "-" for c in s)
@@ -25,11 +49,18 @@ def _slug(s):
 
 
 # ---------------- 商店仓库 ----------------
-def list_repos():
-    rows = store.query("SELECT * FROM app_stores ORDER BY id")
-    for r in rows:
+def list_repos(keyword="", limit=0, offset=0, paged=False):
+    if not paged:
+        rows = store.query("SELECT * FROM app_stores ORDER BY id")
+        for r in rows:
+            r["charts"] = int(r.get("chart_count") or 0)
+        return rows
+    res = _paginate("SELECT * FROM app_stores", (), keyword,
+                    ("name", "display_name", "url", "description"),
+                    "ORDER BY id DESC", limit, offset)
+    for r in res["rows"]:
         r["charts"] = int(r.get("chart_count") or 0)
-    return rows
+    return res
 
 
 def _parse_index(repo_url, data):
@@ -164,7 +195,7 @@ def delete_repo(repo_id):
     return {"ok": True}
 
 
-def get_repo_charts(repo_id):
+def get_repo_charts(repo_id, keyword="", limit=0, offset=0, paged=False):
     rows = store.query("SELECT * FROM app_stores WHERE id=?", (repo_id,))
     if not rows:
         raise HttpError(404, "应用仓库不存在")
@@ -173,14 +204,28 @@ def get_repo_charts(repo_id):
         charts = json.loads(r.get("charts_json") or "[]")
     except Exception:
         charts = []
-    return charts
+    if not paged:
+        return charts
+    kw = str(keyword or "").strip().lower()
+    if kw:
+        fields = ("name", "display_name", "version", "app_version", "description")
+        charts = [c for c in charts
+                  if any(kw in str(c.get(f) or "").lower() for f in fields)]
+    limit = max(1, min(int(limit or 12), 200))
+    offset = max(0, int(offset or 0))
+    return {"rows": charts[offset:offset + limit], "total": len(charts),
+            "limit": limit, "offset": offset}
 
 
 # ---------------- 应用模板 ----------------
-def list_templates():
-    rows = store.query(
-        "SELECT t.*, s.name AS repo_name FROM app_templates t LEFT JOIN app_stores s ON s.id=t.repo_id ORDER BY t.id DESC")
-    return rows
+def list_templates(keyword="", limit=0, offset=0, paged=False):
+    sql = ("SELECT t.*, s.name AS repo_name FROM app_templates t "
+           "LEFT JOIN app_stores s ON s.id=t.repo_id")
+    if not paged:
+        return store.query(sql + " ORDER BY t.id DESC")
+    return _paginate(sql, (), keyword,
+                     ("t.name", "t.chart", "t.version", "t.description", "s.name"),
+                     "ORDER BY t.id DESC", limit, offset)
 
 
 def add_template(data):
@@ -213,8 +258,12 @@ def get_template(tpl_id):
 
 
 # ---------------- 应用实例（发布记录） ----------------
-def list_instances():
-    return store.query("SELECT * FROM app_instances ORDER BY id DESC")
+def list_instances(keyword="", limit=0, offset=0, paged=False):
+    if not paged:
+        return store.query("SELECT * FROM app_instances ORDER BY id DESC")
+    return _paginate("SELECT * FROM app_instances", (), keyword,
+                     ("name", "chart", "namespace", "status", "version"),
+                     "ORDER BY id DESC", limit, offset)
 
 
 def deploy_instance(data):

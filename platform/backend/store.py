@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS service_bindings(
   service_id INTEGER, project TEXT, alias TEXT DEFAULT '',
   created_at TEXT
 );
--- ===== KubeSphere 风格增强：项目空间 / 用户角色 / 通知 =====
+-- ===== 增强能力：项目空间 / 用户角色 / 通知 =====
 CREATE TABLE IF NOT EXISTS workspaces(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL UNIQUE, display_name TEXT DEFAULT '',

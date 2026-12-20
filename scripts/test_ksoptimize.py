@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""KubeSphere 深度优化专项验证：审计中心 / 多集群纳管 / DevOps CI。"""
+"""平台深度优化专项验证：审计中心 / 多集群纳管 / DevOps CI。"""
 import json
 import sys
 import time
@@ -80,7 +80,7 @@ def main():
     print("== DevOps CI ==")
     r = call("GET", "/api/devops/stats")
     check("DevOps 统计可读", "total" in r.get("data", {}), str(r)[:120])
-    repo = {"name": "test-repo", "url": "https://github.com/kubesphere/kubesphere.git",
+    repo = {"name": "test-repo", "url": "https://github.com/octocat/Hello-World.git",
             "branch": "master", "image": "test/app", "description": "unit test"}
     r = call("POST", "/api/devops/repos", repo)
     check("添加 SCM 仓库", r.get("code") == 0, str(r))

@@ -1,4 +1,4 @@
-// 用 Chrome headless + CDP 验证 KubeSphere 风格增强页面渲染与交互并截图
+// 用 Chrome headless + CDP 验证增强页面渲染与交互并截图
 const { spawn } = require('child_process');
 const http = require('http');
 const fs = require('fs');

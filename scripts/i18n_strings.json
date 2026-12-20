@@ -10,7 +10,7 @@
       "platform/frontend/src/views/AlertsView.vue:57",
       "platform/frontend/src/views/AlertsView.vue:62",
       "platform/frontend/src/views/ApplicationsView.vue:60",
-      "platform/frontend/src/views/AppStoreView.vue:160",
+      "platform/frontend/src/views/AppStoreView.vue:433",
       "platform/frontend/src/views/ClustersView.vue:101",
       "platform/frontend/src/views/ClustersView.vue:110",
       "platform/frontend/src/views/DevopsView.vue:122",
@@ -41,7 +41,7 @@
   },
   {
     "zh": "操作",
-    "count": 31,
+    "count": 33,
     "files": [
       "platform/backend/audit_center.py:92",
       "platform/frontend/src/views/AccessView.vue:89",
@@ -49,6 +49,8 @@
       "platform/frontend/src/views/AlertsView.vue:40",
       "platform/frontend/src/views/AlertsView.vue:48",
       "platform/frontend/src/views/ApplicationsView.vue:43",
+      "platform/frontend/src/views/AppStoreView.vue:428",
+      "platform/frontend/src/views/AppStoreView.vue:438",
       "platform/frontend/src/views/AuditView.vue:62",
       "platform/frontend/src/views/AuditView.vue:96",
       "platform/frontend/src/views/ClustersView.vue:111",
@@ -78,17 +80,16 @@
   },
   {
     "zh": "删除",
-    "count": 26,
+    "count": 25,
     "files": [
       "platform/frontend/src/components/PipelineFormModal.vue:334",
       "platform/frontend/src/views/AccessView.vue:158",
       "platform/frontend/src/views/AccessView.vue:89",
       "platform/frontend/src/views/AccessView.vue:97",
       "platform/frontend/src/views/AlertsView.vue:48",
-      "platform/frontend/src/views/AppStoreView.vue:168",
-      "platform/frontend/src/views/AppStoreView.vue:169",
-      "platform/frontend/src/views/AppStoreView.vue:170",
-      "platform/frontend/src/views/AppStoreView.vue:217",
+      "platform/frontend/src/views/AppStoreView.vue:428",
+      "platform/frontend/src/views/AppStoreView.vue:438",
+      "platform/frontend/src/views/AppStoreView.vue:518",
       "platform/frontend/src/views/ClustersView.vue:115",
       "platform/frontend/src/views/DevopsView.vue:137",
       "platform/frontend/src/views/IaasServersView.vue:57",
@@ -110,10 +111,16 @@
   },
   {
     "zh": "加载中...",
-    "count": 18,
+    "count": 24,
     "files": [
       "platform/frontend/src/views/AccessView.vue:112",
       "platform/frontend/src/views/ApplicationsView.vue:67",
+      "platform/frontend/src/views/AppStoreView.vue:501",
+      "platform/frontend/src/views/AppStoreView.vue:521",
+      "platform/frontend/src/views/AppStoreView.vue:533",
+      "platform/frontend/src/views/AppStoreView.vue:559",
+      "platform/frontend/src/views/AppStoreView.vue:593",
+      "platform/frontend/src/views/AppStoreView.vue:611",
       "platform/frontend/src/views/ClustersView.vue:177",
       "platform/frontend/src/views/IaasResourcesView.vue:137",
       "platform/frontend/src/views/LogsView.vue:98",
@@ -160,8 +167,8 @@
       "platform/frontend/src/components/PipelineFormModal.vue:261",
       "platform/frontend/src/views/ApplicationsView.vue:37",
       "platform/frontend/src/views/ApplicationsView.vue:89",
-      "platform/frontend/src/views/AppStoreView.vue:159",
-      "platform/frontend/src/views/AppStoreView.vue:288",
+      "platform/frontend/src/views/AppStoreView.vue:432",
+      "platform/frontend/src/views/AppStoreView.vue:648",
       "platform/frontend/src/views/ClustersView.vue:186",
       "platform/frontend/src/views/LogsView.vue:78",
       "platform/frontend/src/views/PaasEventsView.vue:43",
@@ -188,24 +195,6 @@
       "platform/frontend/src/views/PipelinesView.vue:197",
       "platform/frontend/src/views/PipelinesView.vue:203",
       "platform/frontend/src/views/ServicesView.vue:198"
-    ]
-  },
-  {
-    "zh": "说明",
-    "count": 12,
-    "files": [
-      "platform/frontend/src/views/AppStoreView.vue:149",
-      "platform/frontend/src/views/AppStoreView.vue:155",
-      "platform/frontend/src/views/AppStoreView.vue:265",
-      "platform/frontend/src/views/AppStoreView.vue:276",
-      "platform/frontend/src/views/ClustersView.vue:170",
-      "platform/frontend/src/views/DevopsView.vue:193",
-      "platform/frontend/src/views/PaasWorkloadsView.vue:342",
-      "platform/frontend/src/views/SaasDatabaseView.vue:478",
-      "platform/frontend/src/views/SaasMiddlewareView.vue:319",
-      "platform/frontend/src/views/ServicesView.vue:283",
-      "platform/frontend/src/views/SettingsView.vue:573",
-      "platform/frontend/src/views/UpgradesView.vue:168"
     ]
   },
   {
@@ -241,6 +230,23 @@
       "platform/frontend/src/views/PaasWorkloadsView.vue:77",
       "platform/frontend/src/views/PaasWorkloadsView.vue:107",
       "platform/frontend/src/views/SaasDatabaseView.vue:306"
+    ]
+  },
+  {
+    "zh": "说明",
+    "count": 11,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:427",
+      "platform/frontend/src/views/AppStoreView.vue:625",
+      "platform/frontend/src/views/AppStoreView.vue:636",
+      "platform/frontend/src/views/ClustersView.vue:170",
+      "platform/frontend/src/views/DevopsView.vue:193",
+      "platform/frontend/src/views/PaasWorkloadsView.vue:342",
+      "platform/frontend/src/views/SaasDatabaseView.vue:478",
+      "platform/frontend/src/views/SaasMiddlewareView.vue:319",
+      "platform/frontend/src/views/ServicesView.vue:283",
+      "platform/frontend/src/views/SettingsView.vue:573",
+      "platform/frontend/src/views/UpgradesView.vue:168"
     ]
   },
   {
@@ -328,7 +334,7 @@
     "count": 9,
     "files": [
       "platform/frontend/src/views/ApplicationsView.vue:36",
-      "platform/frontend/src/views/AppStoreView.vue:158",
+      "platform/frontend/src/views/AppStoreView.vue:431",
       "platform/frontend/src/views/OverviewView.vue:46",
       "platform/frontend/src/views/PaasWorkloadsView.vue:318",
       "platform/frontend/src/views/PipelinesView.vue:60",
@@ -382,6 +388,20 @@
     ]
   },
   {
+    "zh": "条",
+    "count": 8,
+    "files": [
+      "platform/frontend/src/views/AlertsView.vue:120",
+      "platform/frontend/src/views/AlertsView.vue:126",
+      "platform/frontend/src/views/AlertsView.vue:130",
+      "platform/frontend/src/views/AppStoreView.vue:557",
+      "platform/frontend/src/views/AppStoreView.vue:590",
+      "platform/frontend/src/views/AppStoreView.vue:608",
+      "platform/frontend/src/views/OverviewView.vue:112",
+      "platform/frontend/src/views/OverviewView.vue:113"
+    ]
+  },
+  {
     "zh": "流水线",
     "count": 8,
     "files": [
@@ -399,7 +419,7 @@
     "zh": "↻ 刷新",
     "count": 7,
     "files": [
-      "platform/frontend/src/App.vue:237",
+      "platform/frontend/src/App.vue:290",
       "platform/frontend/src/views/SaasDatabaseView.vue:459",
       "platform/frontend/src/views/SaasDatabaseView.vue:529",
       "platform/frontend/src/views/SaasMiddlewareView.vue:487",
@@ -489,7 +509,7 @@
     "files": [
       "platform/frontend/src/views/AccessView.vue:132",
       "platform/frontend/src/views/AccessView.vue:147",
-      "platform/frontend/src/views/AppStoreView.vue:263",
+      "platform/frontend/src/views/AppStoreView.vue:623",
       "platform/frontend/src/views/ClustersView.vue:166",
       "platform/frontend/src/views/WorkspacesView.vue:182",
       "platform/frontend/src/views/WorkspacesView.vue:191"
@@ -586,21 +606,10 @@
     ]
   },
   {
-    "zh": "条",
-    "count": 5,
-    "files": [
-      "platform/frontend/src/views/AlertsView.vue:120",
-      "platform/frontend/src/views/AlertsView.vue:126",
-      "platform/frontend/src/views/AlertsView.vue:130",
-      "platform/frontend/src/views/OverviewView.vue:112",
-      "platform/frontend/src/views/OverviewView.vue:113"
-    ]
-  },
-  {
     "zh": "活跃告警",
     "count": 5,
     "files": [
-      "platform/frontend/src/App.vue:225",
+      "platform/frontend/src/App.vue:278",
       "platform/frontend/src/views/AlertsView.vue:119",
       "platform/frontend/src/views/AlertsView.vue:137",
       "platform/frontend/src/views/OverviewView.vue:155",
@@ -619,14 +628,14 @@
     ]
   },
   {
-    "zh": "版本",
+    "zh": "清空",
     "count": 5,
     "files": [
-      "platform/frontend/src/views/ApplicationsView.vue:41",
-      "platform/frontend/src/views/AppStoreView.vue:147",
-      "platform/frontend/src/views/AppStoreView.vue:275",
-      "platform/frontend/src/views/AppStoreView.vue:287",
-      "platform/frontend/src/views/ClustersView.vue:102"
+      "platform/frontend/src/views/AppStoreView.vue:492",
+      "platform/frontend/src/views/AppStoreView.vue:551",
+      "platform/frontend/src/views/AppStoreView.vue:588",
+      "platform/frontend/src/views/AppStoreView.vue:606",
+      "platform/frontend/src/views/SaasMiddlewareView.vue:62"
     ]
   },
   {
@@ -713,6 +722,16 @@
     ]
   },
   {
+    "zh": "共",
+    "count": 4,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:557",
+      "platform/frontend/src/views/AppStoreView.vue:590",
+      "platform/frontend/src/views/AppStoreView.vue:608",
+      "platform/frontend/src/views/SaasMiddlewareView.vue:686"
+    ]
+  },
+  {
     "zh": "对象",
     "count": 4,
     "files": [
@@ -737,7 +756,7 @@
     "count": 4,
     "files": [
       "platform/frontend/src/views/AccessView.vue:79",
-      "platform/frontend/src/views/AppStoreView.vue:139",
+      "platform/frontend/src/views/AppStoreView.vue:414",
       "platform/frontend/src/views/NotificationsView.vue:80",
       "platform/frontend/src/views/WorkspacesView.vue:104"
     ]
@@ -780,6 +799,16 @@
       "platform/frontend/src/router.js:46",
       "platform/frontend/src/router.js:47",
       "platform/frontend/src/views/ServicesView.vue:235"
+    ]
+  },
+  {
+    "zh": "版本",
+    "count": 4,
+    "files": [
+      "platform/frontend/src/views/ApplicationsView.vue:41",
+      "platform/frontend/src/views/AppStoreView.vue:635",
+      "platform/frontend/src/views/AppStoreView.vue:647",
+      "platform/frontend/src/views/ClustersView.vue:102"
     ]
   },
   {
@@ -880,7 +909,7 @@
     "zh": "保存",
     "count": 3,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:271",
+      "platform/frontend/src/views/AppStoreView.vue:631",
       "platform/frontend/src/views/SaasDatabaseView.vue:495",
       "platform/frontend/src/views/ServicesView.vue:265"
     ]
@@ -1317,14 +1346,6 @@
     ]
   },
   {
-    "zh": "<button class=\"btn btn-xs btn-danger\" data-act=\"del\">删除</button>",
-    "count": 2,
-    "files": [
-      "platform/frontend/src/views/AppStoreView.vue:169",
-      "platform/frontend/src/views/AppStoreView.vue:170"
-    ]
-  },
-  {
     "zh": "Alertmanager 地址",
     "count": 2,
     "files": [
@@ -1370,6 +1391,14 @@
     "files": [
       "platform/frontend/src/router.js:53",
       "platform/frontend/src/views/DevopsView.vue:154"
+    ]
+  },
+  {
+    "zh": "Helm 仓库",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:466",
+      "platform/frontend/src/views/AppStoreView.vue:475"
     ]
   },
   {
@@ -1426,6 +1455,14 @@
     "files": [
       "platform/frontend/src/views/DevopsView.vue:167",
       "platform/frontend/src/views/DevopsView.vue:174"
+    ]
+  },
+  {
+    "zh": "SCM 仓库 / CI 构建 / 构建日志 / 联动部署",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/router.js:53",
+      "platform/frontend/src/views/DevopsView.vue:155"
     ]
   },
   {
@@ -1541,11 +1578,27 @@
     ]
   },
   {
+    "zh": "上一页",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/components/Pager.vue:35",
+      "platform/frontend/src/views/AuditView.vue:132"
+    ]
+  },
+  {
     "zh": "上移",
     "count": 2,
     "files": [
       "platform/frontend/src/components/PipelineFormModal.vue:333",
       "platform/frontend/src/views/SettingsView.vue:430"
+    ]
+  },
+  {
+    "zh": "下一页",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/components/Pager.vue:37",
+      "platform/frontend/src/views/AuditView.vue:134"
     ]
   },
   {
@@ -1576,7 +1629,7 @@
     "zh": "仓库名称 *",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:262",
+      "platform/frontend/src/views/AppStoreView.vue:622",
       "platform/frontend/src/views/DevopsView.vue:187"
     ]
   },
@@ -1592,15 +1645,15 @@
     "zh": "仓库名称和地址不能为空",
     "count": 2,
     "files": [
-      "platform/backend/appstore.py:144",
-      "platform/frontend/src/views/AppStoreView.vue:64"
+      "platform/backend/appstore.py:175",
+      "platform/frontend/src/views/AppStoreView.vue:301"
     ]
   },
   {
     "zh": "仓库名称已存在",
     "count": 2,
     "files": [
-      "platform/backend/appstore.py:148",
+      "platform/backend/appstore.py:179",
       "platform/backend/devops.py:51"
     ]
   },
@@ -1744,7 +1797,7 @@
     "zh": "删除集群",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1800",
+      "platform/backend/server.py:1825",
       "platform/frontend/src/views/ClustersView.vue:193"
     ]
   },
@@ -1757,11 +1810,11 @@
     ]
   },
   {
-    "zh": "刷新",
+    "zh": "刷新中...",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:216",
-      "platform/frontend/src/views/AppStoreView.vue:168"
+      "platform/frontend/src/views/AppStoreView.vue:517",
+      "platform/frontend/src/views/AppStoreView.vue:553"
     ]
   },
   {
@@ -1800,8 +1853,8 @@
     "zh": "发布",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:283",
-      "platform/frontend/src/views/AppStoreView.vue:239"
+      "platform/frontend/src/views/AppStoreView.vue:643",
+      "platform/frontend/src/views/AppStoreView.vue:569"
     ]
   },
   {
@@ -1909,6 +1962,14 @@
     ]
   },
   {
+    "zh": "展开全部",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/App.vue:245",
+      "platform/frontend/src/views/AppStoreView.vue:487"
+    ]
+  },
+  {
     "zh": "工作台",
     "count": 2,
     "files": [
@@ -2013,27 +2074,19 @@
     ]
   },
   {
-    "zh": "应用仓库",
-    "count": 2,
-    "files": [
-      "platform/frontend/src/views/AppStoreView.vue:189",
-      "platform/frontend/src/views/AppStoreView.vue:198"
-    ]
-  },
-  {
     "zh": "应用仓库不存在",
     "count": 2,
     "files": [
-      "platform/backend/appstore.py:64",
-      "platform/backend/appstore.py:170"
+      "platform/backend/appstore.py:95",
+      "platform/backend/appstore.py:201"
     ]
   },
   {
     "zh": "应用名称和 chart 不能为空",
     "count": 2,
     "files": [
-      "platform/backend/appstore.py:224",
-      "platform/frontend/src/views/AppStoreView.vue:122"
+      "platform/backend/appstore.py:273",
+      "platform/frontend/src/views/AppStoreView.vue:371"
     ]
   },
   {
@@ -2049,23 +2102,15 @@
     "count": 2,
     "files": [
       "platform/frontend/src/router.js:47",
-      "platform/frontend/src/views/AppStoreView.vue:180"
-    ]
-  },
-  {
-    "zh": "应用实例",
-    "count": 2,
-    "files": [
-      "platform/frontend/src/views/AppStoreView.vue:191",
-      "platform/frontend/src/views/AppStoreView.vue:200"
+      "platform/frontend/src/views/AppStoreView.vue:457"
     ]
   },
   {
     "zh": "应用模板",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:190",
-      "platform/frontend/src/views/AppStoreView.vue:199"
+      "platform/frontend/src/views/AppStoreView.vue:467",
+      "platform/frontend/src/views/AppStoreView.vue:476"
     ]
   },
   {
@@ -2130,6 +2175,14 @@
     "files": [
       "platform/frontend/src/views/PaasWorkloadsView.vue:65",
       "platform/frontend/src/views/PaasWorkloadsView.vue:85"
+    ]
+  },
+  {
+    "zh": "折叠全部",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/App.vue:245",
+      "platform/frontend/src/views/AppStoreView.vue:487"
     ]
   },
   {
@@ -2359,7 +2412,7 @@
     "zh": "添加",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:260",
+      "platform/frontend/src/views/AppStoreView.vue:620",
       "platform/frontend/src/views/SaasMiddlewareView.vue:694"
     ]
   },
@@ -2375,8 +2428,8 @@
     "zh": "添加应用仓库",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1699",
-      "platform/frontend/src/views/AppStoreView.vue:260"
+      "platform/backend/server.py:1721",
+      "platform/frontend/src/views/AppStoreView.vue:620"
     ]
   },
   {
@@ -2696,7 +2749,7 @@
     "count": 2,
     "files": [
       "platform/backend/bundles.py:381",
-      "platform/backend/server.py:1945"
+      "platform/backend/server.py:1970"
     ]
   },
   {
@@ -2847,7 +2900,7 @@
     "zh": "＋ 添加仓库",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:184",
+      "platform/frontend/src/views/AppStoreView.vue:461",
       "platform/frontend/src/views/DevopsView.vue:159"
     ]
   },
@@ -3308,6 +3361,20 @@
     ]
   },
   {
+    "zh": "<button class=\"btn btn-xs btn-danger\" data-act=\"del-inst\" data-id=\"${esc(i.id)}\" data-name=\"${esc(i.name)}\">删除</button>",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:438"
+    ]
+  },
+  {
+    "zh": "<button class=\"btn btn-xs btn-danger\" data-act=\"del-tpl\" data-id=\"${esc(t.id)}\" data-name=\"${esc(t.name)}\">删除</button>",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:428"
+    ]
+  },
+  {
     "zh": "<button class=\"btn btn-xs\" :disabled=\"testing===${c.id}\" data-act=\"test\" data-id=\"${c.id}\">测试</button>",
     "count": 1,
     "files": [
@@ -3326,13 +3393,6 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/ClustersView.vue:114"
-    ]
-  },
-  {
-    "zh": "<button class=\"btn btn-xs\" data-act=\"refresh\">刷新</button> <button class=\"btn btn-xs btn-danger\" data-act=\"del\">删除</button>",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/AppStoreView.vue:168"
     ]
   },
   {
@@ -3938,10 +3998,10 @@
     ]
   },
   {
-    "zh": "Helm 仓库管理 · 应用模板 · 应用实例发布（KubeSphere 风格 App Store）",
+    "zh": "Helm 仓库管理 · 应用模板 · 应用实例发布",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:181"
+      "platform/frontend/src/views/AppStoreView.vue:458"
     ]
   },
   {
@@ -4061,20 +4121,6 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SaasMiddlewareView.vue:669"
-    ]
-  },
-  {
-    "zh": "KubeSphere 风格应用商店：Helm 仓库管理、chart 索引、应用模板、应用实例发布。 设计为平台内置的轻量实现，不依赖 helm 二进制： - 应用商店仓库：保存 Helm repository 的 name / url / 描述 / 认证，并拉取 index.yaml 解析 chart 列表 - 应用模板：从仓库 chart 中保存可一键部署的模板（含 values 字段） - 应用实例：通过流水线/部署包下发到 K8s，并记录发布历史",
-    "count": 1,
-    "files": [
-      "platform/backend/appstore.py:2"
-    ]
-  },
-  {
-    "zh": "KubeSphere 风格门户 · 全局概览与快捷入口",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/router.js:35"
     ]
   },
   {
@@ -4551,20 +4597,6 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/DevopsView.vue:201"
-    ]
-  },
-  {
-    "zh": "SCM 仓库 / CI 构建 / 构建日志 / 联动部署",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/router.js:53"
-    ]
-  },
-  {
-    "zh": "SCM 仓库 / CI 构建 / 构建日志 / 联动部署（KubeSphere 风格 DevOps）",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/DevopsView.vue:155"
     ]
   },
   {
@@ -5107,6 +5139,13 @@
     ]
   },
   {
+    "zh": "allGroupsCollapsed ? '展开全部分组' : '折叠全部分组'",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/App.vue:244"
+    ]
+  },
+  {
     "zh": "app_type=sts 时不支持 deploy 步骤，请使用 statefulset 步骤",
     "count": 1,
     "files": [
@@ -5173,7 +5212,7 @@
     "zh": "confirmDel ? `确定删除「${confirmDel.name}」吗？` : ''",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:295"
+      "platform/frontend/src/views/AppStoreView.vue:655"
     ]
   },
   {
@@ -5328,6 +5367,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/components/PipelineFormModal.vue:240"
+    ]
+  },
+  {
+    "zh": "isRepoExpanded(r.id) ? '折叠' : '展开'",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:505"
     ]
   },
   {
@@ -5649,7 +5695,7 @@
     "zh": "soundOn ? '告警提示音：已开启（点击关闭）' : '告警提示音：已关闭（点击开启）'",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:228"
+      "platform/frontend/src/App.vue:281"
     ]
   },
   {
@@ -5677,7 +5723,7 @@
     "zh": "theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:234"
+      "platform/frontend/src/App.vue:287"
     ]
   },
   {
@@ -5719,7 +5765,7 @@
     "zh": "values 必须是合法 JSON",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:231"
+      "platform/backend/appstore.py:280"
     ]
   },
   {
@@ -6017,13 +6063,6 @@
     ]
   },
   {
-    "zh": "上一页",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/AuditView.vue:132"
-    ]
-  },
-  {
     "zh": "上传中...",
     "count": 1,
     "files": [
@@ -6069,14 +6108,7 @@
     "zh": "上游服务错误: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1995"
-    ]
-  },
-  {
-    "zh": "下一页",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/AuditView.vue:134"
+      "platform/backend/server.py:2020"
     ]
   },
   {
@@ -6433,7 +6465,7 @@
     "zh": "仓库列表",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:207"
+      "platform/frontend/src/views/AppStoreView.vue:486"
     ]
   },
   {
@@ -6461,21 +6493,21 @@
     "zh": "仓库地址 *",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:264"
+      "platform/frontend/src/views/AppStoreView.vue:624"
     ]
   },
   {
     "zh": "仓库地址为空",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:68"
+      "platform/backend/appstore.py:99"
     ]
   },
   {
     "zh": "仓库地址必须以 http/https 开头",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:146"
+      "platform/backend/appstore.py:177"
     ]
   },
   {
@@ -6503,7 +6535,7 @@
     "zh": "仓库说明",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:265"
+      "platform/frontend/src/views/AppStoreView.vue:625"
     ]
   },
   {
@@ -6511,6 +6543,13 @@
     "count": 1,
     "files": [
       "platform/backend/notify.py:19"
+    ]
+  },
+  {
+    "zh": "企业级云管门户 · 全局概览与快捷入口",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/router.js:35"
     ]
   },
   {
@@ -6545,14 +6584,14 @@
     "zh": "例如 Bitnami Charts",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:263"
+      "platform/frontend/src/views/AppStoreView.vue:623"
     ]
   },
   {
     "zh": "例如 bitnami",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:262"
+      "platform/frontend/src/views/AppStoreView.vue:622"
     ]
   },
   {
@@ -6608,7 +6647,7 @@
     "zh": "保存为应用模板",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:271"
+      "platform/frontend/src/views/AppStoreView.vue:631"
     ]
   },
   {
@@ -6685,7 +6724,7 @@
     "zh": "修改 SCM 仓库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1835"
+      "platform/backend/server.py:1860"
     ]
   },
   {
@@ -6734,7 +6773,7 @@
     "zh": "修改集群",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1793"
+      "platform/backend/server.py:1818"
     ]
   },
   {
@@ -6780,6 +6819,13 @@
     ]
   },
   {
+    "zh": "全部仓库",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:497"
+    ]
+  },
+  {
     "zh": "全部工作空间",
     "count": 1,
     "files": [
@@ -6819,13 +6865,6 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/ServicesView.vue:276"
-    ]
-  },
-  {
-    "zh": "共",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/SaasMiddlewareView.vue:686"
     ]
   },
   {
@@ -7189,7 +7228,7 @@
     "zh": "删除 SCM 仓库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1842"
+      "platform/backend/server.py:1867"
     ]
   },
   {
@@ -7252,21 +7291,21 @@
     "zh": "删除应用仓库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1706"
+      "platform/backend/server.py:1728"
     ]
   },
   {
     "zh": "删除应用实例",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1768"
+      "platform/backend/server.py:1793"
     ]
   },
   {
     "zh": "删除应用模板",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1745"
+      "platform/backend/server.py:1769"
     ]
   },
   {
@@ -7294,7 +7333,7 @@
     "zh": "删除确认",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:294"
+      "platform/frontend/src/views/AppStoreView.vue:654"
     ]
   },
   {
@@ -7354,31 +7393,31 @@
     ]
   },
   {
-    "zh": "刷新中...",
+    "zh": "刷新",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:216"
+      "platform/frontend/src/views/AppStoreView.vue:517"
     ]
   },
   {
     "zh": "刷新仓库失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1717"
+      "platform/backend/server.py:1739"
     ]
   },
   {
     "zh": "刷新应用仓库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1718"
+      "platform/backend/server.py:1740"
     ]
   },
   {
     "zh": "刷新当前页面",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:237"
+      "platform/frontend/src/App.vue:290"
     ]
   },
   {
@@ -7399,7 +7438,7 @@
     "zh": "刷新索引",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:227"
+      "platform/frontend/src/views/AppStoreView.vue:553"
     ]
   },
   {
@@ -7491,6 +7530,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/AlertsView.vue:114"
+    ]
+  },
+  {
+    "zh": "加载失败",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:522"
     ]
   },
   {
@@ -7756,21 +7802,21 @@
     "zh": "发布应用",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:283"
+      "platform/frontend/src/views/AppStoreView.vue:643"
     ]
   },
   {
     "zh": "发布应用商店实例",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1760"
+      "platform/backend/server.py:1785"
     ]
   },
   {
     "zh": "发布时间",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:164"
+      "platform/frontend/src/views/AppStoreView.vue:437"
     ]
   },
   {
@@ -8498,7 +8544,7 @@
     "zh": "存为模板",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:240"
+      "platform/frontend/src/views/AppStoreView.vue:570"
     ]
   },
   {
@@ -8551,7 +8597,7 @@
     ]
   },
   {
-    "zh": "审计中心：多维查询、统计聚合与 CSV 导出。 基于 store.audit_logs 表，提供 KubeSphere 风格的审计能力： - query(): 按用户 / 动作 / 对象 / 关键字 / 时间范围过滤，分页返回 - stats(): 操作总数、活跃用户数、按动作 TopN、按用户 TopN、按天趋势 - export_csv(): 按当前过滤条件导出 CSV",
+    "zh": "审计中心：多维查询、统计聚合与 CSV 导出。 基于 store.audit_logs 表，提供企业级审计能力： - query(): 按用户 / 动作 / 对象 / 关键字 / 时间范围过滤，分页返回 - stats(): 操作总数、活跃用户数、按动作 TopN、按用户 TopN、按天趋势 - export_csv(): 按当前过滤条件导出 CSV",
     "count": 1,
     "files": [
       "platform/backend/audit_center.py:3"
@@ -8911,7 +8957,7 @@
     "zh": "已刷新，共 ${res.chart_count || 0} 个 chart",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:78"
+      "platform/frontend/src/views/AppStoreView.vue:320"
     ]
   },
   {
@@ -9212,7 +9258,7 @@
     "zh": "已部署",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:192"
+      "platform/frontend/src/views/AppStoreView.vue:469"
     ]
   },
   {
@@ -9286,7 +9332,7 @@
     ]
   },
   {
-    "zh": "平台操作记录 · 多维检索 / 统计 / 导出（KubeSphere 风格）",
+    "zh": "平台操作记录 · 多维检索 / 统计 / 导出",
     "count": 1,
     "files": [
       "platform/frontend/src/views/AuditView.vue:73"
@@ -9408,7 +9454,7 @@
     "zh": "应用仓库已添加",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:67"
+      "platform/frontend/src/views/AppStoreView.vue:304"
     ]
   },
   {
@@ -9419,7 +9465,7 @@
     ]
   },
   {
-    "zh": "应用列表（KubeSphere 应用视角）",
+    "zh": "应用列表（统一应用视角）",
     "count": 1,
     "files": [
       "platform/frontend/src/views/ApplicationsView.vue:79"
@@ -9443,14 +9489,14 @@
     "zh": "应用发布失败，请查看状态",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:125"
+      "platform/frontend/src/views/AppStoreView.vue:374"
     ]
   },
   {
     "zh": "应用名称 *",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:285"
+      "platform/frontend/src/views/AppStoreView.vue:645"
     ]
   },
   {
@@ -9461,6 +9507,13 @@
     ]
   },
   {
+    "zh": "应用商店：Helm 仓库管理、chart 索引、应用模板、应用实例发布。 设计为平台内置的轻量实现，不依赖 helm 二进制： - 应用商店仓库：保存 Helm repository 的 name / url / 描述 / 认证，并拉取 index.yaml 解析 chart 列表 - 应用模板：从仓库 chart 中保存可一键部署的模板（含 values 字段） - 应用实例：通过流水线/部署包下发到 K8s，并记录发布历史",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:2"
+    ]
+  },
+  {
     "zh": "应用回滚",
     "count": 1,
     "files": [
@@ -9468,10 +9521,24 @@
     ]
   },
   {
+    "zh": "应用实例",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:468"
+    ]
+  },
+  {
+    "zh": "应用实例发布",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:477"
+    ]
+  },
+  {
     "zh": "应用已发布",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:125"
+      "platform/frontend/src/views/AppStoreView.vue:374"
     ]
   },
   {
@@ -9492,21 +9559,21 @@
     "zh": "应用模板不存在",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:206"
+      "platform/backend/appstore.py:251"
     ]
   },
   {
     "zh": "应用模板已保存",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:104"
+      "platform/frontend/src/views/AppStoreView.vue:350"
     ]
   },
   {
     "zh": "应用版本",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:148"
+      "platform/frontend/src/views/AppStoreView.vue:567"
     ]
   },
   {
@@ -9531,7 +9598,7 @@
     ]
   },
   {
-    "zh": "应用视角管理：聚合 K8s Deployment/StatefulSet、版本历史、流水线运行状态， 以「应用」为中心提供统一视图（对齐 KubeSphere 应用管理）。",
+    "zh": "应用视角管理：聚合 K8s Deployment/StatefulSet、版本历史、流水线运行状态， 以「应用」为中心提供统一视图。",
     "count": 1,
     "files": [
       "platform/backend/applications.py:2"
@@ -10059,7 +10126,7 @@
     "zh": "拉取仓库索引失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:76"
+      "platform/backend/appstore.py:107"
     ]
   },
   {
@@ -10157,7 +10224,7 @@
     "zh": "接口不存在: %s %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1991"
+      "platform/backend/server.py:2016"
     ]
   },
   {
@@ -10203,10 +10270,38 @@
     ]
   },
   {
+    "zh": "搜索 Chart 名称 / 版本 / 说明",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:550"
+    ]
+  },
+  {
+    "zh": "搜索仓库名称 / 地址 / 说明",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:491"
+    ]
+  },
+  {
+    "zh": "搜索应用名称 / Chart / 命名空间 / 状态",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:605"
+    ]
+  },
+  {
     "zh": "搜索日志内容",
     "count": 1,
     "files": [
       "platform/frontend/src/views/LogsView.vue:68"
+    ]
+  },
+  {
+    "zh": "搜索模板名称 / Chart / 仓库 / 说明",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:587"
     ]
   },
   {
@@ -10644,10 +10739,17 @@
     ]
   },
   {
+    "zh": "暂无 chart",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:524"
+    ]
+  },
+  {
     "zh": "暂无 chart，点击「刷新索引」拉取",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:230"
+      "platform/frontend/src/views/AppStoreView.vue:574"
     ]
   },
   {
@@ -10661,7 +10763,7 @@
     "zh": "暂无仓库，请先添加",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:208"
+      "platform/frontend/src/views/AppStoreView.vue:502"
     ]
   },
   {
@@ -10717,14 +10819,14 @@
     "zh": "暂无应用实例",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:255"
+      "platform/frontend/src/views/AppStoreView.vue:613"
     ]
   },
   {
     "zh": "暂无应用模板",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:250"
+      "platform/frontend/src/views/AppStoreView.vue:595"
     ]
   },
   {
@@ -10871,7 +10973,7 @@
     "zh": "暂无说明",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:237"
+      "platform/frontend/src/views/AppStoreView.vue:566"
     ]
   },
   {
@@ -11200,7 +11302,7 @@
     "zh": "服务器内部错误: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:2000"
+      "platform/backend/server.py:2025"
     ]
   },
   {
@@ -11288,6 +11390,34 @@
     ]
   },
   {
+    "zh": "未找到匹配的 Chart",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:574"
+    ]
+  },
+  {
+    "zh": "未找到匹配的仓库",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:502"
+    ]
+  },
+  {
+    "zh": "未找到匹配的实例",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:613"
+    ]
+  },
+  {
+    "zh": "未找到匹配的模板",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:595"
+    ]
+  },
+  {
     "zh": "未找到历史版本 %s",
     "count": 1,
     "files": [
@@ -11326,7 +11456,7 @@
     "zh": "未登录或登录已过期",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1964"
+      "platform/backend/server.py:1989"
     ]
   },
   {
@@ -11386,6 +11516,13 @@
     ]
   },
   {
+    "zh": "末页",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/components/Pager.vue:38"
+    ]
+  },
+  {
     "zh": "本地无 git，无法验证（服务端 K8s Job 构建不受影响）",
     "count": 1,
     "files": [
@@ -11410,7 +11547,7 @@
     "zh": "权限不足：需要「%s」权限",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1970"
+      "platform/backend/server.py:1995"
     ]
   },
   {
@@ -11459,7 +11596,7 @@
     "zh": "来源仓库",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:154"
+      "platform/frontend/src/views/AppStoreView.vue:426"
     ]
   },
   {
@@ -11501,7 +11638,7 @@
     "zh": "极简 YAML 解析：提取 entries -> chart -> 首个版本的关键字段。",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:89"
+      "platform/backend/appstore.py:120"
     ]
   },
   {
@@ -11557,7 +11694,7 @@
     "zh": "构建记录不存在",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1862"
+      "platform/backend/server.py:1887"
     ]
   },
   {
@@ -11865,21 +12002,21 @@
     "zh": "模板名称",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:152"
+      "platform/frontend/src/views/AppStoreView.vue:424"
     ]
   },
   {
     "zh": "模板名称 *",
     "count": 1,
     "files": [
-      "platform/frontend/src/views/AppStoreView.vue:273"
+      "platform/frontend/src/views/AppStoreView.vue:633"
     ]
   },
   {
     "zh": "模板名称和 chart 名称不能为空",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:190"
+      "platform/backend/appstore.py:235"
     ]
   },
   {
@@ -11943,6 +12080,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/components/PipelineFormModal.vue:315"
+    ]
+  },
+  {
+    "zh": "每页",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/components/Pager.vue:40"
     ]
   },
   {
@@ -12229,7 +12373,7 @@
     "zh": "添加 SCM 仓库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1828"
+      "platform/backend/server.py:1853"
     ]
   },
   {
@@ -12243,14 +12387,14 @@
     "zh": "添加应用仓库失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1698"
+      "platform/backend/server.py:1720"
     ]
   },
   {
     "zh": "添加应用模板",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1738"
+      "platform/backend/server.py:1762"
     ]
   },
   {
@@ -12285,7 +12429,7 @@
     "zh": "添加集群",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1786"
+      "platform/backend/server.py:1811"
     ]
   },
   {
@@ -12307,13 +12451,6 @@
     "count": 1,
     "files": [
       "platform/backend/bundles.py:342"
-    ]
-  },
-  {
-    "zh": "清空",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/SaasMiddlewareView.vue:62"
     ]
   },
   {
@@ -12660,7 +12797,7 @@
     ]
   },
   {
-    "zh": "登记多个 Kubernetes 集群 · 连接测试 / 节点与命名空间视图（KubeSphere 风格）",
+    "zh": "登记多个 Kubernetes 集群 · 连接测试 / 节点与命名空间视图",
     "count": 1,
     "files": [
       "platform/frontend/src/views/ClustersView.vue:135"
@@ -13699,7 +13836,7 @@
     "zh": "解析仓库索引失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:82"
+      "platform/backend/appstore.py:113"
     ]
   },
   {
@@ -13721,6 +13858,13 @@
     "count": 1,
     "files": [
       "platform/backend/bundles.py:452"
+    ]
+  },
+  {
+    "zh": "解析应用商店列表的分页参数；无 paged 标记时返回 None（兼容旧调用）。",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1687"
     ]
   },
   {
@@ -13762,7 +13906,7 @@
     "zh": "触发构建",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1869"
+      "platform/backend/server.py:1894"
     ]
   },
   {
@@ -14074,6 +14218,13 @@
     ]
   },
   {
+    "zh": "请选择左侧仓库查看 Chart",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:577"
+    ]
+  },
+  {
     "zh": "请选择数据库",
     "count": 1,
     "files": [
@@ -14217,7 +14368,7 @@
     "zh": "轻量解析 Helm index.yaml，返回 chart 条目列表。",
     "count": 1,
     "files": [
-      "platform/backend/appstore.py:36"
+      "platform/backend/appstore.py:67"
     ]
   },
   {
@@ -14476,7 +14627,7 @@
     "zh": "退出",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:239"
+      "platform/frontend/src/App.vue:292"
     ]
   },
   {
@@ -14498,6 +14649,13 @@
     "count": 1,
     "files": [
       "platform/backend/bundles.py:173"
+    ]
+  },
+  {
+    "zh": "通用分页 + 关键字搜索。返回 {rows, total, limit, offset}。 base_sql 不含 ORDER BY / LIMIT；order 为 \"ORDER BY ...\" 片段； search_cols 为参与 LIKE 的列名（调用方保证列安全）。",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:22"
     ]
   },
   {
@@ -15191,6 +15349,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SettingsView.vue:417"
+    ]
+  },
+  {
+    "zh": "首页",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/components/Pager.vue:34"
     ]
   },
   {

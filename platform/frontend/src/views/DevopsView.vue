@@ -152,7 +152,7 @@ function onTable(ev) {
     <div class="hero">
       <div>
         <h2>DevOps 流水线</h2>
-        <p class="muted">SCM 仓库 / CI 构建 / 构建日志 / 联动部署（KubeSphere 风格 DevOps）</p>
+        <p class="muted">SCM 仓库 / CI 构建 / 构建日志 / 联动部署</p>
       </div>
       <div class="hero-actions">
         <button v-if="tab === 'builds'" class="btn btn-primary" @click="openBuild">＋ 触发构建</button>

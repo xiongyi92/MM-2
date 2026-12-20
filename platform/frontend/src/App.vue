@@ -134,6 +134,48 @@ const navGroups = computed(() => {
   return groups;
 });
 
+/* ---------------- 侧边栏分组层级展开 / 折叠（持久化） ---------------- */
+const NAV_COLLAPSE_KEY = 'cloudops_nav_collapsed';
+function loadCollapsedGroups() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(NAV_COLLAPSE_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) { return new Set(); }
+}
+const collapsedGroups = ref(loadCollapsedGroups());
+const activeGroup = computed(() => (route.meta && route.meta.group) || '');
+
+function persistCollapsed() {
+  localStorage.setItem(NAV_COLLAPSE_KEY, JSON.stringify(Array.from(collapsedGroups.value)));
+}
+function isGroupCollapsed(name) {
+  return collapsedGroups.value.has(name);
+}
+function toggleGroup(name) {
+  const next = new Set(collapsedGroups.value);
+  if (next.has(name)) next.delete(name);
+  else next.add(name);
+  collapsedGroups.value = next;
+  persistCollapsed();
+}
+function expandGroup(name) {
+  if (!name || !collapsedGroups.value.has(name)) return;
+  const next = new Set(collapsedGroups.value);
+  next.delete(name);
+  collapsedGroups.value = next;
+  persistCollapsed();
+}
+const allGroupsCollapsed = computed(() =>
+  navGroups.value.length > 0 && navGroups.value.every(g => collapsedGroups.value.has(g.name)));
+function toggleAllGroups() {
+  collapsedGroups.value = allGroupsCollapsed.value
+    ? new Set()
+    : new Set(navGroups.value.map(g => g.name));
+  persistCollapsed();
+}
+// 路由切换时自动展开当前页面所在分组
+watch(() => route.path, () => expandGroup(activeGroup.value));
+
 function refresh() {
   refreshTick.value++;
 }
@@ -198,16 +240,27 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <nav id="nav" class="nav">
-        <template v-for="g in navGroups" :key="g.name">
-          <div class="nav-group">{{ g.name }}</div>
-          <router-link
-            v-for="r in g.items" :key="r.path" :to="r.path"
-            class="nav-item" :class="{ active: route.path === r.path }"
-            :data-path="r.path.slice(1)"
-          >
-            <span class="ico">{{ r.meta.icon }}</span><span>{{ r.meta.title }}</span>
-          </router-link>
-        </template>
+        <div class="nav-toolbar">
+          <button type="button" class="nav-collapse-all" :title="allGroupsCollapsed ? '展开全部分组' : '折叠全部分组'" @click="toggleAllGroups">
+            <span>{{ allGroupsCollapsed ? '展开全部' : '折叠全部' }}</span>
+          </button>
+        </div>
+        <div v-for="g in navGroups" :key="g.name" class="nav-group-wrap" :class="{ active: activeGroup === g.name }">
+          <button type="button" class="nav-group" :aria-expanded="!isGroupCollapsed(g.name)" @click="toggleGroup(g.name)">
+            <span class="nav-group-caret">{{ isGroupCollapsed(g.name) ? '▸' : '▾' }}</span>
+            <span class="nav-group-name">{{ g.name }}</span>
+            <span class="nav-group-count">{{ g.items.length }}</span>
+          </button>
+          <div v-show="!isGroupCollapsed(g.name)" class="nav-group-items">
+            <router-link
+              v-for="r in g.items" :key="r.path" :to="r.path"
+              class="nav-item" :class="{ active: route.path === r.path }"
+              :data-path="r.path.slice(1)"
+            >
+              <span class="ico">{{ r.meta.icon }}</span><span>{{ r.meta.title }}</span>
+            </router-link>
+          </div>
+        </div>
       </nav>
       <div class="side-foot">
         <div class="side-host" id="side-footer">{{ brandFooter }}</div>

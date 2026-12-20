@@ -76,7 +76,7 @@ const runCols = [
 
     <div class="card">
       <div class="card-head">
-        <div class="card-title"><span class="bar"></span>应用列表（KubeSphere 应用视角）</div>
+        <div class="card-title"><span class="bar"></span>应用列表（统一应用视角）</div>
         <select v-model="nsFilter" class="inp" style="width:180px" @change="load"><option value="">全部命名空间</option><option v-for="n in namespaces()" :key="n" :value="n">{{ n }}</option></select>
       </div>
       <div class="card-body no-pad" @click="onTableClick"><DataTable :columns="cols" :rows="apps" empty="暂无应用（部署工作负载后显示）" /></div>

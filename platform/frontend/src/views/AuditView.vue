@@ -70,7 +70,7 @@ const cols = [
     <div class="hero">
       <div>
         <h2>审计日志</h2>
-        <p class="muted">平台操作记录 · 多维检索 / 统计 / 导出（KubeSphere 风格）</p>
+        <p class="muted">平台操作记录 · 多维检索 / 统计 / 导出</p>
       </div>
       <div class="hero-actions">
         <button class="btn" @click="reset">重置</button>

@@ -32,7 +32,7 @@ import ConfigCenterView from './views/ConfigCenterView.vue';
 export const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { title: '登录', public: true } },
   { path: '/', redirect: '/workbench' },
-  { path: '/workbench', name: 'workbench', component: WorkbenchView, meta: { title: '工作台', sub: 'KubeSphere 风格门户 · 全局概览与快捷入口', group: '总览', icon: '◈' } },
+  { path: '/workbench', name: 'workbench', component: WorkbenchView, meta: { title: '工作台', sub: '企业级云管门户 · 全局概览与快捷入口', group: '总览', icon: '◈' } },
   { path: '/overview', name: 'overview', component: OverviewView, meta: { title: '资源总览', sub: 'I / P / S 三层资源全局视图', group: '总览', icon: '▧' } },
   { path: '/iaas/servers', name: 'iaas-servers', component: IaasServersView, meta: { title: '虚拟机', sub: 'OpenStack 实例管理', group: 'I 层 · 基础设施', icon: '▣' } },
   { path: '/iaas/resources', name: 'iaas-resources', component: IaasResourcesView, meta: { title: '网络与镜像', sub: '镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额', group: 'I 层 · 基础设施', icon: '⬡' } },

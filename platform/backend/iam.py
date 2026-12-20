@@ -335,7 +335,7 @@ def has_permission(username, perm):
 def required_permission(path, method):
     """根据请求路径返回所需权限点，None 表示不校验"""
     if method == "GET":
-        # 读操作对已登录用户默认放行（与 KubeSphere 观察者角色一致）
+        # 读操作对已登录用户默认放行（与观察者角色一致）
         return None
     for rgx, perm in ROUTE_PERMS:
         if re.match(rgx, path):

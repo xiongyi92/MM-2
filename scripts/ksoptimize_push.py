@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Upload KubeSphere-optimization files (audit/clusters/devops + frontend) over SSH stdin."""
+"""Upload platform optimization files (audit/clusters/devops + frontend) over SSH stdin."""
 import base64
 import os
 import sys

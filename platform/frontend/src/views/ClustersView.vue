@@ -132,7 +132,7 @@ function onAction(ev) {
     <div class="hero">
       <div>
         <h2>多集群纳管</h2>
-        <p class="muted">登记多个 Kubernetes 集群 · 连接测试 / 节点与命名空间视图（KubeSphere 风格）</p>
+        <p class="muted">登记多个 Kubernetes 集群 · 连接测试 / 节点与命名空间视图</p>
       </div>
       <div class="hero-actions">
         <button class="btn btn-primary" @click="openForm(null)">＋ 添加集群</button>

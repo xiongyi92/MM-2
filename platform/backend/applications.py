@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """应用视角管理：聚合 K8s Deployment/StatefulSet、版本历史、流水线运行状态，
-以「应用」为中心提供统一视图（对齐 KubeSphere 应用管理）。"""
+以「应用」为中心提供统一视图。"""
 import store
 from k8s_client import get_k8s
 from k8s_ext import statefulsets
