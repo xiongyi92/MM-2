@@ -508,6 +508,8 @@
     "提交": "Commit",
     "构建通过 K8s Job（kaniko）执行；未配置 builder 镜像时按记录式构建生成镜像地址，供部署流水线消费。": "Builds run via K8s Job (kaniko); without a builder image, a record-mode build generates the image address for the deploy pipeline.",
     "创建虚拟机": "Create VM",
+    "刷新状态": "Refresh Status",
+    "刷新虚拟机状态": "Refresh VM status",
     "Nova 未返回控制台地址": "Nova did not return a console URL",
     "▶ 触发构建": "▶ Trigger Build",
     "仓库名称 *": "Repository Name *",

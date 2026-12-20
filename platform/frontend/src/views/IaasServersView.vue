@@ -11,6 +11,7 @@ const servers = ref([]);
 const projects = ref([]);
 const filter = ref('all');
 const loading = ref(true);
+const refreshing = ref(false);
 const error = ref('');
 
 const showCreate = ref(false);
@@ -36,6 +37,16 @@ async function load() {
   }
 }
 useAutoRefresh(load, 15000);
+
+async function refresh() {
+  if (refreshing.value) return;
+  refreshing.value = true;
+  try {
+    await load();
+  } finally {
+    refreshing.value = false;
+  }
+}
 
 const rows = computed(() => servers.value.filter(s => filter.value === 'all' || s.project === filter.value));
 const summary = computed(() => `共 ${rows.value.length} 台 · 运行 ${rows.value.filter(s => s.status === 'ACTIVE').length} 台`);
@@ -182,6 +193,9 @@ async function submitCreate() {
     </select>
     <span class="spacer"></span>
     <span class="card-hint">{{ summary }}</span>
+    <button class="btn btn-sm" :disabled="refreshing || loading" title="刷新虚拟机状态" @click="refresh">
+      {{ refreshing ? '刷新中...' : '↻ 刷新状态' }}
+    </button>
     <button class="btn btn-primary btn-sm" @click="openCreate">＋ 创建虚拟机</button>
   </div>
 
