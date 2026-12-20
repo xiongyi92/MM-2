@@ -34,6 +34,19 @@
 | VNC 控制台 | http://192.168.43.5:6080 |
 | MariaDB / RabbitMQ / Memcached | 3306 / 5672（管理台 15672）/ 11211 |
 
+### MariaDB 远程访问
+
+- MariaDB 通过 `/etc/my.cnf.d/openstack.cnf` 中 `bind-address = 192.168.43.5` 监听管理网地址，192.168.43.0/24 网段可直接连接 `192.168.43.5:3306`。
+- `deploy-openstack-aio.sh` 与 `02-infra.sh` 在初始化数据库时创建 `root@'192.168.43.%'`（口令同 `ADMIN_PASS`，默认 `Xiong123456`，授予 `ALL PRIVILEGES ... WITH GRANT OPTION`）；`root@localhost` 仍为仅本机 socket 登录。
+- `keystone`、`glance`、`placement`、`nova`、`neutron`、`cloudops` 账号已授权 `@'%'`，供 OpenStack 服务与 K8s 内的 CloudOps 访问。
+
+```bash
+# 从 192.168.43.0/24 网段的任意主机测试（如 Windows 管理机）
+mysql -h 192.168.43.5 -P 3306 -u root -p -e "select current_user(), version();"
+```
+
+> 生产环境应改用强口令，并在防火墙只放行 192.168.43.0/24 及受信 K8s 节点到 3306 的访问。
+
 ---
 
 ## 三、命令行使用

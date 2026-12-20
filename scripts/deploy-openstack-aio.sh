@@ -240,6 +240,7 @@ GRANT ALL PRIVILEGES ON nova_cell0.* TO 'nova'@'localhost'      IDENTIFIED BY '$
 GRANT ALL PRIVILEGES ON nova_cell0.* TO 'nova'@'%'              IDENTIFIED BY '${ADMIN_PASS}';
 GRANT ALL PRIVILEGES ON neutron.*    TO 'neutron'@'localhost'   IDENTIFIED BY '${ADMIN_PASS}';
 GRANT ALL PRIVILEGES ON neutron.*    TO 'neutron'@'%'           IDENTIFIED BY '${ADMIN_PASS}';
+GRANT ALL PRIVILEGES ON *.*          TO 'root'@'${MGMT_IP%.*}.%' IDENTIFIED BY '${ADMIN_PASS}' WITH GRANT OPTION;
 FLUSH PRIVILEGES;
 SQL
 need_ok "数据库/账号创建失败"

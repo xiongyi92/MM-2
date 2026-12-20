@@ -43,6 +43,7 @@ GRANT ALL PRIVILEGES ON nova_cell0.* TO 'nova'@'localhost'     IDENTIFIED BY '${
 GRANT ALL PRIVILEGES ON nova_cell0.* TO 'nova'@'%'             IDENTIFIED BY '${PASS}';
 GRANT ALL PRIVILEGES ON neutron.*   TO 'neutron'@'localhost'   IDENTIFIED BY '${PASS}';
 GRANT ALL PRIVILEGES ON neutron.*   TO 'neutron'@'%'           IDENTIFIED BY '${PASS}';
+GRANT ALL PRIVILEGES ON *.*         TO 'root'@'${MGMT%.*}.%'   IDENTIFIED BY '${PASS}' WITH GRANT OPTION;
 FLUSH PRIVILEGES;
 SQL
 

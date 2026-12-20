@@ -15,6 +15,12 @@ OpenStack Antelope（2023.1）以 **All-in-One 单机**方式部署在 `192.168.
 | MariaDB / RabbitMQ / Memcached | 数据、消息、缓存 | 3306 / 5672 / 11211 |
 | Open vSwitch | br-int / br-ex / VXLAN 隧道 | OVSDB 6640 |
 
+**MariaDB 远程访问**：MariaDB 监听管理网地址 `192.168.43.5:3306`（`openstack.cnf` 中 `bind-address` 设为管理网 IP），部署脚本已创建 `root@'192.168.43.%'` 远程账号（口令同 `ADMIN_PASS`，默认 `Xiong123456`，带 `GRANT OPTION`），192.168.43.0/24 网段可直接连接；`root@localhost` 仍仅限本机 socket 登录。
+
+```bash
+mysql -h 192.168.43.5 -P 3306 -u root -p -e "select current_user(), version();"
+```
+
 ## 2. 虚拟化与主机资源
 
 - 物理主机：4 vCPU / 15 GB 内存 / 30 GB 根分区（实验环境无 `/dev/kvm`，libvirt 使用 `virt_type=qemu` 纯软件模拟，性能有限）。
