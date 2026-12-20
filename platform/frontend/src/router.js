@@ -5,6 +5,7 @@ import { setRawTitle } from './i18n';
 import OverviewView from './views/OverviewView.vue';
 import AuditView from './views/AuditView.vue';
 import IaasServersView from './views/IaasServersView.vue';
+import IaasHostsView from './views/IaasHostsView.vue';
 import IaasResourcesView from './views/IaasResourcesView.vue';
 import IaasTopologyView from './views/IaasTopologyView.vue';
 import PaasNodesView from './views/PaasNodesView.vue';
@@ -35,6 +36,7 @@ export const routes = [
   { path: '/workbench', name: 'workbench', component: WorkbenchView, meta: { title: '工作台', sub: '企业级云管门户 · 全局概览与快捷入口', group: '总览', icon: '◈' } },
   { path: '/overview', name: 'overview', component: OverviewView, meta: { title: '资源总览', sub: 'I / P / S 三层资源全局视图', group: '总览', icon: '▧' } },
   { path: '/iaas/servers', name: 'iaas-servers', component: IaasServersView, meta: { title: '虚拟机', sub: 'OpenStack 实例管理', group: 'I 层 · 基础设施', icon: '▣' } },
+  { path: '/iaas/hosts', name: 'iaas-hosts', component: IaasHostsView, meta: { title: '物理主机', sub: '多主机纳管 · Agent 配置 · 批量导入 · 主机运行监控', group: 'I 层 · 基础设施', icon: '▥' } },
   { path: '/iaas/resources', name: 'iaas-resources', component: IaasResourcesView, meta: { title: '网络与镜像', sub: '镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额', group: 'I 层 · 基础设施', icon: '⬡' } },
   { path: '/iaas/topology', name: 'iaas-topology', component: IaasTopologyView, meta: { title: '网络拓扑', sub: 'OpenStack 网络拓扑自动发现与实时流量监控', group: 'I 层 · 基础设施', icon: '◈' } },
   { path: '/paas/nodes', name: 'paas-nodes', component: PaasNodesView, meta: { title: '集群节点', sub: 'Kubernetes 节点与命名空间', group: 'P 层 · 容器平台', icon: '⬢' } },

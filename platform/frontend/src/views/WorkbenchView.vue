@@ -33,7 +33,7 @@ const kpis = computed(() => {
     { label: '云主机', value: `${ia.servers_active || 0}/${ia.servers_total || 0}`, sub: '运行中 / 总计', icon: '▣', to: '/iaas/servers', color: '#60a5fa' },
     { label: 'K8s 节点', value: `${k8.nodes_ready || 0}/${k8.nodes || 0}`, sub: `Pod ${k8.pods_running || 0}/${k8.pods || 0}`, icon: '⬢', to: '/paas/nodes', color: '#22d3ee' },
     { label: '应用', value: apps.total || 0, sub: `运行 ${apps.running || 0}`, icon: '▤', to: '/applications', color: '#a78bfa' },
-    { label: '服务订阅', value: (ov.services && ov.services.length) || '-', sub: '数据库 / 中间件', icon: '▦', to: '/services', color: '#34d399' },
+    { label: '服务订阅', value: (ov.services && ov.services.length) || '-', sub: '数据库 / 中间件', icon: '▦', to: '/appstore?tab=services', color: '#34d399' },
     { label: '活跃告警', value: data.value.alerts.length, sub: `抓取目标 ${mo.targets_up || 0}/${mo.targets || 0} UP`, icon: '⚠', to: '/alerts', color: data.value.alerts.length ? '#f87171' : '#4ade80' },
   ];
 });
@@ -41,7 +41,8 @@ const kpis = computed(() => {
 const shortcuts = [
   { label: '部署应用', sub: '新建流水线', icon: '⇪', to: '/pipelines', color: '#3b82f6' },
   { label: '创建虚拟机', sub: 'OpenStack', icon: '▣', to: '/iaas/servers', color: '#0ea5e9' },
-  { label: '服务订阅', sub: '数据库/中间件', icon: '▦', to: '/services', color: '#8b5cf6' },
+  { label: '物理主机', sub: '多主机监控与导入', icon: '▥', to: '/iaas/hosts', color: '#14b8a6' },
+  { label: '服务订阅', sub: '数据库/中间件', icon: '▦', to: '/appstore?tab=services', color: '#8b5cf6' },
   { label: '项目空间', sub: '多租户管理', icon: '⌂', to: '/workspaces', color: '#10b981' },
   { label: '日志检索', sub: '统一日志中心', icon: '☰', to: '/logs', color: '#f59e0b' },
   { label: '通知配置', sub: '渠道与规则', icon: '✉', to: '/notifications', color: '#ec4899' },

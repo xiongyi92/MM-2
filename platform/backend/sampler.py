@@ -48,6 +48,23 @@ def sample_once():
     except Exception as e:
         errors.append("host: %s" % e)
 
+    # 多物理主机采样（按主机 ID 写入 host_{id}_cpu / mem / disk）
+    try:
+        import hosts
+        for h in hosts.overview_all(timeout=4):
+            if not (h.get("enabled") and h.get("online")):
+                continue
+            hid = h.get("id")
+            if not hid:
+                continue
+            store.add_sample(ts, "host_%s_cpu" % hid, h.get("cpu_percent") or 0)
+            store.add_sample(ts, "host_%s_mem" % hid, h.get("mem_percent") or 0)
+            root = h.get("disk_root") or {}
+            if root:
+                store.add_sample(ts, "host_%s_disk" % hid, root.get("percent") or 0)
+    except Exception as e:
+        errors.append("hosts: %s" % e)
+
     # MariaDB
     try:
         md = agent_client.get("/mariadb/status")["data"]

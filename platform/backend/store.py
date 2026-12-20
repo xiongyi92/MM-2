@@ -160,6 +160,15 @@ CREATE TABLE IF NOT EXISTS scm_repos(
   credentials TEXT DEFAULT '', dockerfile TEXT DEFAULT 'Dockerfile',
   image TEXT DEFAULT '', description TEXT DEFAULT '', created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS hosts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE,
+  address TEXT DEFAULT '', agent_url TEXT DEFAULT '', agent_token TEXT DEFAULT '',
+  role TEXT DEFAULT 'general', env TEXT DEFAULT 'production', description TEXT DEFAULT '',
+  enabled INTEGER DEFAULT 1,
+  last_status TEXT DEFAULT '', last_error TEXT DEFAULT '', last_seen TEXT DEFAULT '', last_hostname TEXT DEFAULT '',
+  created_at TEXT, updated_at TEXT
+);
 CREATE TABLE IF NOT EXISTS builds(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   repo_id INTEGER, repo_name TEXT, branch TEXT, commit_id TEXT DEFAULT '',
@@ -202,7 +211,7 @@ DATA_TABLES = ["pipelines", "pipeline_runs", "pipeline_steps", "app_versions", "
                "workspaces", "projects", "project_members", "users", "roles", "role_bindings",
                "notification_channels", "notification_rules", "notification_history",
                "app_stores", "app_templates", "app_instances", "k8s_clusters",
-               "scm_repos", "builds"]
+               "hosts", "scm_repos", "builds"]
 # 采样表数据量大且可重新采集，迁移时只保留最近 N 行
 SAMPLE_MIGRATE_ROWS = 20000
 
@@ -378,6 +387,18 @@ CREATE TABLE IF NOT EXISTS k8s_clusters(
   name VARCHAR(128) NOT NULL UNIQUE, display_name VARCHAR(255) DEFAULT '', api_server VARCHAR(512) DEFAULT '',
   token VARCHAR(1024) DEFAULT '', kubeconfig VARCHAR(512) DEFAULT '', description VARCHAR(1024) DEFAULT '',
   is_active TINYINT DEFAULT 1, created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "hosts": """
+CREATE TABLE IF NOT EXISTS hosts(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(128) NOT NULL UNIQUE,
+  address VARCHAR(255) DEFAULT '', agent_url VARCHAR(512) DEFAULT '', agent_token VARCHAR(1024) DEFAULT '',
+  role VARCHAR(64) DEFAULT 'general', env VARCHAR(64) DEFAULT 'production', description VARCHAR(1024) DEFAULT '',
+  enabled TINYINT DEFAULT 1,
+  last_status VARCHAR(32) DEFAULT '', last_error VARCHAR(512) DEFAULT '',
+  last_seen VARCHAR(32) DEFAULT '', last_hostname VARCHAR(255) DEFAULT '',
+  created_at VARCHAR(32), updated_at VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """,
     "scm_repos": """

@@ -105,8 +105,18 @@ const ia = computed(() => layers.value.iaas || {});
 const iaSum = computed(() => ia.value.summary || {});
 const iaCounts = computed(() => ia.value.counts || {});
 const iaHost = computed(() => ia.value.host || {});
+const iaHosts = computed(() => ia.value.hosts || []);
+const iaHostSum = computed(() => ia.value.host_summary || {});
+const iaMultiHosts = computed(() => iaHosts.value.length > 0);
 const hostDiskRoot = computed(() => (iaHost.value.disk && iaHost.value.disk['/']) || {});
 const hostDiskData = computed(() => (iaHost.value.disk && iaHost.value.disk['/data']) || {});
+
+const HOST_ROLE_NAMES = {
+  general: '通用主机', 'openstack-control': '控制节点', 'openstack-compute': '计算节点',
+  'k8s-node': 'K8s 节点', database: '数据库节点', middleware: '中间件节点',
+  storage: '存储节点', network: '网络节点',
+};
+function hostRoleName(k) { return HOST_ROLE_NAMES[k] || k || '通用主机'; }
 
 const pa = computed(() => layers.value.paas || {});
 const paSum = computed(() => pa.value.summary || {});
@@ -121,6 +131,24 @@ const ovs = computed(() => sa.value.ovs || {});
 const trend = computed(() => layers.value.trend || {});
 
 const iaTrendCards = computed(() => {
+  const trends = layers.value.host_trends || {};
+  const nameMap = {};
+  for (const h of iaHosts.value) nameMap[String(h.id)] = h.name || h.hostname || ('主机 #' + h.id);
+  const cards = [];
+  for (const [hid, t] of Object.entries(trends)) {
+    const lines = [
+      { name: 'CPU %', color: '#22d3ee', points: (t && t.cpu) || [] },
+      { name: '内存 %', color: '#f59e0b', points: (t && t.mem) || [] },
+      { name: '根分区 %', color: '#a78bfa', points: (t && t.disk) || [] },
+    ];
+    if (!lines.some(l => l.points.length)) continue;
+    cards.push({
+      key: 'host-' + hid,
+      title: `${nameMap[hid] || ('主机 #' + hid)} 资源趋势`,
+      hint: 'CPU / 内存 / 根分区', pct: true, unit: '', lines,
+    });
+  }
+  if (cards.length) return cards;
   const t = trend.value;
   const lines = [
     { name: 'CPU %', color: '#22d3ee', points: t.host_cpu || [] },
@@ -152,6 +180,48 @@ const iaServerCols = [
   { title: 'IP', html: s => `<span class="mono small">${esc((s.ips || []).map(i => i.addr).join(', ') || '-')}</span>` },
   { title: '宿主机', html: s => `<span class="mono small">${esc(s.host || '-')}</span>` },
   { title: '创建时间', html: s => `<span class="small muted nowrap">${esc(fmtTime(s.created))}</span>` },
+];
+
+const iaHostCols = [
+  {
+    title: '主机',
+    html: h => `<b>${esc(h.name || h.hostname)}</b><div class="dim small mono">${esc(h.address || h.agent_url || '')}</div>`,
+  },
+  {
+    title: '状态',
+    html: h => !h.enabled ? badge('已停用', 'muted') : (h.online ? badge('在线', 'ok') : badge('离线', 'err')),
+  },
+  { title: '角色', html: h => `<span class="small">${esc(hostRoleName(h.role))}</span>` },
+  {
+    title: 'CPU',
+    html: h => (h.enabled && h.online)
+      ? `<div class="prog-cell">${progressHtml(h.cpu_percent)}<span>${esc(h.cpu_percent)}%</span></div>`
+      : '<span class="dim">-</span>',
+  },
+  {
+    title: '内存',
+    html: h => (h.enabled && h.online)
+      ? `<div class="prog-cell">${progressHtml(h.mem_percent)}<span>${esc(h.mem_percent)}%</span></div>`
+      : '<span class="dim">-</span>',
+  },
+  {
+    title: '根分区',
+    html: h => (h.enabled && h.online)
+      ? `<div class="prog-cell">${progressHtml(h.disk_root_percent)}<span>${esc(h.disk_root_percent)}%</span></div>`
+      : '<span class="dim">-</span>',
+  },
+  {
+    title: '负载 / 核数',
+    html: h => (h.enabled && h.online)
+      ? `<span class="mono small">${esc(Number(h.load1 || 0).toFixed(2))} / ${esc(h.cpu_count || '-')} 核</span>`
+      : '<span class="dim">-</span>',
+  },
+  {
+    title: '系统 / 运行时间',
+    html: h => (h.enabled && h.online)
+      ? `<span class="small">${esc(h.os || '-')}</span><div class="dim small">${esc(fmtUptime(h.uptime_seconds || 0))}</div>`
+      : `<span class="dim small">${esc(h.enabled ? (h.error || '不可达') : '已停用')}</span>`,
+  },
 ];
 
 const pNodeCols = [
@@ -329,21 +399,55 @@ function goConfig() {
         </div>
         <div class="card">
           <div class="card-head">
-            <div class="card-title"><span class="bar"></span>物理主机 {{ iaHost.hostname || '' }}</div>
-            <span v-if="!iaHost.error" class="card-hint">
+            <div class="card-title"><span class="bar"></span>{{ iaMultiHosts ? '物理主机监控' : ('物理主机 ' + (iaHost.hostname || '')) }}</div>
+            <span v-if="iaMultiHosts" class="card-hint">在线 {{ iaHostSum.online ?? 0 }} / {{ iaHostSum.total ?? iaHosts.length }} 台 · 停用 {{ iaHostSum.disabled ?? 0 }}</span>
+            <span v-else-if="!iaHost.error" class="card-hint">
               {{ iaHost.os || '' }} · {{ iaHost.cpu_count || '-' }} 核 · 负载 {{ iaHost.load ? iaHost.load['1'] : '-' }} · 已运行 {{ fmtUptime(iaHost.uptime_seconds || 0) }}
             </span>
           </div>
           <div class="card-body">
-            <div v-if="iaHost.error" class="banner banner-err mb-0">主机 Agent 不可用：{{ iaHost.error }}</div>
-            <div v-else class="gauges mon-gauges">
-              <Gauge :value="iaHost.cpu_percent || 0" label="CPU" :sub="`${iaHost.cpu_count || '-'} 核`" />
-              <Gauge :value="iaHost.mem ? iaHost.mem.percent : 0" label="内存" :sub="`${fmtBytes(iaHost.mem ? iaHost.mem.used : 0)} / ${fmtBytes(iaHost.mem ? iaHost.mem.total : 0)}`" />
-              <Gauge :value="hostDiskRoot.percent || 0" label="根分区 /" :sub="`${fmtBytes(hostDiskRoot.used || 0)} / ${fmtBytes(hostDiskRoot.total || 0)}`" />
-              <Gauge :value="hostDiskData.percent || 0" label="数据分区 /data" :sub="`${fmtBytes(hostDiskData.used || 0)} / ${fmtBytes(hostDiskData.total || 0)}`" />
-              <Gauge :value="iaHost.swap ? iaHost.swap.percent : 0" label="Swap" :sub="`${fmtBytes(iaHost.swap ? iaHost.swap.used : 0)} / ${fmtBytes(iaHost.swap ? iaHost.swap.total : 0)}`" />
-            </div>
+            <template v-if="iaMultiHosts">
+              <div class="gauges mon-gauges">
+                <Gauge :value="iaHostSum.cpu_avg || 0" label="平均 CPU" :sub="`${iaHostSum.online || 0} 台在线`" />
+                <Gauge :value="iaHostSum.mem_avg || 0" label="平均内存" :sub="`离线 ${iaHostSum.offline || 0} 台`" />
+                <Gauge :value="iaHostSum.disk_avg || 0" label="平均根分区" :sub="`停用 ${iaHostSum.disabled || 0} 台`" />
+              </div>
+              <div class="host-mini-list">
+                <div v-for="h in iaHosts" :key="h.id" class="host-mini-item">
+                  <span class="dot" :class="!h.enabled ? 'dot-muted' : (h.online ? 'dot-ok' : 'dot-err')"></span>
+                  <b class="small">{{ h.name }}</b>
+                  <span class="dim small mono">{{ h.address || h.agent_url || '-' }}</span>
+                  <span class="small" style="margin-left:auto;text-align:right">
+                    {{ h.enabled && h.online ? `CPU ${h.cpu_percent}% · 内存 ${h.mem_percent}% · 磁盘 ${h.disk_root_percent}%` : (h.enabled ? (h.error || '离线') : '已停用') }}
+                  </span>
+                </div>
+              </div>
+              <div class="host-mini-foot">
+                <router-link class="btn-link" to="/iaas/hosts">管理物理主机 / 批量导入 →</router-link>
+              </div>
+            </template>
+            <template v-else>
+              <div v-if="iaHost.error" class="banner banner-err mb-0">主机 Agent 不可用：{{ iaHost.error }}</div>
+              <div v-else class="gauges mon-gauges">
+                <Gauge :value="iaHost.cpu_percent || 0" label="CPU" :sub="`${iaHost.cpu_count || '-'} 核`" />
+                <Gauge :value="iaHost.mem ? iaHost.mem.percent : 0" label="内存" :sub="`${fmtBytes(iaHost.mem ? iaHost.mem.used : 0)} / ${fmtBytes(iaHost.mem ? iaHost.mem.total : 0)}`" />
+                <Gauge :value="hostDiskRoot.percent || 0" label="根分区 /" :sub="`${fmtBytes(hostDiskRoot.used || 0)} / ${fmtBytes(hostDiskRoot.total || 0)}`" />
+                <Gauge :value="hostDiskData.percent || 0" label="数据分区 /data" :sub="`${fmtBytes(hostDiskData.used || 0)} / ${fmtBytes(hostDiskData.total || 0)}`" />
+                <Gauge :value="iaHost.swap ? iaHost.swap.percent : 0" label="Swap" :sub="`${fmtBytes(iaHost.swap ? iaHost.swap.used : 0)} / ${fmtBytes(iaHost.swap ? iaHost.swap.total : 0)}`" />
+              </div>
+            </template>
           </div>
+        </div>
+      </div>
+
+      <div v-if="iaMultiHosts" class="card" style="margin-top:16px">
+        <div class="card-head">
+          <div class="card-title"><span class="bar"></span>物理主机实时监控</div>
+          <router-link class="btn btn-ghost btn-sm" to="/iaas/hosts">查看 / 管理主机 →</router-link>
+        </div>
+        <div class="card-body no-pad">
+          <div v-if="ia.hosts_error" class="banner banner-err" style="margin:12px">获取物理主机列表失败：{{ ia.hosts_error }}</div>
+          <DataTable v-else :columns="iaHostCols" :rows="iaHosts" empty="暂无物理主机" />
         </div>
       </div>
 
@@ -359,7 +463,7 @@ function goConfig() {
         </div>
       </div>
       <div v-else class="card" style="margin-top:16px">
-        <div class="card-body"><div class="empty small">暂无主机采样趋势数据（等待采样器写入 host_cpu / host_mem / host_disk_root）</div></div>
+        <div class="card-body"><div class="empty small">暂无主机采样趋势数据（等待采样器写入 host_cpu / host_mem / host_disk_root 或按主机采样）</div></div>
       </div>
 
       <div class="card" style="margin-top:16px">
@@ -666,6 +770,11 @@ function goConfig() {
 .q-item:last-child { border-bottom: none; }
 .q-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .q-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host-mini-list { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.host-mini-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12px; min-width: 0; }
+.host-mini-item:last-child { border-bottom: none; }
+.host-mini-item .dot-muted { background: var(--dim); }
+.host-mini-foot { margin-top: 10px; }
 @media (max-width: 1200px) { .mon-kpis { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) { .mon-kpis { grid-template-columns: repeat(2, 1fr); } }
 </style>

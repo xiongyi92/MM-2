@@ -62,6 +62,7 @@ ROUTE_PERMS = [
     (r"^/api/bundles", "app:manage"),
     (r"^/api/appstore", "app:manage"),
     (r"^/api/clusters", "system:manage"),
+    (r"^/api/hosts", "system:manage"),
     (r"^/api/devops", "pipeline:manage"),
 ]
 

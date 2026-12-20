@@ -25,6 +25,7 @@ import clusters
 import config
 import devops
 import config_center
+import hosts
 import iam
 import k8s_ext
 import logcenter
@@ -1064,6 +1065,14 @@ def monitor_layers(ctx):
         ia["host"] = agent_get("/host/overview", timeout=15)["data"]
     except Exception as e:
         ia["host"] = {"error": str(e)[:200]}
+    try:
+        h_rows = hosts.overview_all(timeout=6)
+        ia["hosts"] = h_rows
+        ia["host_summary"] = hosts.summarize(h_rows)
+    except Exception as e:
+        ia["hosts"] = []
+        ia["host_summary"] = {}
+        ia["hosts_error"] = str(e)[:200]
     out["iaas"] = ia
 
     # ---------- P 层：Kubernetes ----------
@@ -1170,14 +1179,29 @@ def monitor_layers(ctx):
     out["saas"] = sa
 
     try:
-        out["trend"] = store.get_samples([
+        host_ids = [h.get("id") for h in (ia.get("hosts") or []) if h.get("id")]
+        host_metrics = []
+        for hid in host_ids:
+            for suffix in ("cpu", "mem", "disk"):
+                host_metrics.append("host_%s_%s" % (hid, suffix))
+        samples = store.get_samples([
             "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap",
             "mariadb_conn", "mariadb_qps", "mariadb_slow", "mariadb_bp",
             "rmq_queues", "rmq_messages", "rmq_ready", "rmq_unacked",
             "mc_hit_rate", "mc_usage", "mc_items",
-        ], minutes)
+        ] + host_metrics, minutes)
+        out["trend"] = {k: v for k, v in samples.items() if not k.startswith("host_") or k in (
+            "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap")}
+        out["host_trends"] = {
+            str(hid): {
+                "cpu": samples.get("host_%s_cpu" % hid, []),
+                "mem": samples.get("host_%s_mem" % hid, []),
+                "disk": samples.get("host_%s_disk" % hid, []),
+            } for hid in host_ids
+        }
     except Exception as e:
         out["trend"] = {}
+        out["host_trends"] = {}
         out["trend_error"] = str(e)[:160]
     return out
 
@@ -2071,6 +2095,74 @@ def api_appstore_instance_delete(ctx, iid):
     appstore.delete_instance(int(iid))
     store.audit(ctx["user"], "删除应用实例", iid, "")
     return {"ok": True}
+
+
+# ==================== 物理主机纳管 ====================
+@route("GET", "/api/hosts")
+def api_hosts_list(ctx):
+    return hosts.list_payload()
+
+
+@route("GET", "/api/hosts/meta")
+def api_hosts_meta(ctx):
+    return hosts.meta()
+
+
+@route("GET", "/api/hosts/overview")
+def api_hosts_overview(ctx):
+    timeout = 5
+    try:
+        timeout = max(1, min(15, int(ctx["query"].get("timeout", ["5"])[0])))
+    except Exception:
+        pass
+    return hosts.overview_payload(timeout=timeout)
+
+
+@route("POST", "/api/hosts")
+def api_hosts_add(ctx):
+    return hosts.add_host(ctx["body"], ctx["user"])
+
+
+@route("POST", "/api/hosts/batch")
+def api_hosts_batch(ctx):
+    b = ctx["body"]
+    return hosts.batch_action(b.get("ids") or [], b.get("action", ""), ctx["user"])
+
+
+@route("POST", "/api/hosts/import")
+def api_hosts_import(ctx):
+    b = ctx["body"]
+    mode = b.get("mode", "skip")
+    try:
+        if isinstance(b.get("items"), list):
+            items = b["items"]
+        elif str(b.get("text", "")).strip():
+            items = hosts.parse_import_text(b.get("text"))
+        else:
+            raise ApiError("请提供待导入的 items 或 text 内容")
+        return hosts.batch_import(items, ctx["user"], mode)
+    except ValueError as e:
+        raise ApiError(str(e))
+
+
+@route("POST", "/api/hosts/(?P<hid>\\d+)/test")
+def api_hosts_test(ctx, hid):
+    return hosts.test_host(int(hid), user=ctx["user"])
+
+
+@route("GET", "/api/hosts/(?P<hid>\\d+)")
+def api_hosts_detail(ctx, hid):
+    return hosts.host_detail(int(hid))
+
+
+@route("PUT", "/api/hosts/(?P<hid>\\d+)")
+def api_hosts_update(ctx, hid):
+    return hosts.update_host(int(hid), ctx["body"], ctx["user"])
+
+
+@route("DELETE", "/api/hosts/(?P<hid>\\d+)")
+def api_hosts_delete(ctx, hid):
+    return hosts.delete_host(int(hid), ctx["user"])
 
 
 # ==================== 多集群纳管 ====================
