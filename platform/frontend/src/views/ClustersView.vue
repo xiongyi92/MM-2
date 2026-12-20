@@ -65,6 +65,7 @@ async function save() {
 }
 
 async function testCluster(c) {
+  if (testing.value) return;
   testing.value = c.id;
   testResult.value = null;
   try {
@@ -86,13 +87,13 @@ async function openDetail(c) {
 }
 
 async function doDelete() {
-  if (!confirmDel.value) return;
+  if (!confirmDel.value) return false;
   try {
     await api('/api/clusters/' + confirmDel.value.id, { method: 'DELETE' });
     toast('集群已删除', 'ok');
     confirmDel.value = null;
     await load();
-  } catch (e) { toast(e.message || String(e), 'err'); }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 
 const nodeCols = [
@@ -110,7 +111,7 @@ const cols = [
   { title: '状态', html: c => c.is_active ? '<span class="badge badge-ok">启用</span>' : '<span class="badge badge-muted">停用</span>' },
   { title: '操作', cls: 'actions', html: c =>
       `<button class="btn btn-xs" data-act="detail" data-id="${c.id}">详情</button> ` +
-      `<button class="btn btn-xs" :disabled="testing===${c.id}" data-act="test" data-id="${c.id}">测试</button> ` +
+      `<button class="btn btn-xs" data-act="test" data-id="${c.id}" ${testing.value === c.id ? 'disabled' : ''}>${testing.value === c.id ? '测试中...' : '测试'}</button> ` +
       `<button class="btn btn-xs" data-act="edit" data-id="${c.id}">编辑</button> ` +
       `<button class="btn btn-xs btn-danger" data-act="del" data-id="${c.id}">删除</button>` },
 ];

@@ -201,7 +201,7 @@ async function save() {
   // 校验步骤 JSON
   for (let i = 0; i < form.steps.length; i++) {
     const s = form.steps[i];
-    if (s._err) { toast(`第 ${i + 1} 个步骤参数错误：${s._err}`, 'err'); return; }
+    if (s._err) { toast(`第 ${i + 1} 个步骤参数错误：${s._err}`, 'err'); return false; }
   }
   const stepsOut = form.steps.map(s => {
     const o = { name: (s.name || '').trim() || s.action, action: s.action };

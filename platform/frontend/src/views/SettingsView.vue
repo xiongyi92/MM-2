@@ -257,7 +257,7 @@ async function doSwitch() {
     toast(r.changed === false ? `当前已是 ${r.backend} 后端，无需切换` : `已切换到 ${r.backend} 后端并完成数据迁移`, 'ok');
     switchForm.backend = r.backend === 'sqlite' ? 'mariadb' : 'sqlite';
     await loadDb();
-  } catch (e) { toast(e.message || String(e), 'err'); } finally { switching.value = false; }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; } finally { switching.value = false; }
 }
 
 const dbTables = computed(() => db.value && db.value.tables ? Object.entries(db.value.tables) : []);

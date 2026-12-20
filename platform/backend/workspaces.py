@@ -75,9 +75,10 @@ def delete_workspace(wid, user="admin"):
     w = get_workspace(wid)
     if not w:
         raise ValueError("工作空间不存在")
-    pids = [r["id"] for r in store.query("SELECT id FROM projects WHERE workspace_id=?", (wid,))]
-    for pid in pids:
-        store.execute("DELETE FROM project_members WHERE project_id=?", (pid,))
+    projs = store.query("SELECT id,name FROM projects WHERE workspace_id=?", (wid,))
+    for p in projs:
+        store.execute("DELETE FROM project_members WHERE project_id=?", (p["id"],))
+        store.execute("DELETE FROM service_bindings WHERE project=?", (p["name"],))
     store.execute("DELETE FROM projects WHERE workspace_id=?", (wid,))
     store.execute("DELETE FROM workspaces WHERE id=?", (wid,))
     store.audit(user, "删除工作空间", w["name"])
@@ -161,6 +162,7 @@ def delete_project(pid, user="admin"):
     if not p:
         raise ValueError("项目不存在")
     store.execute("DELETE FROM project_members WHERE project_id=?", (pid,))
+    store.execute("DELETE FROM service_bindings WHERE project=?", (p["name"],))
     store.execute("DELETE FROM projects WHERE id=?", (pid,))
     store.audit(user, "删除项目", p["name"])
     return True

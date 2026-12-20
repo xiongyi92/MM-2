@@ -355,7 +355,7 @@ const confirmDel = ref(null);
 const confirmOpen = computed({ get: () => !!confirmDel.value, set: v => { if (!v) confirmDel.value = null; } });
 
 async function doDelete() {
-  if (!confirmDel.value) return;
+  if (!confirmDel.value) return false;
   try {
     await api('/api/devops/repos/' + confirmDel.value.id, { method: 'DELETE' });
     toast('仓库已删除', 'ok');
@@ -363,7 +363,7 @@ async function doDelete() {
     delete testDetail[confirmDel.value.id];
     confirmDel.value = null;
     await load();
-  } catch (e) { toast(e.message || String(e), 'err'); }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 </script>
 

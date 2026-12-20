@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { api, toast } from '../api';
 import { useAutoRefresh } from '../composables/useAutoRefresh';
 import { esc } from '../utils';
@@ -100,8 +100,8 @@ function onTypeChange() {
 }
 async function submitForm() {
   formErr.value = '';
-  if (!form.name.trim()) { formErr.value = '请输入服务名称'; return; }
-  if (!form.type) { formErr.value = '请选择服务类型'; return; }
+  if (!form.name.trim()) { formErr.value = '请输入服务名称'; return false; }
+  if (!form.type) { formErr.value = '请选择服务类型'; return false; }
   try {
     const body = {
       name: form.name.trim(), type: form.type, project: form.project,
@@ -115,6 +115,7 @@ async function submitForm() {
     await load();
   } catch (e) {
     formErr.value = e.message || String(e);
+    return false;
   }
 }
 
@@ -153,13 +154,13 @@ function openBind(inst) {
   showBind.value = true;
 }
 async function doBind() {
-  if (!bindProject.value.trim()) { toast('请选择项目', 'warn'); return; }
+  if (!bindProject.value.trim()) { toast('请选择项目', 'warn'); return false; }
   try {
     await api(`/api/services/instances/${bindInst.value.id}/bind`, { method: 'POST', body: { project: bindProject.value.trim(), alias: bindAlias.value } });
     toast('已绑定项目 ' + bindProject.value, 'ok');
     showBind.value = false;
     await load();
-  } catch (e) { toast(e.message, 'err'); }
+  } catch (e) { toast(e.message, 'err'); return false; }
 }
 async function bindFromDetail() {
   if (!bindProject.value.trim()) { toast('请选择项目', 'warn'); return; }
@@ -214,8 +215,6 @@ function onTableClick(e) {
   else if (op === 'edit') openEdit(inst);
   else if (op === 'del') askDelete(inst);
 }
-
-onMounted(load);
 </script>
 
 <template>

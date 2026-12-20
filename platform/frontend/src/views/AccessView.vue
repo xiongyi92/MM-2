@@ -77,7 +77,7 @@ async function doDelete() {
   try {
     await api(`/api/${type === 'user' ? 'users' : 'roles'}/${obj.id}`, { method: 'DELETE' });
     toast('已删除', 'ok'); await load();
-  } catch (e) { toast(e.message || String(e), 'err'); }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 
 const userCols = [
@@ -154,6 +154,6 @@ function onRoleClick(e) {
   </Modal>
 
   <ConfirmModal v-model="confirm.show" title="确认删除"
-    :message="`确定删除「${confirm.obj ? (confirm.obj.display_name || confirm.obj.name) : ''}」吗？`"
+    :message="`确定删除「${esc(confirm.obj ? (confirm.obj.display_name || confirm.obj.name) : '')}」吗？`"
     danger ok-text="删除" :action="doDelete" />
 </template>

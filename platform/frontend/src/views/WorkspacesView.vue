@@ -103,7 +103,7 @@ async function doDelete() {
     await api(`/api/${type === 'ws' ? 'workspaces' : 'projects'}/${obj.id}`, { method: 'DELETE' });
     toast('已删除', 'ok'); if (type === 'ws' && activeWs.value === obj.id) activeWs.value = null;
     await load();
-  } catch (e) { toast(e.message || String(e), 'err'); }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 
 const wsCols = [
@@ -161,7 +161,7 @@ function onTableClick(e, kind) {
 
     <div class="card">
       <div class="card-head">
-        <div class="card-title"><span class="bar" style="background:linear-gradient(180deg,#22d3ee,#3b82f6)"></span>项目{{ currentWs ? ' · ' + esc(currentWs.display_name || currentWs.name) : '' }}</div>
+        <div class="card-title"><span class="bar" style="background:linear-gradient(180deg,#22d3ee,#3b82f6)"></span>项目{{ currentWs ? ' · ' + (currentWs.display_name || currentWs.name) : '' }}</div>
         <div style="display:flex;gap:8px;align-items:center">
           <select v-model="activeWs" class="inp" style="width:180px">
             <option :value="null">全部工作空间</option>
@@ -251,6 +251,6 @@ function onTableClick(e, kind) {
   </Modal>
 
   <ConfirmModal v-model="confirm.show" :title="confirm.type === 'ws' ? '删除工作空间' : '删除项目'"
-    :message="`确定删除「${confirm.obj ? (confirm.obj.display_name || confirm.obj.name) : ''}」吗？此操作会一并删除其下的项目/成员关系。`"
+    :message="`确定删除「${esc(confirm.obj ? (confirm.obj.display_name || confirm.obj.name) : '')}」吗？此操作会一并删除其下的项目/成员关系。`"
     danger ok-text="删除" :action="doDelete" />
 </template>

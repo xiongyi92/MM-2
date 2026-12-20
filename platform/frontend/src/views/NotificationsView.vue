@@ -78,7 +78,7 @@ function askDelete(type, obj) { confirm.value = { show: true, type, obj }; }
 async function doDelete() {
   const { type, obj } = confirm.value;
   try { await api(`/api/notifications/${type === 'ch' ? 'channels' : 'rules'}/${obj.id}`, { method: 'DELETE' }); toast('已删除', 'ok'); await load(); }
-  catch (e) { toast(e.message || String(e), 'err'); }
+  catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 
 const chCols = [
@@ -165,5 +165,5 @@ function onRuleClick(e) {
     <div class="form-row"><label class="check-item"><input type="checkbox" v-model="ruleForm.enabled" /> 启用</label></div>
   </Modal>
 
-  <ConfirmModal v-model="confirm.show" title="确认删除" :message="`确定删除「${confirm.obj ? confirm.obj.name : ''}」吗？`" danger ok-text="删除" :action="doDelete" />
+  <ConfirmModal v-model="confirm.show" title="确认删除" :message="`确定删除「${esc(confirm.obj ? confirm.obj.name : '')}」吗？`" danger ok-text="删除" :action="doDelete" />
 </template>

@@ -108,12 +108,15 @@ def update_channel(cid, data, user="admin"):
     c = store.query_one("SELECT * FROM notification_channels WHERE id=?", (cid,))
     if not c:
         raise ValueError("渠道不存在")
+    name = str(data.get("name", c["name"])).strip()
+    if not name:
+        raise ValueError("渠道名称不能为空")
     old = _json_load(c["config"], dict)
     cfg = _clean_config(old, data.get("config") or {})
     store.execute("UPDATE notification_channels SET name=?,config=?,enabled=?,updated_at=? WHERE id=?",
-                  (data.get("name", c["name"]), json.dumps(cfg, ensure_ascii=False),
+                  (name, json.dumps(cfg, ensure_ascii=False),
                    1 if data.get("enabled", c["enabled"]) else 0, now_str(), cid))
-    store.audit(user, "更新通知渠道", c["name"])
+    store.audit(user, "更新通知渠道", name)
     return get_channel(cid)
 
 
@@ -121,6 +124,12 @@ def delete_channel(cid, user="admin"):
     c = store.query_one("SELECT * FROM notification_channels WHERE id=?", (cid,))
     if not c:
         raise ValueError("渠道不存在")
+    for r in store.query("SELECT id,channel_ids FROM notification_rules"):
+        ids = _json_load(r["channel_ids"], list)
+        kept = [x for x in ids if str(x) != str(cid)]
+        if len(kept) != len(ids):
+            store.execute("UPDATE notification_rules SET channel_ids=?,updated_at=? WHERE id=?",
+                          (json.dumps(kept), now_str(), r["id"]))
     store.execute("DELETE FROM notification_channels WHERE id=?", (cid,))
     store.audit(user, "删除通知渠道", c["name"])
     return True
@@ -186,14 +195,20 @@ def update_rule(rid, data, user="admin"):
     r = store.query_one("SELECT * FROM notification_rules WHERE id=?", (rid,))
     if not r:
         raise ValueError("规则不存在")
+    name = str(data.get("name", r["name"])).strip()
+    if not name:
+        raise ValueError("规则名称不能为空")
+    event = str(data.get("event", r["event"])).strip()
+    if event not in [e["value"] for e in EVENTS]:
+        raise ValueError("事件类型不合法")
     cids = data.get("channel_ids", _json_load(r["channel_ids"], list))
-    if not isinstance(cids, list):
-        raise ValueError("channel_ids 必须为数组")
+    if not isinstance(cids, list) or not cids:
+        raise ValueError("至少选择一个通知渠道")
     store.execute("""UPDATE notification_rules SET name=?,event=?,severity=?,channel_ids=?,enabled=?,updated_at=? WHERE id=?""",
-                  (data.get("name", r["name"]), data.get("event", r["event"]),
+                  (name, event,
                    data.get("severity", r["severity"] or ""), json.dumps([int(x) for x in cids]),
                    1 if data.get("enabled", r["enabled"]) else 0, now_str(), rid))
-    store.audit(user, "更新通知规则", r["name"])
+    store.audit(user, "更新通知规则", name)
     return _get_rule(rid)
 
 

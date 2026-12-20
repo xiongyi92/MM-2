@@ -298,7 +298,7 @@ function openRepoModal() {
 
 async function doAddRepo() {
   repoErr.value = '';
-  if (!repoForm.value.name || !repoForm.value.url) { repoErr.value = '仓库名称和地址不能为空'; return; }
+  if (!repoForm.value.name || !repoForm.value.url) { repoErr.value = '仓库名称和地址不能为空'; return false; }
   try {
     const res = await api('/api/appstore/repos', { method: 'POST', body: repoForm.value });
     toast('应用仓库已添加', 'ok');
@@ -310,7 +310,7 @@ async function doAddRepo() {
     await Promise.all([loadStats(), loadRepos()]);
     const created = res && res.id ? repoS.rows.find(x => x.id === res.id) : null;
     if (created) await selectRepo(created);
-  } catch (e) { repoErr.value = e.message || String(e); }
+  } catch (e) { repoErr.value = e.message || String(e); return false; }
 }
 
 async function refreshRepo(r) {
@@ -354,7 +354,7 @@ async function doAddTpl() {
     tplS.offset = 0;
     tab.value = 'templates';
     await Promise.all([loadStats(), loadTemplates()]);
-  } catch (e) { tplErr.value = e.message || String(e); }
+  } catch (e) { tplErr.value = e.message || String(e); return false; }
 }
 
 function openDeploy(c) {
@@ -368,7 +368,7 @@ function openDeploy(c) {
 
 async function doDeploy() {
   deployErr.value = '';
-  if (!deployForm.value.name || !deployForm.value.chart) { deployErr.value = '应用名称和 chart 不能为空'; return; }
+  if (!deployForm.value.name || !deployForm.value.chart) { deployErr.value = '应用名称和 chart 不能为空'; return false; }
   try {
     const res = await api('/api/appstore/instances', { method: 'POST', body: deployForm.value });
     toast(res.status === 'deployed' ? '应用已发布' : '应用发布失败，请查看状态', res.status === 'deployed' ? 'ok' : 'warn');
@@ -378,7 +378,7 @@ async function doDeploy() {
     instS.offset = 0;
     tab.value = 'instances';
     await Promise.all([loadStats(), loadInstances()]);
-  } catch (e) { deployErr.value = e.message || String(e); }
+  } catch (e) { deployErr.value = e.message || String(e); return false; }
 }
 
 function askDelete(type, id, name) {
@@ -399,7 +399,7 @@ function onInstClick(e) {
 
 async function doDelete() {
   const c = confirmDel.value;
-  if (!c) return;
+  if (!c) return false;
   try {
     if (c.type === 'repo') {
       await api(`/api/appstore/repos/${c.id}`, { method: 'DELETE' });
@@ -416,7 +416,7 @@ async function doDelete() {
     if (c.type === 'repo') { await Promise.all([loadStats(), loadRepos()]); }
     else if (c.type === 'template') { await Promise.all([loadStats(), loadTemplates()]); }
     else { await Promise.all([loadStats(), loadInstances()]); }
-  } catch (e) { toast(e.message || String(e), 'err'); }
+  } catch (e) { toast(e.message || String(e), 'err'); return false; }
 }
 
 /* ---------------- 表格列 ---------------- */
@@ -652,7 +652,7 @@ onBeforeUnmount(() => {
     </Modal>
 
     <ConfirmModal v-model="confirmOpen" title="删除确认"
-      :message="confirmDel ? `确定删除「${confirmDel.name}」吗？` : ''" :action="doDelete" />
+      :message="confirmDel ? `确定删除「${esc(confirmDel.name)}」吗？` : ''" :action="doDelete" />
   </div>
 </template>
 

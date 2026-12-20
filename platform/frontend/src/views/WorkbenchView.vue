@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, toast } from '../api';
 import { esc, fmtTime } from '../utils';
@@ -23,7 +23,6 @@ async function load() {
   finally { loading.value = false; }
 }
 useAutoRefresh(load, 30000);
-onMounted(load);
 
 const user = computed(() => data.value ? (data.value.ov && data.value.ov._user) || 'admin' : 'admin');
 const kpis = computed(() => {

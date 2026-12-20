@@ -252,12 +252,15 @@ def create_instance(data, user="admin"):
     iid = store.execute(
         "INSERT INTO service_instances(name,type,project,status,description,params,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
         (name, typ, project, status, desc, json.dumps(params, ensure_ascii=False), now, now))
-    # 初始绑定（若有项目）
+    # 初始绑定（若有项目，去重）
     projects = data.get("projects") or ([project] if project else [])
+    seen = set()
     for pr in projects:
-        if str(pr).strip():
+        pr = str(pr).strip()
+        if pr and pr not in seen:
+            seen.add(pr)
             store.execute("INSERT INTO service_bindings(service_id,project,alias,created_at) VALUES(?,?,?,?)",
-                          (iid, str(pr).strip(), "", now))
+                          (iid, pr, "", now))
     store.audit(user, "订阅服务", name, "type=%s project=%s" % (typ, project))
     return get_instance(iid)
 
@@ -267,6 +270,8 @@ def update_instance(iid, data, user="admin"):
     if not old:
         raise ValueError("服务实例不存在")
     name = str(data.get("name", old["name"])).strip()
+    if not name:
+        raise ValueError("服务名称不能为空")
     project = str(data.get("project", old.get("project", ""))).strip()
     status = str(data.get("status", old.get("status", "active")) or "active")
     status = status if status in ("active", "disabled") else "active"
@@ -276,10 +281,12 @@ def update_instance(iid, data, user="admin"):
         params = old.get("params", {})
     if not isinstance(params, dict):
         raise ValueError("params 必须是对象")
-    # 密码留空 = 保留原值
+    # 密码留空 = 保留原值；必填参数校验
     for p in CATALOG_BY_TYPE.get(old["type"], {}).get("params", []):
         if p.get("type") == "password" and not str(params.get(p["key"], "")).strip():
             params[p["key"]] = old["params"].get(p["key"], "")
+        if p.get("required") and not str(params.get(p["key"], "")).strip():
+            raise ValueError("缺少必填参数：%s" % p["label"])
     store.execute("UPDATE service_instances SET name=?,project=?,status=?,description=?,params=?,updated_at=? WHERE id=?",
                   (name, project, status, desc, json.dumps(params, ensure_ascii=False), now_str(), iid))
     store.audit(user, "修改服务订阅", name, "type=%s" % old["type"])

@@ -138,7 +138,8 @@ async function exportCsv() {
   qExporting.value = true;
   try {
     const limit = parseInt(qForm.limit, 10);
-    const r = await api('/api/saas/database/export', { method: 'POST', body: { db, sql, limit: isNaN(limit) ? 5000 : Math.min(5000, Math.max(limit, 5000)) } });
+    const exportLimit = isNaN(limit) ? 5000 : Math.min(5000, Math.max(1, limit));
+    const r = await api('/api/saas/database/export', { method: 'POST', body: { db, sql, limit: exportLimit } });
     saveBlob(new Blob(['\ufeff' + r.csv], { type: 'text/csv;charset=utf-8' }), r.filename || 'query.csv');
     toast(`已导出 ${r.rowcount} 行到 ${r.filename}${r.truncated ? '（达到上限，结果已截断）' : ''}`, 'ok');
   } catch (e) { toast(e.message || String(e), 'err'); } finally { qExporting.value = false; }

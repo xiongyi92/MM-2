@@ -1,7 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { api, toast, downloadAndSave } from '../api';
-import { esc } from '../utils';
 
 const sources = ref([]);
 const targets = ref({ pods: [] });
@@ -99,10 +98,10 @@ function exportLog() {
         <div v-else-if="!rows.length" class="empty"><span class="empty-ico">∅</span>暂无匹配的日志</div>
         <div v-else>
           <div v-for="(r, i) in rows" :key="i" class="log-line">
-            <span class="log-time">{{ esc(r.time || '-') }}</span>
-            <span class="log-src" :class="'src-' + esc(r.source)">{{ esc(r.source) }}</span>
-            <span class="log-level" :class="'lvl-' + levelCls(r.level)">{{ esc(r.level) }}</span>
-            <span class="log-msg">{{ esc(r.message) }}</span>
+            <span class="log-time">{{ r.time || '-' }}</span>
+            <span class="log-src" :class="'src-' + (r.source || 'unknown')">{{ r.source }}</span>
+            <span class="log-level" :class="'lvl-' + levelCls(r.level)">{{ r.level }}</span>
+            <span class="log-msg">{{ r.message }}</span>
           </div>
         </div>
       </div>
