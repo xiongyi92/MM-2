@@ -148,6 +148,25 @@ CREATE TABLE IF NOT EXISTS app_instances(
   version TEXT DEFAULT '', namespace TEXT DEFAULT 'default', status TEXT DEFAULT 'deploying',
   values_json TEXT DEFAULT '{}', created_at TEXT, updated_at TEXT
 );
+CREATE TABLE IF NOT EXISTS k8s_clusters(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE, display_name TEXT DEFAULT '', api_server TEXT DEFAULT '',
+  token TEXT DEFAULT '', kubeconfig TEXT DEFAULT '', description TEXT DEFAULT '',
+  is_active INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS scm_repos(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE, url TEXT NOT NULL, branch TEXT DEFAULT 'main',
+  credentials TEXT DEFAULT '', dockerfile TEXT DEFAULT 'Dockerfile',
+  image TEXT DEFAULT '', description TEXT DEFAULT '', created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS builds(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  repo_id INTEGER, repo_name TEXT, branch TEXT, commit_id TEXT DEFAULT '',
+  image TEXT DEFAULT '', tag TEXT DEFAULT '', status TEXT DEFAULT 'running',
+  trigger TEXT DEFAULT 'manual', user TEXT DEFAULT '', log TEXT DEFAULT '',
+  pipeline_id INTEGER, started_at TEXT, finished_at TEXT
+);
 """
 
 # 配置表（仅本地 SQLite）
@@ -182,7 +201,8 @@ DATA_TABLES = ["pipelines", "pipeline_runs", "pipeline_steps", "app_versions", "
                "metric_samples", "alert_history", "sessions", "service_instances", "service_bindings",
                "workspaces", "projects", "project_members", "users", "roles", "role_bindings",
                "notification_channels", "notification_rules", "notification_history",
-               "app_stores", "app_templates", "app_instances"]
+               "app_stores", "app_templates", "app_instances", "k8s_clusters",
+               "scm_repos", "builds"]
 # 采样表数据量大且可重新采集，迁移时只保留最近 N 行
 SAMPLE_MIGRATE_ROWS = 20000
 
@@ -350,6 +370,31 @@ CREATE TABLE IF NOT EXISTS app_instances(
   name VARCHAR(255) NOT NULL, repo_id INT, template_id INT, chart VARCHAR(255) NOT NULL,
   version VARCHAR(128) DEFAULT '', namespace VARCHAR(128) DEFAULT 'default', status VARCHAR(32) DEFAULT 'deploying',
   values_json MEDIUMTEXT, created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "k8s_clusters": """
+CREATE TABLE IF NOT EXISTS k8s_clusters(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(128) NOT NULL UNIQUE, display_name VARCHAR(255) DEFAULT '', api_server VARCHAR(512) DEFAULT '',
+  token VARCHAR(1024) DEFAULT '', kubeconfig VARCHAR(512) DEFAULT '', description VARCHAR(1024) DEFAULT '',
+  is_active TINYINT DEFAULT 1, created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "scm_repos": """
+CREATE TABLE IF NOT EXISTS scm_repos(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(128) NOT NULL UNIQUE, url VARCHAR(512) NOT NULL, branch VARCHAR(128) DEFAULT 'main',
+  credentials VARCHAR(512) DEFAULT '', dockerfile VARCHAR(128) DEFAULT 'Dockerfile',
+  image VARCHAR(255) DEFAULT '', description VARCHAR(1024) DEFAULT '', created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "builds": """
+CREATE TABLE IF NOT EXISTS builds(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  repo_id INT, repo_name VARCHAR(128), branch VARCHAR(128), commit_id VARCHAR(64) DEFAULT '',
+  image VARCHAR(255) DEFAULT '', `tag` VARCHAR(128) DEFAULT '', `status` VARCHAR(32) DEFAULT 'running',
+  `trigger` VARCHAR(32) DEFAULT 'manual', `user` VARCHAR(128) DEFAULT '', `log` MEDIUMTEXT,
+  pipeline_id INT, started_at VARCHAR(32), finished_at VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """,
 }

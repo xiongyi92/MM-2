@@ -1,0 +1,27 @@
+const http=require('http'),fs=require('fs'),path=require('path'),spawn=require('child_process').spawn;
+const PORT=9333, BASE='http://192.168.43.5:30888';
+const CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const proc=spawn(CHROME,['--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port='+PORT,'--remote-allow-origins=*','--user-data-dir='+path.resolve('downloads/chrome-profile-devops'),'--window-size=1440,900','about:blank'],{stdio:'ignore'});
+  await sleep(2500);
+  const targets=await new Promise((res,rej)=>http.get('http://127.0.0.1:'+PORT+'/json/list',r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>res(JSON.parse(d)));}).on('error',rej));
+  const target=targets.find(t=>t.type==='page');
+  const ws=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res,rej)=>{ws.onopen=res;ws.onerror=rej;});
+  let id=0;const pend={};
+  ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.id&&pend[m.id]){pend[m.id](m);delete pend[m.id];}};
+  const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}));});
+  const evalJs=(expr,wait=60)=>send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true}).then(m=>new Promise(r=>setTimeout(()=>r(m.result.result.value),wait)));
+  await send('Page.enable');await send('Runtime.enable');
+  await send('Page.navigate',{url:BASE+'/'});await sleep(2000);
+  await evalJs(`(async()=>{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'admin',password:'Xiong123456'})});const j=await r.json();if(j.code===0){localStorage.setItem('cloudops_token',j.data.token);localStorage.setItem('cloudops_user',j.data.user);}return j.code;})()`,800);
+  await evalJs('location.reload()',2000);
+  await evalJs("location.hash='#/devops'",2500);
+  const info=await evalJs(`(function(){const t=document.body.innerText||'';return {len:t.length,text:t.slice(0,300).replace(/\\s+/g,' ')}})()`,50);
+  console.log(JSON.stringify(info,null,2));
+  const shot=await send('Page.captureScreenshot',{format:'png'});
+  fs.mkdirSync('downloads/ui',{recursive:true});
+  fs.writeFileSync('downloads/ui/ks-devops.png',Buffer.from(shot.result.data,'base64'));
+  ws.close();proc.kill();
+})().catch(e=>{console.error(e);process.exit(1);});

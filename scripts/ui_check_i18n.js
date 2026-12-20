@@ -13,7 +13,7 @@ const BASE = 'http://192.168.43.5:30888';
 const PAGES = [
   'workbench', 'overview', 'iaas/servers', 'paas/workloads', 'saas/database',
   'saas/middleware', 'services', 'monitor', 'alerts', 'logs', 'notifications',
-  'pipelines', 'config-center', 'settings', 'access', 'applications', 'workspaces', 'appstore',
+  'pipelines', 'devops', 'config-center', 'settings', 'access', 'applications', 'workspaces', 'appstore', 'clusters',
 ];
 
 const getJSON = url => new Promise((res, rej) => http.get(url, r => {

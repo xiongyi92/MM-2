@@ -19,8 +19,11 @@ for _p in ("/app/pylibs", os.path.join(os.path.dirname(os.path.dirname(os.path.a
 
 import applications
 import appstore
+import audit_center
 import bundles
+import clusters
 import config
+import devops
 import config_center
 import iam
 import k8s_ext
@@ -1359,10 +1362,40 @@ def api_pipeline_run_detail(ctx, rid):
     return run
 
 
+def _audit_filters(ctx):
+    q = ctx["query"]
+    g = lambda k, d="": q.get(k, [d])[0]
+    return dict(user=g("user"), action=g("action"), target=g("target"), keyword=g("keyword"),
+                since=g("since"), until=g("until"))
+
+
 @route("GET", "/api/audit")
 def api_audit(ctx):
-    limit = int(ctx["query"].get("limit", ["50"])[0])
-    return store.query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
+    # 兼容旧调用：无过滤参数时直接返回行数组；带过滤参数时返回 {rows,...}
+    q = ctx["query"]
+    f = _audit_filters(ctx)
+    has_filter = any(f.values())
+    if not has_filter and "limit" in q and "offset" not in q:
+        limit = int(q.get("limit", ["50"])[0])
+        return store.query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?", (limit,))
+    limit = int(q.get("limit", ["200"])[0])
+    offset = int(q.get("offset", ["0"])[0])
+    return audit_center.query(limit=limit, offset=offset, order=q.get("order", ["desc"])[0], **f)
+
+
+@route("GET", "/api/audit/stats")
+def api_audit_stats(ctx):
+    return audit_center.stats(**_audit_filters(ctx))
+
+
+@route("GET", "/api/audit/facets")
+def api_audit_facets(ctx):
+    return {"users": audit_center.users(), "actions": audit_center.actions()}
+
+
+@route("GET", "/api/audit/export")
+def api_audit_export(ctx):
+    return audit_center.export_csv(**_audit_filters(ctx))
 
 
 # ==================== 服务订阅 ====================
@@ -1734,6 +1767,107 @@ def api_appstore_instance_delete(ctx, iid):
     appstore.delete_instance(int(iid))
     store.audit(ctx["user"], "删除应用实例", iid, "")
     return {"ok": True}
+
+
+# ==================== 多集群纳管 ====================
+@route("GET", "/api/clusters")
+def api_clusters_list(ctx):
+    return {"rows": clusters.list_clusters(), "stats": clusters.stats()}
+
+
+@route("GET", "/api/clusters/stats")
+def api_clusters_stats(ctx):
+    return clusters.stats()
+
+
+@route("POST", "/api/clusters")
+def api_clusters_add(ctx):
+    r = clusters.add_cluster(ctx["body"])
+    store.audit(ctx["user"], "添加集群", r.get("name", str(ctx["body"].get("name", ""))), "")
+    return r
+
+
+@route("PUT", "/api/clusters/(?P<cid>\\d+)")
+def api_clusters_update(ctx, cid):
+    r = clusters.update_cluster(int(cid), ctx["body"])
+    store.audit(ctx["user"], "修改集群", str(cid), "")
+    return r
+
+
+@route("DELETE", "/api/clusters/(?P<cid>\\d+)")
+def api_clusters_delete(ctx, cid):
+    r = clusters.delete_cluster(int(cid))
+    store.audit(ctx["user"], "删除集群", str(cid), "")
+    return r
+
+
+@route("POST", "/api/clusters/(?P<cid>\\d+)/test")
+def api_clusters_test(ctx, cid):
+    return clusters.test_cluster(int(cid))
+
+
+@route("GET", "/api/clusters/(?P<cid>\\d+)")
+def api_clusters_detail(ctx, cid):
+    return clusters.cluster_detail(int(cid))
+
+
+# ==================== DevOps / CI ====================
+@route("GET", "/api/devops/stats")
+def api_devops_stats(ctx):
+    return devops.stats()
+
+
+@route("GET", "/api/devops/repos")
+def api_devops_repos(ctx):
+    return devops.list_repos()
+
+
+@route("POST", "/api/devops/repos")
+def api_devops_repo_add(ctx):
+    r = devops.add_repo(ctx["body"])
+    store.audit(ctx["user"], "添加 SCM 仓库", r.get("name", ""), "")
+    return r
+
+
+@route("PUT", "/api/devops/repos/(?P<rid>\\d+)")
+def api_devops_repo_update(ctx, rid):
+    r = devops.update_repo(int(rid), ctx["body"])
+    store.audit(ctx["user"], "修改 SCM 仓库", str(rid), "")
+    return r
+
+
+@route("DELETE", "/api/devops/repos/(?P<rid>\\d+)")
+def api_devops_repo_delete(ctx, rid):
+    r = devops.delete_repo(int(rid))
+    store.audit(ctx["user"], "删除 SCM 仓库", str(rid), "")
+    return r
+
+
+@route("POST", "/api/devops/repos/(?P<rid>\\d+)/test")
+def api_devops_repo_test(ctx, rid):
+    return devops.test_repo(int(rid))
+
+
+@route("GET", "/api/devops/builds")
+def api_devops_builds(ctx):
+    status = ctx["query"].get("status", [""])[0]
+    limit = int(ctx["query"].get("limit", ["100"])[0])
+    return devops.list_builds(limit=limit, status=status)
+
+
+@route("GET", "/api/devops/builds/(?P<bid>\\d+)")
+def api_devops_build_get(ctx, bid):
+    d = devops.get_build(int(bid))
+    if not d:
+        raise ApiError("构建记录不存在")
+    return d
+
+
+@route("POST", "/api/devops/builds")
+def api_devops_build_trigger(ctx):
+    r = devops.trigger_build(ctx["body"], ctx["user"])
+    store.audit(ctx["user"], "触发构建", str(r.get("id", "")), str(r.get("image", "")))
+    return r
 
 
 # ==================== HTTP 分发 ====================

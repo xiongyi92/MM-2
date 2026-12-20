@@ -22,6 +22,8 @@ import WorkbenchView from './views/WorkbenchView.vue';
 import ApplicationsView from './views/ApplicationsView.vue';
 import WorkspacesView from './views/WorkspacesView.vue';
 import AppStoreView from './views/AppStoreView.vue';
+import ClustersView from './views/ClustersView.vue';
+import DevopsView from './views/DevopsView.vue';
 import AccessView from './views/AccessView.vue';
 import LogsView from './views/LogsView.vue';
 import NotificationsView from './views/NotificationsView.vue';
@@ -43,10 +45,12 @@ export const routes = [
   { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
   { path: '/workspaces', name: 'workspaces', component: WorkspacesView, meta: { title: '项目空间', sub: '工作空间 / 项目 / 成员角色 / 资源配额（多租户）', group: '服务目录', icon: '⌂' } },
   { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布', group: '服务目录', icon: '▦' } },
+  { path: '/clusters', name: 'clusters', component: ClustersView, meta: { title: '多集群纳管', sub: '集群登记 / 连接测试 / 节点与命名空间视图', group: 'P 层 · 容器平台', icon: '⬢' } },
   { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'Prometheus 指标趋势（可配置）与抓取目标', group: '监控与告警', icon: '∿' } },
   { path: '/alerts', name: 'alerts', component: AlertsView, meta: { title: '告警管理', sub: 'Alertmanager 告警 / 静默 / 规则 / 历史', group: '监控与告警', icon: '⚠' } },
   { path: '/logs', name: 'logs', component: LogsView, meta: { title: '日志中心', sub: '容器 / 审计 / 数据库 / 告警日志统一检索', group: '监控与告警', icon: '☰' } },
   { path: '/notifications', name: 'notifications', component: NotificationsView, meta: { title: '通知管理', sub: 'Webhook / 邮件渠道、通知规则、告警联动', group: '监控与告警', icon: '✉' } },
+  { path: '/devops', name: 'devops', component: DevopsView, meta: { title: 'DevOps 流水线', sub: 'SCM 仓库 / CI 构建 / 构建日志 / 联动部署', group: '流水线', icon: '⚒' } },
   { path: '/pipelines', name: 'pipelines', component: PipelinesView, meta: { title: '部署流水线', sub: '通用流水线（Deployment / StatefulSet / 部署包 / 自定义步骤）', group: '流水线', icon: '⇪' } },
   { path: '/upgrades', name: 'upgrades', component: UpgradesView, meta: { title: '升级流水线', sub: '应用版本升级、历史与回滚', group: '流水线', icon: '⇧' } },
   { path: '/config-center', name: 'config-center', component: ConfigCenterView, meta: { title: '配置中心', sub: '平台设置 / 环境模板 / 配置字典 / 导入导出（可移植）', group: '系统', icon: '⚙' } },
