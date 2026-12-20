@@ -10,6 +10,7 @@ import sys
 import time
 import traceback
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # 平台数据存储使用 MariaDB 时需要 pymysql（解压在 /app/pylibs，纯 Python 无版本限制）
@@ -1021,7 +1022,7 @@ def monitor_rules(ctx):
 
 @route("GET", "/api/monitor/layers")
 def monitor_layers(ctx):
-    """I / P / S 三层监控聚合：资源状态 + 主机/中间件运行时指标 + 采样趋势"""
+    """平台自身三层监控聚合：OpenStack / Kubernetes / 平台内置服务 + 平台主机与中间件采样趋势"""
     rng = ctx["query"].get("range", ["1h"])[0]
     minutes = {"1h": 60, "6h": 360, "24h": 1440}.get(rng, 60)
     out = {"range": rng, "generated_at": now_str(), "iaas": {}, "paas": {}, "saas": {}, "trend": {}}
@@ -1065,14 +1066,6 @@ def monitor_layers(ctx):
         ia["host"] = agent_get("/host/overview", timeout=15)["data"]
     except Exception as e:
         ia["host"] = {"error": str(e)[:200]}
-    try:
-        h_rows = hosts.overview_all(timeout=6)
-        ia["hosts"] = h_rows
-        ia["host_summary"] = hosts.summarize(h_rows)
-    except Exception as e:
-        ia["hosts"] = []
-        ia["host_summary"] = {}
-        ia["hosts_error"] = str(e)[:200]
     out["iaas"] = ia
 
     # ---------- P 层：Kubernetes ----------
@@ -1179,30 +1172,67 @@ def monitor_layers(ctx):
     out["saas"] = sa
 
     try:
-        host_ids = [h.get("id") for h in (ia.get("hosts") or []) if h.get("id")]
-        host_metrics = []
-        for hid in host_ids:
-            for suffix in ("cpu", "mem", "disk"):
-                host_metrics.append("host_%s_%s" % (hid, suffix))
         samples = store.get_samples([
             "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap",
             "mariadb_conn", "mariadb_qps", "mariadb_slow", "mariadb_bp",
             "rmq_queues", "rmq_messages", "rmq_ready", "rmq_unacked",
             "mc_hit_rate", "mc_usage", "mc_items",
-        ] + host_metrics, minutes)
+        ], minutes)
         out["trend"] = {k: v for k, v in samples.items() if not k.startswith("host_") or k in (
             "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap")}
-        out["host_trends"] = {
-            str(hid): {
-                "cpu": samples.get("host_%s_cpu" % hid, []),
-                "mem": samples.get("host_%s_mem" % hid, []),
-                "disk": samples.get("host_%s_disk" % hid, []),
-            } for hid in host_ids
-        }
     except Exception as e:
         out["trend"] = {}
-        out["host_trends"] = {}
         out["trend_error"] = str(e)[:160]
+    return out
+
+
+@route("GET", "/api/monitor/external")
+def monitor_external(ctx):
+    """外部接入监控：外部物理主机（排除平台默认主机）与外部服务订阅连通性探测。"""
+    rng = ctx["query"].get("range", ["1h"])[0]
+    minutes = {"1h": 60, "6h": 360, "24h": 1440}.get(rng, 60)
+    out = {
+        "range": rng, "generated_at": now_str(),
+        "hosts": [], "host_summary": {}, "host_trends": {},
+        "services": [], "service_summary": {},
+    }
+
+    def _hosts_job():
+        return hosts.overview_external_payload(timeout=4)
+
+    def _services_job():
+        return services.monitor_payload(timeout=3)
+
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        fh = ex.submit(_hosts_job)
+        fs = ex.submit(_services_job)
+        try:
+            hp = fh.result() or {}
+            out["hosts"] = hp.get("rows") or []
+            out["host_summary"] = hp.get("summary") or {}
+            out["platform_host_count"] = hp.get("platform_count", 0)
+            ids = [h.get("id") for h in out["hosts"] if h.get("id")]
+            metrics = []
+            for hid in ids:
+                for suffix in ("cpu", "mem", "disk"):
+                    metrics.append("host_%s_%s" % (hid, suffix))
+            if metrics:
+                samples = store.get_samples(metrics, minutes)
+                out["host_trends"] = {
+                    str(hid): {
+                        "cpu": samples.get("host_%s_cpu" % hid, []),
+                        "mem": samples.get("host_%s_mem" % hid, []),
+                        "disk": samples.get("host_%s_disk" % hid, []),
+                    } for hid in ids
+                }
+        except Exception as e:
+            out["hosts_error"] = str(e)[:200]
+        try:
+            sp = fs.result() or {}
+            out["services"] = sp.get("rows") or []
+            out["service_summary"] = sp.get("summary") or {}
+        except Exception as e:
+            out["services_error"] = str(e)[:200]
     return out
 
 

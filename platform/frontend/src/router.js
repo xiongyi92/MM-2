@@ -49,7 +49,7 @@ export const routes = [
   { path: '/workspaces', name: 'workspaces', component: WorkspacesView, meta: { title: '项目空间', sub: '工作空间 / 项目 / 成员角色 / 资源配额（多租户）', group: '服务目录', icon: '⌂' } },
   { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布 / 服务订阅与中间件', group: '服务目录', icon: '▦' } },
   { path: '/clusters', name: 'clusters', component: ClustersView, meta: { title: '多集群纳管', sub: '集群登记 / 连接测试 / 节点与命名空间视图', group: 'P 层 · 容器平台', icon: '⬢' } },
-  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'I / P / S 三层监控 · Prometheus 指标趋势 · 抓取目标与告警规则', group: '监控与告警', icon: '∿' } },
+  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: '监控总览 · 平台自身服务监控 · 外部接入服务监控', group: '监控与告警', icon: '∿' } },
   { path: '/alerts', name: 'alerts', component: AlertsView, meta: { title: '告警管理', sub: 'Alertmanager 告警 / 静默 / 规则 / 历史', group: '监控与告警', icon: '⚠' } },
   { path: '/logs', name: 'logs', component: LogsView, meta: { title: '日志中心', sub: '容器 / 审计 / 数据库 / 告警日志统一检索', group: '监控与告警', icon: '☰' } },
   { path: '/notifications', name: 'notifications', component: NotificationsView, meta: { title: '通知管理', sub: 'Webhook / 邮件渠道、通知规则、告警联动', group: '监控与告警', icon: '✉' } },

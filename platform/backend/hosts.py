@@ -234,6 +234,15 @@ def ensure_default_host():
 
 
 # ==================== 行输出 / 校验 ====================
+def _is_platform_host(row):
+    try:
+        target, _ = agent_client.resolve_target(row)
+        global_url = _norm_url(settings.get("agent_url") or "")
+        return bool(target and global_url and target.rstrip("/").lower() == global_url.rstrip("/").lower())
+    except Exception:
+        return False
+
+
 def _row_out(row):
     url, token = agent_client.resolve_target(row)
     stored_url = str(row.get("agent_url") or "").strip()
@@ -252,6 +261,7 @@ def _row_out(row):
         "agent_url_custom": bool(stored_url),
         "agent_token_masked": _mask(token),
         "token_source": token_source,
+        "is_platform": _is_platform_host(row),
         "role": row.get("role") or "general",
         "env": row.get("env") or "production",
         "description": row.get("description") or "",
@@ -612,6 +622,19 @@ def overview_payload(timeout=5):
         "rows": rows,
         "summary": summarize(rows),
         "meta": meta(),
+        "generated_at": now_str(),
+    }
+
+
+def overview_external_payload(timeout=5):
+    """仅返回外部接入主机（排除与全局 Agent 对应的平台默认主机）。"""
+    rows = overview_all(timeout=timeout)
+    platform_rows = [r for r in rows if r.get("is_platform")]
+    external_rows = [r for r in rows if not r.get("is_platform")]
+    return {
+        "rows": external_rows,
+        "summary": summarize(external_rows),
+        "platform_count": len(platform_rows),
         "generated_at": now_str(),
     }
 

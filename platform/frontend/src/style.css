@@ -261,7 +261,7 @@ a { color: var(--cyan); text-decoration: none; }
 .toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 14px; }
 .toolbar .spacer { flex: 1; }
 .toolbar label { color: var(--muted); font-size: 12px; }
-select, input[type=text], input[type=number], input[type=password], textarea {
+select, input[type=text], input[type=number], input[type=password], input[type=search], textarea {
   height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-2);
   background: #0c182b; color: var(--text); font-size: 12.5px; outline: none; font-family: inherit;
 }
@@ -454,6 +454,7 @@ select option { background: #0e1c33; color: var(--text); }
 :root[data-theme="light"] input[type=text],
 :root[data-theme="light"] input[type=number],
 :root[data-theme="light"] input[type=password],
+:root[data-theme="light"] input[type=search],
 :root[data-theme="light"] input[type=email],
 :root[data-theme="light"] input[type=url],
 :root[data-theme="light"] textarea { background: #ffffff; }

@@ -6,7 +6,9 @@
 """
 import json
 import socket
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from urllib.error import HTTPError, URLError
 
 import store
@@ -386,7 +388,7 @@ def _http_or_tcp(host, port, urls, timeout=5):
             last = "HTTP 请求失败：%s" % str(e.reason)[:120]
         except Exception as e:
             last = "HTTP 请求失败：%s" % str(e)[:120]
-    ok, detail = _tcp(host, port)
+    ok, detail = _tcp(host, port, timeout=timeout)
     if ok:
         return True, detail + ("（健康检查未返回 200：%s）" % last if last else "")
     return False, "%s；%s" % (last, detail) if last else detail
@@ -411,26 +413,22 @@ def _zk_probe(host, port, timeout=3):
         return False, "ZooKeeper 连接失败：%s" % str(e)[:120]
 
 
-def test_instance(iid, user="admin"):
-    inst = get_instance(iid)
-    if not inst:
-        raise ValueError("服务实例不存在")
+def _probe_instance(inst, timeout=3):
     p = inst.get("params", {})
     typ = inst["type"]
-    ok, detail = False, "未实现该类型的连接测试"
     try:
         if typ in ("mysql", "pgsql", "gaussdb", "redis", "memcached", "rabbitmq", "wapp", "seata"):
-            ok, detail = _tcp(str(p.get("host", "")), p.get("port") or CATALOG_BY_TYPE[typ]["default_port"])
-        elif typ == "kafka":
+            return _tcp(str(p.get("host", "")), p.get("port") or CATALOG_BY_TYPE[typ]["default_port"], timeout=timeout)
+        if typ == "kafka":
             bc = str(p.get("bootstrap", "")).split(",")[0].strip()
             if ":" in bc:
                 h, po = bc.rsplit(":", 1)
             else:
                 h, po = bc, 9092
-            ok, detail = _tcp(h, po)
-        elif typ == "zookeeper":
-            ok, detail = _zk_probe(str(p.get("host", "")), p.get("port") or 2181)
-        elif typ == "nacos":
+            return _tcp(h, po, timeout=timeout)
+        if typ == "zookeeper":
+            return _zk_probe(str(p.get("host", "")), p.get("port") or 2181, timeout=timeout)
+        if typ == "nacos":
             host = str(p.get("host", "")); port = p.get("port", 8848) or 8848
             ctx = str(p.get("context_path") or "/nacos").strip()
             if not ctx.startswith("/"):
@@ -438,25 +436,126 @@ def test_instance(iid, user="admin"):
             ctx = ctx.rstrip("/")
             urls = ["http://%s:%s%s/actuator/health" % (host, port, ctx),
                     "http://%s:%s%s/" % (host, port, ctx)]
-            ok, detail = _http_or_tcp(host, port, urls)
-        elif typ == "springcloud":
+            return _http_or_tcp(host, port, urls, timeout=timeout)
+        if typ == "springcloud":
             host = str(p.get("host", "")); port = p.get("port", 8080) or 8080
             ctx = str(p.get("context_path") or "").strip().strip("/")
             hp = str(p.get("health_path") or "/actuator/health").strip()
             if not hp.startswith("/"):
                 hp = "/" + hp
             path = ("/" + ctx if ctx else "") + hp
-            ok, detail = _http_or_tcp(host, port, ["http://%s:%s%s" % (host, port, path)])
-        elif typ == "nginx":
+            return _http_or_tcp(host, port, ["http://%s:%s%s" % (host, port, path)], timeout=timeout)
+        if typ == "nginx":
             host = str(p.get("host", "")); port = p.get("port", 80) or 80
             path = str(p.get("health_path", "/") or "/")
             if not path.startswith("/"):
                 path = "/" + path
-            ok, detail = _http("http://%s:%s%s" % (host, port, path))
+            return _http("http://%s:%s%s" % (host, port, path), timeout=timeout)
     except Exception as e:
-        ok, detail = False, str(e)[:200]
+        return False, str(e)[:200]
+    return False, "未实现该类型的连接测试"
+
+
+def test_instance(iid, user="admin"):
+    inst = get_instance(iid)
+    if not inst:
+        raise ValueError("服务实例不存在")
+    ok, detail = _probe_instance(inst, timeout=5)
     store.audit(user, "测试服务连接", inst["name"], "result=%s detail=%s" % (ok, detail[:120]))
-    return {"ok": ok, "detail": detail, "type": typ, "name": inst["name"]}
+    return {"ok": ok, "detail": detail, "type": inst["type"], "name": inst["name"]}
+
+
+def _svc_endpoint(inst):
+    p = inst.get("params") or {}
+    t = inst.get("type")
+    if t == "kafka":
+        return str(p.get("bootstrap") or "")
+    host = str(p.get("host") or "")
+    if not host:
+        return ""
+    port = p.get("port") or (CATALOG_BY_TYPE.get(t) or {}).get("default_port") or ""
+    return "%s:%s" % (host, port) if port else host
+
+
+def monitor_all(timeout=3, include_disabled=True):
+    """并发探测服务订阅实例的连通性，用于外部接入服务监控。"""
+    raw_rows = [_parse_params(r) for r in store.query("SELECT * FROM service_instances ORDER BY id")]
+    bind_map = {}
+    for b in store.query("SELECT service_id, COUNT(*) AS c FROM service_bindings GROUP BY service_id"):
+        bind_map[b["service_id"]] = b["c"]
+    cat_names = {c["key"]: c["name"] for c in CATEGORIES}
+
+    def build(inst, online, latency_ms, detail, error="", state=""):
+        meta = CATALOG_BY_TYPE.get(inst["type"]) or {}
+        p = inst.get("params") or {}
+        return {
+            "id": inst["id"], "name": inst["name"], "type": inst["type"],
+            "type_name": meta.get("name", inst["type"]),
+            "category": meta.get("category", ""),
+            "category_name": cat_names.get(meta.get("category", ""), meta.get("category", "")),
+            "icon": meta.get("icon", "◆"), "color": meta.get("color", "#60a5fa"),
+            "project": inst.get("project") or "", "description": inst.get("description") or "",
+            "endpoint": _svc_endpoint(inst),
+            "host": str(p.get("bootstrap") or p.get("host") or ""),
+            "port": p.get("port") or meta.get("default_port") or "",
+            "enabled": inst.get("status") == "active",
+            "state": state or ("online" if online else "offline"),
+            "online": bool(online), "latency_ms": int(latency_ms),
+            "detail": (detail or "")[:240], "error": (error or "")[:240],
+            "bindings": bind_map.get(inst["id"], 0),
+            "checked_at": now_str(),
+        }
+
+    def probe(inst):
+        if inst.get("status") != "active":
+            return build(inst, False, 0, "已停用", "", state="disabled")
+        t0 = time.time()
+        ok, detail = _probe_instance(inst, timeout=timeout)
+        latency = int((time.time() - t0) * 1000)
+        return build(inst, ok, latency, detail, "" if ok else detail, state="online" if ok else "offline")
+
+    active_rows = [r for r in raw_rows if r.get("status") == "active"]
+    inactive_rows = [r for r in raw_rows if r.get("status") != "active"]
+    result_map = {}
+    if active_rows:
+        with ThreadPoolExecutor(max_workers=min(8, len(active_rows))) as ex:
+            for item in ex.map(probe, active_rows):
+                result_map[item["id"]] = item
+    for inst in inactive_rows:
+        item = probe(inst)
+        result_map[item["id"]] = item
+    rows = [result_map[r["id"]] for r in raw_rows]
+    if not include_disabled:
+        rows = [r for r in rows if r["enabled"]]
+    return rows
+
+
+def summarize_monitor(rows):
+    rows = rows or []
+    enabled = [r for r in rows if r.get("enabled")]
+    online = [r for r in rows if r.get("enabled") and r.get("online")]
+    lat = [r.get("latency_ms") or 0 for r in online]
+    by_cat = {}
+    for r in rows:
+        k = r.get("category") or "other"
+        d = by_cat.setdefault(k, {"name": r.get("category_name") or k, "total": 0, "online": 0})
+        d["total"] += 1
+        if r.get("enabled") and r.get("online"):
+            d["online"] += 1
+    return {
+        "total": len(rows),
+        "enabled": len(enabled),
+        "disabled": len(rows) - len(enabled),
+        "online": len(online),
+        "offline": len(enabled) - len(online),
+        "latency_avg": int(sum(lat) / len(lat)) if lat else 0,
+        "by_category": by_cat,
+    }
+
+
+def monitor_payload(timeout=3):
+    rows = monitor_all(timeout=timeout)
+    return {"rows": rows, "summary": summarize_monitor(rows), "generated_at": now_str()}
 
 
 def unset_params(iid, keys, user="admin"):
