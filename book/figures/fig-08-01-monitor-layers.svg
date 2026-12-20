@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <rect width="1280" height="760" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#111"/>
+    </marker>
+  </defs>
+  <text x="40" y="46" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#111">CloudOps 监控分层：平台自身与外部接入</text>
+  <text x="40" y="76" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" fill="#444">两条监控链路边界清晰、数据来源独立、统一在监控总览中呈现</text>
+  <line x1="40" y1="92" x2="1240" y2="92" stroke="#111" stroke-width="2"/>
+  <rect x="60" y="120" width="520" height="240" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="320.0" y="246.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">平台自身监控 /api/monitor/layers</text>
+<circle cx="90" cy="170" r="3" fill="#111"/>
+<text x="104" y="175" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">I 层：OpenStack 服务健康与实例/网络指标</text>
+<circle cx="90" cy="206" r="3" fill="#111"/>
+<text x="104" y="211" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">P 层：K8s 节点、Pod、Deployment 与 Warning 事件</text>
+<circle cx="90" cy="242" r="3" fill="#111"/>
+<text x="104" y="247" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">S 层：MariaDB/RabbitMQ/Memcached/OVS</text>
+<circle cx="90" cy="278" r="3" fill="#111"/>
+<text x="104" y="283" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">平台服务与默认主机</text>
+<circle cx="90" cy="314" r="3" fill="#111"/>
+<text x="104" y="319" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">Prometheus 目标状态</text>
+<rect x="680" y="120" width="540" height="240" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="950.0" y="246.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">外部接入监控 /api/monitor/external</text>
+<circle cx="710" cy="170" r="3" fill="#111"/>
+<text x="724" y="175" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">纳管的外部物理主机（Agent/SSH）</text>
+<circle cx="710" cy="206" r="3" fill="#111"/>
+<text x="724" y="211" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">服务订阅实例：数据库、缓存、MQ、Web</text>
+<circle cx="710" cy="242" r="3" fill="#111"/>
+<text x="724" y="247" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">并发实时探测 TCP/HTTP/Redis 等协议</text>
+<circle cx="710" cy="278" r="3" fill="#111"/>
+<text x="724" y="283" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">状态：online / offline / disabled</text>
+<circle cx="710" cy="314" r="3" fill="#111"/>
+<text x="724" y="319" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#111">与平台默认主机隔离，避免数据混淆</text>
+<rect x="60" y="430" width="520" height="160" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="320.0" y="502.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">外部服务发现</text>
+<text x="320.0" y="528.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">按类型 + host:port 去重</text>
+<text x="320.0" y="545.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">默认端口探测 · 标记 imported</text>
+<text x="320.0" y="562.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">支持批量 CSV 导入</text>
+<rect x="680" y="430" width="540" height="160" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="950.0" y="502.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">告警与历史</text>
+<text x="950.0" y="528.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">Alertmanager 活跃告警</text>
+<text x="950.0" y="545.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">metric_samples 趋势采样</text>
+<text x="950.0" y="562.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">alert_history 告警历史</text>
+<text x="950.0" y="579.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">k8s_event_history 事件归档</text>
+<line x1="320" y1="360" x2="320" y2="430" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="276.0" y="371.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="320.0" y="386.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">发现/探测</text>
+<line x1="950" y1="360" x2="950" y2="430" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="906.0" y="371.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="950.0" y="386.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">告警/历史</text>
+  <text x="40" y="738" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#666">CloudOps 云原生私有云平台 · 黑白印刷插图</text>
+</svg>

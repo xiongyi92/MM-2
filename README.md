@@ -57,6 +57,29 @@
 | [前端架构与路由](wiki/10-前端架构与路由.md) | Vue 工程、路由、组件、i18n/主题 |
 | [运维与排障](wiki/11-运维与排障.md) | 日常检查与常见问题处理 |
 
+## 专著（book/）
+
+围绕本项目撰写的黑白印刷版技术专著《云原生私有云平台工程实践——OpenStack、Kubernetes、Prometheus 与 CloudOps》位于 [`book/`](book/README.md)：
+
+| 文件 | 说明 |
+|---|---|
+| [book/README.md](book/README.md) | 图书简介、篇章结构、打印与构建说明 |
+| [book/00-前言与阅读指南.md](book/00-前言与阅读指南.md) | 前言、写作方法、全书结构、阅读路线与约定 |
+| [book/OUTLINE.md](book/OUTLINE.md) | 8 篇 50 章规划与插图映射 |
+| [book/目录.md](book/目录.md) | 详细目录（章与小节） |
+| [book/chapters/](book/chapters/) | 50 章正文 Markdown 源文件（约 51.2 万中文字符） |
+| [book/figures/](book/figures/) | 12 幅黑白矢量 SVG 插图（由 `book/gen_figures.py` 生成） |
+| [book/99-附录A-术语表.md](book/99-附录A-术语表.md) / [book/99-附录B-参考文献.md](book/99-附录B-参考文献.md) | 术语表与常用命令速查、参考文献 |
+| [book/dist/云原生私有云平台工程实践-黑白印刷版.pdf](book/dist/云原生私有云平台工程实践-黑白印刷版.pdf) | 排版成品 PDF（A4 黑白，367 页，63 个书签） |
+
+构建命令（校验 / HTML / PDF）：
+
+```bash
+python book/build_book.py --check   # 校验篇章节数、字数与图片引用
+python book/build_book.py --html    # 生成 book/dist/body.html
+python book/build_book.py --pdf     # 生成 A4 黑白印刷 PDF
+```
+
 ## 一键部署脚本（scripts/）
 
 | 脚本 | 说明 |
@@ -80,6 +103,7 @@
 ├── README.md                    # 项目总入口（本文档）
 ├── .gitignore / .gitattributes
 ├── wiki/                        # 【Wiki 文档集】架构/部署/功能/API/运维排障
+├── book/                        # 【技术专著】8 篇 50 章、12 幅黑白插图与印刷版 PDF
 ├── docs/                        # 【说明文档】专项说明 + 部署架构图
 │   ├── 项目总体说明.md
 │   ├── OpenStack部署说明.md

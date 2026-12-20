@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <rect width="1280" height="760" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#111"/>
+    </marker>
+  </defs>
+  <text x="40" y="46" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#111">Open vSwitch 虚拟机网络数据包路径</text>
+  <text x="40" y="76" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" fill="#444">从实例网卡到 provider 网络及浮动 IP NAT 的典型转发链路</text>
+  <line x1="40" y1="92" x2="1240" y2="92" stroke="#111" stroke-width="2"/>
+  <rect x="40" y="300" width="170" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="125.0" y="332.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" fill="#111">虚拟机 eth0</text>
+<text x="125.0" y="358.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">192.168.100.x</text>
+<rect x="260" y="290" width="230" height="100" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="375.0" y="332.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">linux bridge / tap</text>
+<text x="375.0" y="358.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">qvo · qbr · qvb</text>
+<text x="375.0" y="375.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">安全组过滤</text>
+<rect x="550" y="270" width="240" height="140" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="670.0" y="332.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">OVS 集成网桥 br-int</text>
+<text x="670.0" y="358.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">VXLAN 隧道端点</text>
+<text x="670.0" y="375.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">流表规则 · 租户隔离</text>
+<rect x="850" y="270" width="170" height="140" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="935.0" y="332.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">OVS br-ex</text>
+<text x="935.0" y="358.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">provider 网桥</text>
+<text x="935.0" y="375.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">隧道对端</text>
+<rect x="1080" y="300" width="150" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1155.0" y="332.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" fill="#111">外部网络</text>
+<text x="1155.0" y="358.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">192.168.43.0/24</text>
+<rect x="470" y="530" width="380" height="70" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="660.0" y="557.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">外部 router 命名空间</text>
+<text x="660.0" y="583.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">iptables SNAT/DNAT · 浮动 IP</text>
+<path d="M210,340 L260,340" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M490,340 L550,340" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M790,340 L850,340" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M1020,340 L1080,340" fill="none" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="670" y1="410" x2="660" y2="530" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="621.0" y="446.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="665.0" y="461.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">路由/SNAT</text>
+<line x1="670" y1="530" x2="670" y2="410" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="626.0" y="446.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="670.0" y="461.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">FIP DNAT</text>
+<rect x="70" y="110" width="1140" height="100" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="640.0" y="152.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">数据包关键路径</text>
+<text x="640.0" y="178.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">VM → tap → linux bridge(安全组) → br-int → br-ex/隧道 → 物理网络；浮动 IP 与 NAT 在 qrouter 命名空间完成</text>
+  <text x="40" y="738" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#666">CloudOps 云原生私有云平台 · 黑白印刷插图</text>
+</svg>

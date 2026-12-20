@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <rect width="1280" height="760" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#111"/>
+    </marker>
+  </defs>
+  <text x="40" y="46" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" fill="#111">Kubernetes 集群控制面与工作节点架构</text>
+  <text x="40" y="76" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" fill="#444">声明式 API、调度器、控制器与节点组件共同驱动期望状态收敛</text>
+  <line x1="40" y1="92" x2="1240" y2="92" stroke="#111" stroke-width="2"/>
+  <rect x="30" y="110" width="1220" height="120" rx="10" fill="none" stroke="#777" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="44" y="134" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="700" fill="#333">控制面（master 192.168.100.101）</text>
+<rect x="70" y="150" width="220" height="60" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="180.0" y="172.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">kubectl / Dashboard</text>
+<text x="180.0" y="198.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">API 客户端</text>
+<rect x="340" y="150" width="220" height="60" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="450.0" y="172.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">kube-apiserver</text>
+<text x="450.0" y="198.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">认证/REST/准入</text>
+<rect x="610" y="150" width="180" height="60" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="700.0" y="172.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">etcd</text>
+<text x="700.0" y="198.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">集群状态</text>
+<rect x="840" y="150" width="180" height="60" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="930.0" y="172.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">scheduler</text>
+<text x="930.0" y="198.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">调度决策</text>
+<rect x="1070" y="150" width="160" height="60" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1150.0" y="172.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#111">controller-manager</text>
+<text x="1150.0" y="198.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">控制器循环</text>
+<line x1="560" y1="180" x2="610" y2="180" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="541.0" y="156.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="585.0" y="171.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">持久化</text>
+<rect x="30" y="270" width="1220" height="280" rx="10" fill="none" stroke="#777" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="44" y="294" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="700" fill="#333">工作节点（worker1 / worker2）</text>
+<rect x="70" y="320" width="210" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="175.0" y="352.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">kubelet</text>
+<text x="175.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">Pod 生命周期</text>
+<rect x="320" y="320" width="210" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="425.0" y="352.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="700" fill="#111">containerd</text>
+<text x="425.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">镜像与容器运行时</text>
+<rect x="570" y="320" width="210" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="675.0" y="352.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#111">kube-proxy</text>
+<text x="675.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">Service iptables/IPVS</text>
+<rect x="820" y="320" width="200" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="920.0" y="352.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">Flannel</text>
+<text x="920.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">VXLAN Pod 网络</text>
+<rect x="1060" y="320" width="160" height="80" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="1140.0" y="352.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="700" fill="#111">CoreDNS</text>
+<text x="1140.0" y="378.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">服务发现</text>
+<rect x="240" y="445" width="800" height="70" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>
+<text x="640.0" y="472.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="700" fill="#111">业务工作负载</text>
+<text x="640.0" y="498.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="13" fill="#333">Deployment · StatefulSet · DaemonSet · Job · Service · ConfigMap/Secret</text>
+<line x1="175" y1="210" x2="175" y2="320" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="131.0" y="241.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="175.0" y="256.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">watch</text>
+<line x1="425" y1="210" x2="425" y2="320" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="381.0" y="241.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="425.0" y="256.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">watch</text>
+<line x1="675" y1="210" x2="675" y2="320" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="631.0" y="241.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="675.0" y="256.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">同步</text>
+<line x1="920" y1="210" x2="920" y2="320" stroke="#111" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="876.0" y="241.0" width="88" height="20" fill="#fff" stroke="none"/>
+<text x="920.0" y="256.0" text-anchor="middle" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#111">同步</text>
+  <text x="40" y="738" font-family="Microsoft YaHei, SimSun, Noto Sans CJK SC, sans-serif" font-size="12" fill="#666">CloudOps 云原生私有云平台 · 黑白印刷插图</text>
+</svg>
