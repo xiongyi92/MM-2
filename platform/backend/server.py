@@ -429,11 +429,42 @@ def k8s_services(ctx):
     return get_k8s().services(ns)
 
 
+def _k8s_events_merged(ns=None, limit=80, only_warning=False):
+    """实时抓取 K8s 事件并归档到历史表，优先返回持久化历史（避免事件 TTL 过期后为空）"""
+    fetch_limit = max(200, min(limit * 2, 500))
+    live = None
+    try:
+        live = get_k8s().events(ns, fetch_limit)
+        if live:
+            try:
+                store.record_k8s_events(live)
+            except Exception as e:
+                log("k8s events persist failed: %s" % str(e)[:200])
+    except Exception:
+        live = None
+    try:
+        rows = store.list_k8s_event_history(ns=ns, limit=limit, days=config.K8S_EVENT_RETENTION_DAYS,
+                                            only_warning=only_warning)
+    except Exception:
+        rows = None
+    if rows:
+        return rows
+    if live:
+        if only_warning:
+            live = [e for e in live if e.get("type") != "Normal"]
+        return live[:limit]
+    return []
+
+
 @route("GET", "/api/k8s/events")
 def k8s_events(ctx):
     ns = ctx["query"].get("namespace", [""])[0] or None
-    limit = int(ctx["query"].get("limit", ["80"])[0])
-    return get_k8s().events(ns, limit)
+    try:
+        limit = int(ctx["query"].get("limit", ["80"])[0])
+    except Exception:
+        limit = 80
+    limit = max(1, min(limit, 500))
+    return _k8s_events_merged(ns=ns, limit=limit)
 
 
 @route("POST", "/api/k8s/deployments/(?P<ns>[^/]+)/(?P<name>[^/]+)/scale")
@@ -1112,8 +1143,7 @@ def monitor_layers(ctx):
     except Exception as e:
         pa["error"] = str(e)[:220]
     try:
-        evs = get_k8s().events(limit=50)
-        pa["warning_events"] = [e for e in evs if e.get("type") != "Normal"][:25]
+        pa["warning_events"] = _k8s_events_merged(limit=25, only_warning=True)
     except Exception as e:
         pa["warning_events"] = []
         pa["events_error"] = str(e)[:160]

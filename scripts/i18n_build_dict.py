@@ -870,9 +870,15 @@ Kubernetes 数据获取失败：|Failed to fetch Kubernetes data:
 连接测试失败：|Connection test failed:
 在线|Online
 离线|Offline
+搜索原因 / 对象 / 消息|Search reason / object / message
+Kubernetes 事件默认仅保留约 1 小时，平台每 30 秒自动归档并持久化最近 7 天历史，已过期事件仍可查询。|Kubernetes events are retained for about 1 hour by default; the platform archives and persists the last 7 days every 30 seconds so expired events remain searchable.
+没有符合筛选条件的事件|No events match the filters
+暂无事件（集群当前无事件，后续事件会自动归档保留 7 天）|No events yet (no active cluster events; new events will be archived and retained for 7 days)
 """.strip()
 
 PHRASES_TEXT = """
+保留最近 7 天|retained for last 7 days
+条事件|events
 不能为空|cannot be empty
 不能包含空格|cannot contain spaces
 不存在|does not exist

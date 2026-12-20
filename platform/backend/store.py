@@ -8,6 +8,7 @@
   status() —— 当前后端、连接状态、各表行数、数据库大小
   switch_backend(name) —— 切换后端并迁移现有数据
 """
+import hashlib
 import os
 import re
 import sqlite3
@@ -176,6 +177,12 @@ CREATE TABLE IF NOT EXISTS builds(
   trigger TEXT DEFAULT 'manual', user TEXT DEFAULT '', log TEXT DEFAULT '',
   pipeline_id INTEGER, started_at TEXT, finished_at TEXT
 );
+CREATE TABLE IF NOT EXISTS k8s_event_history(
+  event_key TEXT PRIMARY KEY,
+  type TEXT DEFAULT 'Normal', reason TEXT DEFAULT '', message TEXT DEFAULT '',
+  namespace TEXT DEFAULT '', object TEXT DEFAULT '', event_count INTEGER DEFAULT 1,
+  first_seen TEXT DEFAULT '', last_seen TEXT DEFAULT '', updated_at TEXT DEFAULT ''
+);
 """
 
 # 配置表（仅本地 SQLite）
@@ -211,7 +218,7 @@ DATA_TABLES = ["pipelines", "pipeline_runs", "pipeline_steps", "app_versions", "
                "workspaces", "projects", "project_members", "users", "roles", "role_bindings",
                "notification_channels", "notification_rules", "notification_history",
                "app_stores", "app_templates", "app_instances", "k8s_clusters",
-               "hosts", "scm_repos", "builds"]
+               "hosts", "scm_repos", "builds", "k8s_event_history"]
 # 采样表数据量大且可重新采集，迁移时只保留最近 N 行
 SAMPLE_MIGRATE_ROWS = 20000
 
@@ -416,6 +423,14 @@ CREATE TABLE IF NOT EXISTS builds(
   image VARCHAR(255) DEFAULT '', `tag` VARCHAR(128) DEFAULT '', `status` VARCHAR(32) DEFAULT 'running',
   `trigger` VARCHAR(32) DEFAULT 'manual', `user` VARCHAR(128) DEFAULT '', `log` MEDIUMTEXT,
   pipeline_id INT, started_at VARCHAR(32), finished_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "k8s_event_history": """
+CREATE TABLE IF NOT EXISTS k8s_event_history(
+  event_key VARCHAR(64) PRIMARY KEY,
+  type VARCHAR(32) DEFAULT 'Normal', reason VARCHAR(255) DEFAULT '', message MEDIUMTEXT,
+  namespace VARCHAR(128) DEFAULT '', object VARCHAR(512) DEFAULT '', event_count INT DEFAULT 1,
+  first_seen VARCHAR(32) DEFAULT '', last_seen VARCHAR(32) DEFAULT '', updated_at VARCHAR(32) DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """,
 }
@@ -1133,6 +1148,86 @@ def cleanup_samples(hours):
     cutoff = now_ts() - hours * 3600
     execute("DELETE FROM metric_samples WHERE ts < ?", (cutoff,))
     execute("DELETE FROM sessions WHERE expires < ?", (now_ts(),))
+
+
+def _k8s_event_key(ev):
+    raw = "%s|%s|%s|%s" % (ev.get("namespace", ""), ev.get("object", ""), ev.get("reason", ""), ev.get("message", ""))
+    return hashlib.md5(raw.encode("utf-8")).hexdigest()
+
+
+def record_k8s_events(events):
+    """将 K8s 事件按 命名空间+对象+原因+消息 聚合写入持久化历史"""
+    if not events:
+        return 0
+    now = now_str()
+    saved = 0
+    for ev in events:
+        ns = str(ev.get("namespace") or "")[:128]
+        obj = str(ev.get("object") or "")[:512]
+        reason = str(ev.get("reason") or "")[:255]
+        message = str(ev.get("message") or "")
+        typ = str(ev.get("type") or "Normal")[:32]
+        try:
+            cnt = max(1, int(ev.get("count") or 1))
+        except Exception:
+            cnt = 1
+        last_seen = str(ev.get("time") or now)[:32]
+        key = _k8s_event_key({"namespace": ns, "object": obj, "reason": reason, "message": message})
+        row = query_one("SELECT event_count, first_seen FROM k8s_event_history WHERE event_key=?", (key,))
+        if row is None:
+            try:
+                execute("""INSERT INTO k8s_event_history(event_key,type,reason,message,namespace,object,event_count,first_seen,last_seen,updated_at)
+                           VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                        (key, typ, reason, message, ns, obj, cnt, last_seen, last_seen, now))
+            except Exception:
+                execute("""UPDATE k8s_event_history SET type=?, event_count=?, last_seen=?, updated_at=? WHERE event_key=?""",
+                        (typ, max(1, cnt), last_seen, now, key))
+        else:
+            db_cnt = max(1, int(row.get("event_count") or 1))
+            execute("""UPDATE k8s_event_history
+                       SET type=?, event_count=?, last_seen=CASE WHEN last_seen>? THEN last_seen ELSE ? END, updated_at=?
+                       WHERE event_key=?""",
+                    (typ, max(db_cnt, cnt), last_seen, last_seen, now, key))
+        saved += 1
+    return saved
+
+
+def list_k8s_event_history(ns=None, limit=120, days=7, only_warning=False):
+    try:
+        limit = int(limit)
+    except Exception:
+        limit = 120
+    limit = max(1, min(limit, 500))
+    cutoff = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now_ts() - max(1, int(days)) * 86400))
+    sql = """SELECT type,reason,message,namespace,object,event_count,first_seen,last_seen
+             FROM k8s_event_history WHERE last_seen>=?"""
+    args = [cutoff]
+    if ns:
+        sql += " AND namespace=?"
+        args.append(ns)
+    if only_warning:
+        sql += " AND type<>'Normal'"
+    sql += " ORDER BY last_seen DESC LIMIT ?"
+    args.append(limit)
+    rows = query(sql, args)
+    out = []
+    for r in rows:
+        out.append({
+            "type": r["type"] or "Normal",
+            "reason": r["reason"] or "",
+            "message": r["message"] or "",
+            "namespace": r["namespace"] or "",
+            "object": r["object"] or "",
+            "count": int(r["event_count"] or 1),
+            "time": r["last_seen"] or "",
+            "first_seen": r["first_seen"] or "",
+        })
+    return out
+
+
+def cleanup_k8s_events(days=7):
+    cutoff = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now_ts() - max(1, int(days)) * 86400))
+    execute("DELETE FROM k8s_event_history WHERE last_seen < ?", (cutoff,))
 
 
 def upsert_alert_history(alerts):

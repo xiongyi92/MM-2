@@ -7,6 +7,7 @@ import traceback
 
 import agent_client
 import config
+import k8s_client
 import notify
 import prom_client
 import settings
@@ -122,6 +123,14 @@ def sample_once():
     except Exception as e:
         errors.append("alerts: %s" % e)
 
+    # K8s 事件持久化（K8s 默认仅保留约 1 小时，需定期归档避免过期丢失）
+    try:
+        evs = k8s_client.get_k8s().events(limit=300)
+        if evs:
+            store.record_k8s_events(evs)
+    except Exception as e:
+        errors.append("k8s_events: %s" % e)
+
     if errors:
         log("sample errors: " + "; ".join(errors))
     return errors
@@ -135,6 +144,7 @@ def start():
                 sample_once()
                 if time.time() - last_clean > 3600:
                     store.cleanup_samples(config.SAMPLE_RETENTION_HOURS)
+                    store.cleanup_k8s_events(config.K8S_EVENT_RETENTION_DAYS)
                     last_clean = time.time()
             except Exception:
                 log("sampler loop error:\n" + traceback.format_exc()[:800])
