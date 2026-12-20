@@ -53,7 +53,7 @@ ROUTE_PERMS = [
     (r"^/api/pipelines", "pipeline:manage"),
     (r"^/api/k8s/.*/(?:scale|restart|image|rollback|delete)$", "app:manage"),
     (r"^/api/k8s/deployments/[^/]+/[^/]+$", "app:manage"),
-    (r"^/api/services/instances", "service:manage"),
+    (r"^/api/services/(?:instances|import|discover/import)", "service:manage"),
     (r"^/api/saas/.*", "service:manage"),
     (r"^/api/alerts/silences", "alert:manage"),
     (r"^/api/monitor/alert-rules", "alert:manage"),

@@ -1,14 +1,21 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { api, toast } from '../api';
 import { esc, fmtTime } from '../utils';
 import Modal from '../components/Modal.vue';
 import ConfirmModal from '../components/ConfirmModal.vue';
 import DataTable from '../components/DataTable.vue';
 import Pager from '../components/Pager.vue';
+import ServiceSubscriptionPanel from '../components/ServiceSubscriptionPanel.vue';
 
+const route = useRoute();
+const router = useRouter();
+const VALID_TABS = ['store', 'templates', 'instances', 'services'];
+const initTab = VALID_TABS.includes(String(route.query.tab || '')) ? String(route.query.tab) : 'store';
 const stats = ref({ stores: 0, templates: 0, instances: 0, running: 0 });
-const tab = ref('store'); // store | templates | instances
+const svcStats = ref({ total: 0, active: 0 });
+const tab = ref(initTab); // store | templates | instances | services
 const activeRepo = ref(null);
 
 const repoS = reactive({ rows: [], total: 0, limit: 6, offset: 0, keyword: '', loading: true });
@@ -47,8 +54,14 @@ function qs(obj) {
 
 /* ---------------- 统计 ---------------- */
 async function loadStats() {
-  try { stats.value = await api('/api/appstore/stats'); }
-  catch (e) { toast(e.message || String(e), 'err'); }
+  try {
+    const [a, b] = await Promise.all([
+      api('/api/appstore/stats'),
+      api('/api/services/stats').catch(() => ({ total: 0, active: 0 })),
+    ]);
+    stats.value = a;
+    svcStats.value = b || { total: 0, active: 0 };
+  } catch (e) { toast(e.message || String(e), 'err'); }
 }
 
 /* ---------------- 仓库分页列表 + 左侧层级树 ---------------- */
@@ -288,6 +301,14 @@ watch(tab, (t) => {
   if (t === 'templates') { if (!tplS.rows.length) loadTemplates(); }
   else if (t === 'instances') { if (!instS.rows.length) loadInstances(); }
   else if (t === 'store' && activeRepo.value && chartLoadedId !== activeRepo.value.id) loadCharts();
+  if (String(route.query.tab || 'store') !== t) {
+    router.replace({ path: '/appstore', query: { ...route.query, tab: t } });
+  }
+});
+
+watch(() => route.query.tab, (v) => {
+  const t = VALID_TABS.includes(String(v || '')) ? String(v) : 'store';
+  if (tab.value !== t) tab.value = t;
 });
 
 /* ---------------- 仓库 / 模板 / 实例操作 ---------------- */
@@ -455,10 +476,11 @@ onBeforeUnmount(() => {
     <div class="hero">
       <div>
         <h2>应用商店</h2>
-        <p class="muted">Helm 仓库管理 · 应用模板 · 应用实例发布</p>
+        <p class="muted">Helm 仓库管理 · 应用模板 · 应用实例发布 · 服务订阅与中间件管理</p>
       </div>
       <div class="hero-actions">
-        <button class="btn btn-primary" @click="openRepoModal">＋ 添加仓库</button>
+        <button v-if="tab === 'store'" class="btn btn-primary" @click="openRepoModal">＋ 添加仓库</button>
+        <button v-else-if="tab === 'services'" class="btn" @click="tab = 'store'">← 返回 Helm 仓库</button>
       </div>
     </div>
 
@@ -475,6 +497,7 @@ onBeforeUnmount(() => {
           <button :class="['tab', { active: tab === 'store' }]" @click="tab = 'store'">Helm 仓库</button>
           <button :class="['tab', { active: tab === 'templates' }]" @click="tab = 'templates'">应用模板 <span class="tab-count">{{ stats.templates || 0 }}</span></button>
           <button :class="['tab', { active: tab === 'instances' }]" @click="tab = 'instances'">应用实例发布 <span class="tab-count">{{ stats.instances || 0 }}</span></button>
+          <button :class="['tab', { active: tab === 'services' }]" @click="tab = 'services'">服务订阅 <span class="tab-count">{{ svcStats.total || 0 }}</span></button>
         </div>
       </div>
 
@@ -595,6 +618,11 @@ onBeforeUnmount(() => {
           <div v-else class="empty">{{ tplS.keyword ? '未找到匹配的模板' : '暂无应用模板' }}</div>
         </div>
         <Pager v-if="tplS.total > 0" :total="tplS.total" :limit="tplS.limit" :offset="tplS.offset" @change="onTplPage" />
+      </div>
+
+      <!-- 服务订阅（合并自原服务订阅页：目录 / 订阅 / 自动发现 / 批量导入 / 动态配置） -->
+      <div v-else-if="tab === 'services'" class="card-body">
+        <ServiceSubscriptionPanel @changed="loadStats" />
       </div>
 
       <!-- 应用实例发布 -->

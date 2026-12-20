@@ -12,7 +12,6 @@ import PaasWorkloadsView from './views/PaasWorkloadsView.vue';
 import PaasEventsView from './views/PaasEventsView.vue';
 import SaasDatabaseView from './views/SaasDatabaseView.vue';
 import SaasMiddlewareView from './views/SaasMiddlewareView.vue';
-import ServicesView from './views/ServicesView.vue';
 import MonitorView from './views/MonitorView.vue';
 import AlertsView from './views/AlertsView.vue';
 import PipelinesView from './views/PipelinesView.vue';
@@ -44,11 +43,11 @@ export const routes = [
   { path: '/applications', name: 'applications', component: ApplicationsView, meta: { title: '应用管理', sub: '应用视角统一管理 Deployment / StatefulSet / 版本 / 流水线', group: 'P 层 · 容器平台', icon: '▤' } },
   { path: '/saas/database', name: 'saas-database', component: SaasDatabaseView, meta: { title: '数据库管理', sub: 'MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份', group: 'S 层 · 服务与中间件', icon: '⛁' } },
   { path: '/saas/middleware', name: 'saas-middleware', component: SaasMiddlewareView, meta: { title: '中间件管理', sub: 'RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务', group: 'S 层 · 服务与中间件', icon: '⚙' } },
-  { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / 微服务中间件 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
+  { path: '/services', redirect: { path: '/appstore', query: { tab: 'services' } } },
   { path: '/workspaces', name: 'workspaces', component: WorkspacesView, meta: { title: '项目空间', sub: '工作空间 / 项目 / 成员角色 / 资源配额（多租户）', group: '服务目录', icon: '⌂' } },
-  { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布', group: '服务目录', icon: '▦' } },
+  { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布 / 服务订阅与中间件', group: '服务目录', icon: '▦' } },
   { path: '/clusters', name: 'clusters', component: ClustersView, meta: { title: '多集群纳管', sub: '集群登记 / 连接测试 / 节点与命名空间视图', group: 'P 层 · 容器平台', icon: '⬢' } },
-  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'Prometheus 指标趋势（可配置）与抓取目标', group: '监控与告警', icon: '∿' } },
+  { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'I / P / S 三层监控 · Prometheus 指标趋势 · 抓取目标与告警规则', group: '监控与告警', icon: '∿' } },
   { path: '/alerts', name: 'alerts', component: AlertsView, meta: { title: '告警管理', sub: 'Alertmanager 告警 / 静默 / 规则 / 历史', group: '监控与告警', icon: '⚠' } },
   { path: '/logs', name: 'logs', component: LogsView, meta: { title: '日志中心', sub: '容器 / 审计 / 数据库 / 告警日志统一检索', group: '监控与告警', icon: '☰' } },
   { path: '/notifications', name: 'notifications', component: NotificationsView, meta: { title: '通知管理', sub: 'Webhook / 邮件渠道、通知规则、告警联动', group: '监控与告警', icon: '✉' } },

@@ -33,6 +33,7 @@ import notify
 import pipelines
 import prom_client
 import sampler
+import service_discovery
 import services
 import settings
 import store
@@ -1017,6 +1018,170 @@ def monitor_rules(ctx):
     return prom_client.rules()
 
 
+@route("GET", "/api/monitor/layers")
+def monitor_layers(ctx):
+    """I / P / S 三层监控聚合：资源状态 + 主机/中间件运行时指标 + 采样趋势"""
+    rng = ctx["query"].get("range", ["1h"])[0]
+    minutes = {"1h": 60, "6h": 360, "24h": 1440}.get(rng, 60)
+    out = {"range": rng, "generated_at": now_str(), "iaas": {}, "paas": {}, "saas": {}, "trend": {}}
+
+    # ---------- I 层：OpenStack + 物理主机 ----------
+    ia = {}
+    try:
+        servers = os_client.servers()
+        hs = os_client.hypervisor_stats() or {}
+        vcpus = hs.get("vcpus", 0) or 0
+        vcpus_used = hs.get("vcpus_used", 0) or 0
+        mem_mb = hs.get("memory_mb", 0) or 0
+        mem_used_mb = hs.get("memory_mb_used", 0) or 0
+        disk_gb = hs.get("local_gb", 0) or 0
+        disk_used_gb = hs.get("local_gb_used", 0) or 0
+        ia["summary"] = {
+            "servers_total": len(servers),
+            "servers_active": sum(1 for s in servers if s.get("status") == "ACTIVE"),
+            "servers_shutoff": sum(1 for s in servers if s.get("status") == "SHUTOFF"),
+            "servers_error": sum(1 for s in servers if s.get("status") == "ERROR"),
+            "running_vms": hs.get("running_vms", 0),
+            "vcpus_used": vcpus_used, "vcpus": vcpus,
+            "mem_used_mb": mem_used_mb, "mem_mb": mem_mb,
+            "disk_used_gb": disk_used_gb, "disk_gb": disk_gb,
+            "cpu_pct": min(100, round(vcpus_used / vcpus * 100, 1)) if vcpus else 0,
+            "mem_pct": min(100, round(mem_used_mb / mem_mb * 100, 1)) if mem_mb else 0,
+            "disk_pct": min(100, round(disk_used_gb / disk_gb * 100, 1)) if disk_gb else 0,
+        }
+        ia["servers"] = servers
+        try:
+            ia["counts"] = {
+                "networks": len(os_client.networks()),
+                "routers": len(os_client.routers()),
+                "images": len(os_client.images()),
+            }
+        except Exception as e:
+            ia["counts_error"] = str(e)[:160]
+    except Exception as e:
+        ia["error"] = str(e)[:220]
+    try:
+        ia["host"] = agent_get("/host/overview", timeout=15)["data"]
+    except Exception as e:
+        ia["host"] = {"error": str(e)[:200]}
+    out["iaas"] = ia
+
+    # ---------- P 层：Kubernetes ----------
+    pa = {}
+    try:
+        k8s = get_k8s()
+        nodes = k8s.nodes()
+        pods = k8s.pods()
+        deps = k8s.deployments()
+        namespaces = k8s.namespaces()
+        abnormal = [p for p in pods if p.get("status") not in ("Running", "Succeeded")]
+        unready_deps = [d for d in deps if (d.get("ready") or 0) < (d.get("replicas") or 0)]
+        pa["summary"] = {
+            "nodes": len(nodes),
+            "nodes_ready": sum(1 for n in nodes if n.get("ready")),
+            "pods": len(pods),
+            "pods_running": sum(1 for p in pods if p.get("status") == "Running"),
+            "pods_abnormal": len(abnormal),
+            "deployments": len(deps),
+            "deployments_unready": len(unready_deps),
+            "namespaces": len(namespaces),
+        }
+        pa["nodes"] = [{
+            "name": n["name"], "ready": n["ready"], "roles": n.get("roles", []),
+            "version": n.get("version", ""), "ip": n.get("ip", ""),
+            "cpu_pct": n.get("cpu_pct", 0), "mem_pct": n.get("mem_pct", 0),
+            "cpu_alloc": n.get("cpu_alloc", 0), "mem_alloc": n.get("mem_alloc", 0),
+            "cpu_capacity": n.get("cpu_capacity", ""), "mem_capacity": n.get("mem_capacity", ""),
+            "pods_capacity": n.get("pods_capacity", ""),
+        } for n in nodes]
+        pa["abnormal_pods"] = [{
+            "name": p["name"], "namespace": p["namespace"], "node": p.get("node", ""),
+            "status": p.get("status", ""), "restarts": p.get("restarts", 0),
+            "cpu": p.get("cpu", 0), "mem": p.get("mem", 0),
+        } for p in abnormal[:40]]
+        pa["unready_deployments"] = [{
+            "name": d["name"], "namespace": d["namespace"],
+            "replicas": d.get("replicas", 0), "ready": d.get("ready", 0),
+        } for d in unready_deps[:40]]
+        pa["top_pods"] = [{
+            "name": p["name"], "namespace": p["namespace"], "node": p.get("node", ""),
+            "status": p.get("status", ""), "cpu": p.get("cpu", 0), "mem": p.get("mem", 0),
+        } for p in sorted(pods, key=lambda x: (x.get("cpu") or 0), reverse=True)[:10]]
+    except Exception as e:
+        pa["error"] = str(e)[:220]
+    try:
+        evs = get_k8s().events(limit=50)
+        pa["warning_events"] = [e for e in evs if e.get("type") != "Normal"][:25]
+    except Exception as e:
+        pa["warning_events"] = []
+        pa["events_error"] = str(e)[:160]
+    out["paas"] = pa
+
+    # ---------- S 层：系统服务 / 数据库 / 中间件 ----------
+    sa = {}
+    try:
+        svcs = agent_get("/services", timeout=18)["data"] or []
+        sa["services"] = svcs
+        sa["systemd"] = {
+            "total": len(svcs),
+            "active": sum(1 for s in svcs if s.get("state") == "active"),
+            "down": [s.get("name") for s in svcs if s.get("state") != "active"],
+        }
+    except Exception as e:
+        sa["services"] = []
+        sa["systemd_error"] = str(e)[:200]
+    try:
+        sa["mariadb"] = agent_get("/mariadb/status", timeout=12)["data"]
+    except Exception as e:
+        sa["mariadb"] = {"error": str(e)[:200]}
+    try:
+        sa["memcached"] = agent_get("/memcached", timeout=8)["data"]
+    except Exception as e:
+        sa["memcached"] = {"error": str(e)[:200]}
+    try:
+        ov = _rmq("GET", "/api/overview", timeout=8) or {}
+        queues_raw = _rmq("GET", "/api/queues", timeout=8) or []
+        ot = ov.get("object_totals", {})
+        qt = ov.get("queue_totals", {})
+        queues = sorted([{
+            "name": q.get("name", ""), "vhost": q.get("vhost", "/"),
+            "messages": q.get("messages", 0), "messages_ready": q.get("messages_ready", 0),
+            "messages_unacked": q.get("messages_unacknowledged", 0),
+            "consumers": q.get("consumers", 0), "state": q.get("state", ""),
+        } for q in queues_raw], key=lambda x: x["messages"], reverse=True)
+        sa["rabbitmq"] = {
+            "version": ov.get("rabbitmq_version", ""),
+            "queues_count": ot.get("queues", 0), "consumers": ot.get("consumers", 0),
+            "connections": ot.get("connections", 0), "messages": qt.get("messages", 0),
+            "messages_ready": qt.get("messages_ready", 0),
+            "messages_unacked": qt.get("messages_unacknowledged", 0),
+            "queues": queues[:15],
+        }
+    except Exception as e:
+        sa["rabbitmq"] = {"error": str(e)[:200]}
+    try:
+        sa["ovs"] = agent_get("/ovs", timeout=10)["data"]
+    except Exception as e:
+        sa["ovs"] = {"error": str(e)[:160]}
+    try:
+        sa["subscriptions"] = services.stats()
+    except Exception:
+        sa["subscriptions"] = {"total": 0}
+    out["saas"] = sa
+
+    try:
+        out["trend"] = store.get_samples([
+            "host_cpu", "host_mem", "host_disk_root", "host_disk_data", "host_swap",
+            "mariadb_conn", "mariadb_qps", "mariadb_slow", "mariadb_bp",
+            "rmq_queues", "rmq_messages", "rmq_ready", "rmq_unacked",
+            "mc_hit_rate", "mc_usage", "mc_items",
+        ], minutes)
+    except Exception as e:
+        out["trend"] = {}
+        out["trend_error"] = str(e)[:160]
+    return out
+
+
 @route("GET", "/api/monitor/metrics")
 def monitor_metrics_get(ctx):
     metrics, custom = settings.monitor_metrics()
@@ -1517,6 +1682,55 @@ def api_services_bind(ctx, iid):
 @route("POST", "/api/services/instances/(?P<iid>\\d+)/unbind")
 def api_services_unbind(ctx, iid):
     return services.unbind_project(int(iid), ctx["body"].get("project", ""), ctx["user"])
+
+
+@route("POST", "/api/services/instances/(?P<iid>\\d+)/params/remove")
+def api_services_unset_params(ctx, iid):
+    keys = ctx["body"].get("keys") or []
+    if not isinstance(keys, list):
+        raise ApiError("keys 需为数组")
+    return services.unset_params(int(iid), keys, ctx["user"])
+
+
+@route("POST", "/api/services/instances/batch")
+def api_services_batch(ctx):
+    b = ctx["body"]
+    return services.batch_action(b.get("ids") or [], b.get("action", ""), ctx["user"])
+
+
+@route("GET", "/api/services/discover")
+def api_services_discover(ctx):
+    return service_discovery.discover()
+
+
+@route("POST", "/api/services/discover/import")
+def api_services_discover_import(ctx):
+    b = ctx["body"]
+    mode = b.get("mode", "skip")
+    items = b.get("items")
+    if not isinstance(items, list) or not items:
+        keys = b.get("keys") or []
+        if not isinstance(keys, list) or not keys:
+            raise ApiError("请选择要导入的发现项")
+        found = service_discovery.discover().get("items", [])
+        want = set(str(k) for k in keys)
+        items = [x for x in found if str(x.get("key")) in want]
+        if not items:
+            raise ApiError("所选发现项不存在或已失效，请重新扫描")
+    return service_discovery.batch_import(items, ctx["user"], mode)
+
+
+@route("POST", "/api/services/import")
+def api_services_import(ctx):
+    b = ctx["body"]
+    mode = b.get("mode", "skip")
+    if isinstance(b.get("items"), list):
+        items = b["items"]
+    elif str(b.get("text", "")).strip():
+        items = service_discovery.parse_import_text(b.get("text"))
+    else:
+        raise ApiError("请提供待导入的 items 或 text 内容")
+    return service_discovery.batch_import(items, ctx["user"], mode)
 
 
 # ==================== 用户与角色（RBAC）====================

@@ -67,6 +67,19 @@ CATALOG = [
         ],
     },
     {
+        "type": "memcached", "name": "Memcached", "category": "cache", "icon": "▤",
+        "color": "#0f766e", "desc": "Memcached 分布式内存缓存",
+        "default_port": 11211,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "端口", "type": "number", "default": 11211, "required": True},
+            {"key": "max_memory_mb", "label": "最大内存 (MB)", "type": "number", "placeholder": "512"},
+            {"key": "threads", "label": "线程数", "type": "number", "placeholder": "4"},
+            {"key": "username", "label": "用户名（SASL）", "type": "text", "placeholder": "可选"},
+            {"key": "password", "label": "密码（SASL）", "type": "password"},
+        ],
+    },
+    {
         "type": "rabbitmq", "name": "RabbitMQ", "category": "mq", "icon": "⇄",
         "color": "#f59e0b", "desc": "AMQP 消息队列",
         "default_port": 5672,
@@ -406,7 +419,7 @@ def test_instance(iid, user="admin"):
     typ = inst["type"]
     ok, detail = False, "未实现该类型的连接测试"
     try:
-        if typ in ("mysql", "pgsql", "gaussdb", "redis", "rabbitmq", "wapp", "seata"):
+        if typ in ("mysql", "pgsql", "gaussdb", "redis", "memcached", "rabbitmq", "wapp", "seata"):
             ok, detail = _tcp(str(p.get("host", "")), p.get("port") or CATALOG_BY_TYPE[typ]["default_port"])
         elif typ == "kafka":
             bc = str(p.get("bootstrap", "")).split(",")[0].strip()
@@ -444,6 +457,55 @@ def test_instance(iid, user="admin"):
         ok, detail = False, str(e)[:200]
     store.audit(user, "测试服务连接", inst["name"], "result=%s detail=%s" % (ok, detail[:120]))
     return {"ok": ok, "detail": detail, "type": typ, "name": inst["name"]}
+
+
+def unset_params(iid, keys, user="admin"):
+    """动态移除实例参数中的指定键（密码等动态配置项）"""
+    old = get_instance(iid)
+    if not old:
+        raise ValueError("服务实例不存在")
+    params = dict(old.get("params") or {})
+    removed = []
+    for k in keys or []:
+        k = str(k)
+        if k in params and k not in ("host", "port"):
+            params.pop(k)
+            removed.append(k)
+    store.execute("UPDATE service_instances SET params=?,updated_at=? WHERE id=?",
+                  (json.dumps(params, ensure_ascii=False), now_str(), iid))
+    store.audit(user, "动态调整服务参数", old["name"], "移除 %s" % ",".join(removed))
+    return get_instance(iid)
+
+
+def batch_action(ids, action, user="admin"):
+    """批量启用 / 停用 / 删除服务实例"""
+    if action not in ("enable", "disable", "delete"):
+        raise ValueError("批量操作仅支持 enable / disable / delete")
+    clean = []
+    for i in ids or []:
+        try:
+            n = int(i)
+        except Exception:
+            continue
+        if n not in clean:
+            clean.append(n)
+    if not clean:
+        raise ValueError("请选择至少一个服务实例")
+    done, skipped = [], []
+    for iid in clean:
+        inst = get_instance(iid)
+        if not inst:
+            skipped.append({"id": iid, "reason": "实例不存在"})
+            continue
+        if action == "delete":
+            delete_instance(iid, user)
+        else:
+            update_instance(iid, {"status": "active" if action == "enable" else "disabled"}, user)
+        done.append(iid)
+    if done:
+        store.audit(user, "批量%s服务实例" % {"enable": "启用", "disable": "停用", "delete": "删除"}[action],
+                    "service", "ids=%s" % ",".join(str(x) for x in done))
+    return {"action": action, "done": done, "skipped": skipped, "count": len(done)}
 
 
 def stats():
