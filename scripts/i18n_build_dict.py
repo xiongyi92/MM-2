@@ -338,6 +338,26 @@ Deployment / StatefulSet / Pod / Service 管理|Deployment / StatefulSet / Pod /
 MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份|MariaDB monitoring / query / variables / logs / backup
 RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务|RabbitMQ messages / Memcached KV / OVS flows / system services
 数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅|Database / MQ / cache / web service catalog and project subscriptions
+数据库 / 消息队列 / 缓存 / 微服务中间件 / Web 服务目录与项目订阅|Database / MQ / cache / microservice middleware / web service catalog and project subscriptions
+微服务全家桶|Microservice Suite
+微服务中间件|Microservice Middleware
+Nacos 注册中心 / 配置中心，支持服务发现与动态配置|Nacos registry and config center with service discovery and dynamic configuration
+ZooKeeper 分布式协调服务，服务注册 / 分布式锁 / 配置管理|ZooKeeper distributed coordination service for registration, locks and configuration management
+Seata 分布式事务协调器（TC），提供 AT / TCC / Saga / XA 事务模式|Seata distributed transaction coordinator (TC) with AT / TCC / Saga / XA transaction modes
+Spring Cloud 微服务|Spring Cloud Microservices
+Spring Cloud 微服务应用与网关，集成 Nacos / Seata / ZooKeeper 全家桶|Spring Cloud microservices and gateway with Nacos / Seata / ZooKeeper suite integration
+上下文路径|Context path
+分组|Group
+根路径（Chroot）|Root path (Chroot)
+会话超时（毫秒）|Session timeout (ms)
+权限模式|Auth scheme
+TC 端口|TC port
+控制台端口|Console port
+事务分组|Transaction group
+事务存储模式|Transaction store mode
+健康检查路径|Health check path
+环境|Profile
+注册中心|Registry
 工作空间 / 项目 / 成员角色 / 资源配额（多租户）|Workspaces / projects / members & roles / quotas (multi-tenancy)
 Prometheus 指标趋势（可配置）与抓取目标|Prometheus metric trends (configurable) and scrape targets
 Alertmanager 告警 / 静默 / 规则 / 历史|Alertmanager alerts / silences / rules / history

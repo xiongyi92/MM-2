@@ -44,7 +44,7 @@ export const routes = [
   { path: '/applications', name: 'applications', component: ApplicationsView, meta: { title: '应用管理', sub: '应用视角统一管理 Deployment / StatefulSet / 版本 / 流水线', group: 'P 层 · 容器平台', icon: '▤' } },
   { path: '/saas/database', name: 'saas-database', component: SaasDatabaseView, meta: { title: '数据库管理', sub: 'MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份', group: 'S 层 · 服务与中间件', icon: '⛁' } },
   { path: '/saas/middleware', name: 'saas-middleware', component: SaasMiddlewareView, meta: { title: '中间件管理', sub: 'RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务', group: 'S 层 · 服务与中间件', icon: '⚙' } },
-  { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
+  { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / 微服务中间件 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
   { path: '/workspaces', name: 'workspaces', component: WorkspacesView, meta: { title: '项目空间', sub: '工作空间 / 项目 / 成员角色 / 资源配额（多租户）', group: '服务目录', icon: '⌂' } },
   { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布', group: '服务目录', icon: '▦' } },
   { path: '/clusters', name: 'clusters', component: ClustersView, meta: { title: '多集群纳管', sub: '集群登记 / 连接测试 / 节点与命名空间视图', group: 'P 层 · 容器平台', icon: '⬢' } },

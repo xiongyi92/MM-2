@@ -44,6 +44,7 @@ const filtered = computed(() => instances.value);
 const byType = computed(() => stats.value.by_type || {});
 const dbCount = computed(() => (byType.value.mysql || 0) + (byType.value.pgsql || 0) + (byType.value.gaussdb || 0));
 const mqCount = computed(() => (byType.value.rabbitmq || 0) + (byType.value.kafka || 0));
+const msCount = computed(() => (byType.value.nacos || 0) + (byType.value.zookeeper || 0) + (byType.value.seata || 0) + (byType.value.springcloud || 0));
 
 function typeIcon(t) { return (typeMap.value[t] || {}).icon || '▦'; }
 function typeName(t) { return (typeMap.value[t] || {}).name || t; }
@@ -227,6 +228,7 @@ onMounted(load);
       <div class="kpi"><div class="kpi-ico">✓</div><div><div class="kpi-val">{{ stats.active }}</div><div class="kpi-label">启用中</div></div></div>
       <div class="kpi"><div class="kpi-ico">⛁</div><div><div class="kpi-val">{{ dbCount }}</div><div class="kpi-label">数据库服务</div></div></div>
       <div class="kpi"><div class="kpi-ico">⇄</div><div><div class="kpi-val">{{ mqCount }}</div><div class="kpi-label">消息队列</div></div></div>
+      <div class="kpi"><div class="kpi-ico">◎</div><div><div class="kpi-val">{{ msCount }}</div><div class="kpi-label">微服务中间件</div></div></div>
       <div class="kpi"><div class="kpi-ico">⊞</div><div><div class="kpi-val">{{ stats.bindings || 0 }}</div><div class="kpi-label">项目绑定数</div></div></div>
     </div>
 
@@ -343,3 +345,9 @@ onMounted(load);
       ok-text="确认删除" :action="doDelete" />
   </div>
 </template>
+
+<style scoped>
+.svc-kpis { grid-template-columns: repeat(6, 1fr); }
+@media (max-width: 1200px) { .svc-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .svc-kpis { grid-template-columns: repeat(2, 1fr); } }
+</style>

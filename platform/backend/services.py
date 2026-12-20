@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""服务订阅：服务目录（数据库 / 消息队列 / Web / 缓存）+ 实例订阅 + 项目绑定 + 连接测试。
+"""服务订阅：服务目录（数据库 / 消息队列 / 缓存 / Web / 微服务中间件）+ 实例订阅 + 项目绑定 + 连接测试。
 
 服务类型目录内置在代码中（无需建表），实例与绑定存 store 表（随后端 sqlite/mariadb）。
 连接测试仅用标准库（socket / http），不引入额外驱动。
@@ -7,7 +7,7 @@
 import json
 import socket
 import urllib.request
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 import store
 from util import log, now_str
@@ -114,6 +114,64 @@ CATALOG = [
             {"key": "description", "label": "备注", "type": "text", "placeholder": "用途说明"},
         ],
     },
+    {
+        "type": "nacos", "name": "Nacos", "category": "microservice", "icon": "◎",
+        "color": "#2563eb", "desc": "Nacos 注册中心 / 配置中心，支持服务发现与动态配置",
+        "default_port": 8848,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "端口", "type": "number", "default": 8848, "required": True},
+            {"key": "context_path", "label": "上下文路径", "type": "text", "default": "/nacos"},
+            {"key": "namespace", "label": "命名空间", "type": "text", "placeholder": "public"},
+            {"key": "group", "label": "分组", "type": "text", "default": "DEFAULT_GROUP"},
+            {"key": "username", "label": "用户名", "type": "text", "placeholder": "nacos"},
+            {"key": "password", "label": "密码", "type": "password"},
+        ],
+    },
+    {
+        "type": "zookeeper", "name": "ZooKeeper (ZK)", "category": "microservice", "icon": "◇",
+        "color": "#d97706", "desc": "ZooKeeper 分布式协调服务，服务注册 / 分布式锁 / 配置管理",
+        "default_port": 2181,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "端口", "type": "number", "default": 2181, "required": True},
+            {"key": "chroot", "label": "根路径（Chroot）", "type": "text", "placeholder": "/cloudops"},
+            {"key": "session_timeout", "label": "会话超时（毫秒）", "type": "number", "default": 30000},
+            {"key": "auth_scheme", "label": "权限模式", "type": "select", "default": "digest", "options": ["digest", "world"]},
+            {"key": "username", "label": "用户名", "type": "text"},
+            {"key": "password", "label": "密码", "type": "password"},
+        ],
+    },
+    {
+        "type": "seata", "name": "Seata", "category": "microservice", "icon": "⇄",
+        "color": "#dc2626", "desc": "Seata 分布式事务协调器（TC），提供 AT / TCC / Saga / XA 事务模式",
+        "default_port": 8091,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "TC 端口", "type": "number", "default": 8091, "required": True},
+            {"key": "console_port", "label": "控制台端口", "type": "number", "default": 7091},
+            {"key": "tx_group", "label": "事务分组", "type": "text", "default": "default_tx_group"},
+            {"key": "store_mode", "label": "事务存储模式", "type": "select", "default": "db", "options": ["db", "file", "redis"]},
+            {"key": "namespace", "label": "命名空间", "type": "text", "default": "public"},
+            {"key": "username", "label": "用户名", "type": "text", "placeholder": "seata"},
+            {"key": "password", "label": "密码", "type": "password"},
+        ],
+    },
+    {
+        "type": "springcloud", "name": "Spring Cloud 微服务", "category": "microservice", "icon": "☁",
+        "color": "#16a34a", "desc": "Spring Cloud 微服务应用与网关，集成 Nacos / Seata / ZooKeeper 全家桶",
+        "default_port": 8080,
+        "params": [
+            {"key": "host", "label": "主机地址", "type": "text", "required": True, "placeholder": "192.168.43.5"},
+            {"key": "port", "label": "端口", "type": "number", "default": 8080, "required": True},
+            {"key": "context_path", "label": "上下文路径", "type": "text", "placeholder": "/api"},
+            {"key": "health_path", "label": "健康检查路径", "type": "text", "default": "/actuator/health"},
+            {"key": "service_name", "label": "服务名称", "type": "text", "placeholder": "cloudops-gateway"},
+            {"key": "profile", "label": "环境", "type": "select", "default": "prod", "options": ["dev", "test", "prod"]},
+            {"key": "registry", "label": "注册中心", "type": "select", "default": "nacos", "options": ["nacos", "zookeeper", "eureka", "consul"]},
+            {"key": "config_center", "label": "配置中心", "type": "select", "default": "nacos", "options": ["nacos", "zookeeper", "apollo", "none"]},
+        ],
+    },
 ]
 
 CATALOG_BY_TYPE = {c["type"]: c for c in CATALOG}
@@ -121,6 +179,7 @@ CATEGORIES = [
     {"key": "database", "name": "数据库"},
     {"key": "mq", "name": "消息队列"},
     {"key": "cache", "name": "缓存"},
+    {"key": "microservice", "name": "微服务全家桶"},
     {"key": "web", "name": "Web / 代理"},
 ]
 
@@ -281,8 +340,55 @@ def _http(url, timeout=5):
         req = urllib.request.Request(url, headers={"User-Agent": "CloudOps/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return True, "HTTP %s - %s" % (r.status, str(r.read(120).decode("utf-8", "replace"))[:80])
+    except HTTPError as e:
+        if e.code in (401, 403):
+            return True, "HTTP %s，端口可达（需要认证）" % e.code
+        return False, "HTTP %s" % e.code
+    except URLError as e:
+        return False, "HTTP 请求失败：%s" % str(e.reason)[:120]
     except Exception as e:
         return False, "HTTP 请求失败：%s" % str(e)[:120]
+
+
+def _http_or_tcp(host, port, urls, timeout=5):
+    last = ""
+    for url in urls:
+        req = urllib.request.Request(url, headers={"User-Agent": "CloudOps/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = str(r.read(160).decode("utf-8", "replace")).strip()
+                return True, "HTTP %s - %s" % (r.status, body[:80] or "OK")
+        except HTTPError as e:
+            if e.code in (401, 403):
+                return True, "HTTP %s，端口可达（需要认证）" % e.code
+            last = "HTTP %s" % e.code
+        except URLError as e:
+            last = "HTTP 请求失败：%s" % str(e.reason)[:120]
+        except Exception as e:
+            last = "HTTP 请求失败：%s" % str(e)[:120]
+    ok, detail = _tcp(host, port)
+    if ok:
+        return True, detail + ("（健康检查未返回 200：%s）" % last if last else "")
+    return False, "%s；%s" % (last, detail) if last else detail
+
+
+def _zk_probe(host, port, timeout=3):
+    try:
+        s = socket.create_connection((host, int(port)), timeout=timeout)
+        resp = b""
+        try:
+            s.settimeout(timeout)
+            s.sendall(b"ruok")
+            resp = s.recv(16).strip()
+        except Exception:
+            pass
+        finally:
+            s.close()
+        if resp == b"imok":
+            return True, "ZooKeeper %s:%s 响应 imok" % (host, port)
+        return True, "TCP %s:%s 可达（ruok 未启用）" % (host, port)
+    except Exception as e:
+        return False, "ZooKeeper 连接失败：%s" % str(e)[:120]
 
 
 def test_instance(iid, user="admin"):
@@ -293,7 +399,7 @@ def test_instance(iid, user="admin"):
     typ = inst["type"]
     ok, detail = False, "未实现该类型的连接测试"
     try:
-        if typ in ("mysql", "pgsql", "gaussdb", "redis", "rabbitmq", "wapp"):
+        if typ in ("mysql", "pgsql", "gaussdb", "redis", "rabbitmq", "wapp", "seata"):
             ok, detail = _tcp(str(p.get("host", "")), p.get("port") or CATALOG_BY_TYPE[typ]["default_port"])
         elif typ == "kafka":
             bc = str(p.get("bootstrap", "")).split(",")[0].strip()
@@ -302,6 +408,25 @@ def test_instance(iid, user="admin"):
             else:
                 h, po = bc, 9092
             ok, detail = _tcp(h, po)
+        elif typ == "zookeeper":
+            ok, detail = _zk_probe(str(p.get("host", "")), p.get("port") or 2181)
+        elif typ == "nacos":
+            host = str(p.get("host", "")); port = p.get("port", 8848) or 8848
+            ctx = str(p.get("context_path") or "/nacos").strip()
+            if not ctx.startswith("/"):
+                ctx = "/" + ctx
+            ctx = ctx.rstrip("/")
+            urls = ["http://%s:%s%s/actuator/health" % (host, port, ctx),
+                    "http://%s:%s%s/" % (host, port, ctx)]
+            ok, detail = _http_or_tcp(host, port, urls)
+        elif typ == "springcloud":
+            host = str(p.get("host", "")); port = p.get("port", 8080) or 8080
+            ctx = str(p.get("context_path") or "").strip().strip("/")
+            hp = str(p.get("health_path") or "/actuator/health").strip()
+            if not hp.startswith("/"):
+                hp = "/" + hp
+            path = ("/" + ctx if ctx else "") + hp
+            ok, detail = _http_or_tcp(host, port, ["http://%s:%s%s" % (host, port, path)])
         elif typ == "nginx":
             host = str(p.get("host", "")); port = p.get("port", 80) or 80
             path = str(p.get("health_path", "/") or "/")
