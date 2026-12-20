@@ -20,7 +20,8 @@ const vnc = reactive({ url: '', name: '', project: '', server_id: '', loading: f
 const vncBusy = ref('');
 const confirmState = reactive({ title: '', message: '', okText: '确认', action: null });
 const createForm = reactive({ project: '', name: '', image_id: '', flavor_id: '', network_id: '', key_name: '' });
-const options = reactive({ images: [], flavors: [], networks: [], projects: [] });
+const createErr = ref('');
+const options = reactive({ images: [], flavors: [], networks: [], projects: [], keypairs: [] });
 
 async function load() {
   try {
@@ -116,7 +117,20 @@ function refreshVnc() {
   if (s) openVnc(s);
 }
 
+async function loadOptions(project = '') {
+  const url = '/api/iaas/keypairs' + (project ? '?project=' + encodeURIComponent(project) : '');
+  try {
+    options.keypairs = await api(url);
+  } catch (e) {
+    options.keypairs = [];
+  }
+  if (createForm.key_name && !options.keypairs.some(k => k.name === createForm.key_name)) {
+    createForm.key_name = '';
+  }
+}
+
 async function openCreate() {
+  createErr.value = '';
   try {
     const [imgs, flavs, nets, projs] = await Promise.all([
       api('/api/iaas/images'), api('/api/iaas/flavors'), api('/api/iaas/networks'), api('/api/iaas/projects'),
@@ -124,7 +138,8 @@ async function openCreate() {
     options.images = imgs.filter(i => i.status === 'active');
     options.flavors = flavs;
     options.networks = nets;
-    options.projects = projs;
+    options.projects = projs.filter(p => p.accessible !== false);
+    if (!options.projects.length) options.projects = projs;
   } catch (e) {
     return toast(e.message, 'err');
   }
@@ -136,18 +151,25 @@ async function openCreate() {
     network_id: options.networks.length ? options.networks[0].id : '',
     key_name: '',
   });
+  await loadOptions(createForm.project);
   showCreate.value = true;
 }
 
 async function submitCreate() {
-  const body = {
-    project: createForm.project, name: createForm.name.trim(), image_id: createForm.image_id,
-    flavor_id: createForm.flavor_id, network_id: createForm.network_id, key_name: createForm.key_name.trim(),
-  };
-  if (!body.name) throw new Error('请输入虚拟机名称');
-  const r = await api('/api/iaas/servers', { method: 'POST', body });
-  toast(`已提交创建 ${r.name}，正在后台构建`, 'ok');
-  setTimeout(load, 1500);
+  createErr.value = '';
+  try {
+    const body = {
+      project: createForm.project, name: createForm.name.trim(), image_id: createForm.image_id,
+      flavor_id: createForm.flavor_id, network_id: createForm.network_id, key_name: createForm.key_name,
+    };
+    if (!body.name) throw new Error('请输入虚拟机名称');
+    const r = await api('/api/iaas/servers', { method: 'POST', body });
+    toast(`已提交创建 ${r.name}，正在后台构建`, 'ok');
+    setTimeout(load, 1500);
+  } catch (e) {
+    createErr.value = e.message || String(e);
+    throw e;
+  }
 }
 </script>
 
@@ -172,13 +194,14 @@ async function submitCreate() {
   </div>
 
   <Modal v-model="showCreate" title="创建虚拟机" width="620px" ok-text="创建" busy-text="提交中..." :action="submitCreate">
+    <div v-if="createErr" class="banner banner-err" style="margin:0 0 12px">{{ createErr }}</div>
     <div class="form-grid">
       <label class="field"><span>项目</span>
-        <select v-model="createForm.project">
+        <select v-model="createForm.project" @change="loadOptions(createForm.project)">
           <option v-for="p in options.projects" :key="p.id || p.name" :value="p.name">{{ p.name }}</option>
         </select>
       </label>
-      <label class="field"><span>虚拟机名称</span><input v-model="createForm.name" type="text" placeholder="如 vm-web-01"></label>
+      <label class="field"><span>虚拟机名称</span><input v-model="createForm.name" type="text" placeholder="如 vm-web-01" maxlength="63"></label>
       <label class="field"><span>镜像</span>
         <select v-model="createForm.image_id">
           <option v-for="i in options.images" :key="i.id" :value="i.id">{{ i.name }}（{{ i.disk_format }} · {{ fmtBytes(i.size) }}）</option>
@@ -194,8 +217,13 @@ async function submitCreate() {
           <option v-for="n in options.networks" :key="n.id" :value="n.id">{{ n.name }}{{ n['router:external'] ? '（外部）' : '' }}{{ n.shared ? '（共享）' : '' }}</option>
         </select>
       </label>
-      <label class="field"><span>SSH 密钥名称（可选）</span><input v-model="createForm.key_name" type="text" placeholder="留空表示不注入密钥"></label>
-      <div class="field full"><div class="hint">虚拟机创建后将接入所选网络，可在控制台或通过浮动 IP 访问。使用 cloud-init 镜像可自动注入密钥。</div></div>
+      <label class="field"><span>SSH 密钥（可选）</span>
+        <select v-model="createForm.key_name">
+          <option value="">不注入密钥</option>
+          <option v-for="k in options.keypairs" :key="k.name" :value="k.name">{{ k.name }}</option>
+        </select>
+      </label>
+      <div class="field full"><div class="hint">名称支持中文、字母、数字及 . _ -；虚拟机创建后将接入所选网络，可在控制台或通过浮动 IP 访问。使用 cloud-init 镜像可自动注入密钥。</div></div>
     </div>
   </Modal>
 

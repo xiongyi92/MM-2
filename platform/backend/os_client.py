@@ -101,8 +101,16 @@ class OSClient:
         if cached and not refresh and ts > time.time() - 60:
             return cached
         d = self._call("identity", "/projects", project=None)
-        out = [{"id": p["id"], "name": p["name"], "enabled": p.get("enabled", True),
-                "description": p.get("description", "")} for p in d.get("projects", [])]
+        out = []
+        for p in d.get("projects", []):
+            item = {"id": p["id"], "name": p["name"], "enabled": p.get("enabled", True),
+                    "description": p.get("description", "")}
+            try:
+                self._auth(item["name"])
+                item["accessible"] = True
+            except HttpError:
+                item["accessible"] = False
+            out.append(item)
         self._proj_cache = (time.time(), out)
         return out
 
@@ -186,6 +194,15 @@ class OSClient:
         if key_name:
             body["server"]["key_name"] = key_name
         return self._call("compute", "/servers", method="POST", body=body, project=project, timeout=30)
+
+    def keypairs(self, project=None):
+        d = self._call("compute", "/os-keypairs", project=project or None)
+        out = []
+        for k in d.get("keypairs", []):
+            kp = k.get("keypair", {})
+            out.append({"name": kp.get("name", ""), "fingerprint": kp.get("fingerprint", "")})
+        out.sort(key=lambda x: x["name"])
+        return out
 
     def hypervisor_stats(self):
         d = self._call("compute", "/os-hypervisors/statistics")

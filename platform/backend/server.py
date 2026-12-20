@@ -88,6 +88,46 @@ def _agent_get(path, timeout=20):
         raise _agent_error(e)
 
 
+def _os_error(e, prefix=""):
+    """把 OpenStack 错误响应（嵌套 JSON / unicode 转义）转换为可读的 ApiError。"""
+    msg = str(e.body or "")
+    try:
+        d = json.loads(msg)
+
+        def find(o):
+            if isinstance(o, dict):
+                if o.get("message"):
+                    return str(o["message"])
+                for v in o.values():
+                    r = find(v)
+                    if r:
+                        return r
+            elif isinstance(o, list):
+                for v in o:
+                    r = find(v)
+                    if r:
+                        return r
+            return ""
+
+        text = find(d)
+        if text:
+            msg = text
+    except Exception:
+        pass
+    low = msg.lower()
+    if e.status == 401 or "requires authentication" in low or "unauthorized" in low:
+        msg = "Keystone 认证失败：当前账号无权访问该项目，请选择其他项目"
+    elif "key_name" in low or "keypair" in low:
+        msg = "SSH 密钥不存在，请重新选择或留空"
+    elif "no valid host" in low or "not enough hosts" in low or "no hosts available" in low:
+        msg = "计算节点资源不足（CPU / 内存 / 磁盘），请选择更小规格或释放资源后重试"
+    elif "quota" in low or "exceeded" in low:
+        msg = "项目配额不足：" + msg
+    elif "network" in low and ("not found" in low or "could not be found" in low):
+        msg = "所选网络不存在或不属于当前项目：" + msg
+    return ApiError((prefix + msg)[:400])
+
+
 def _agent_post(path, body=None, timeout=60):
     try:
         return agent_post(path, body, timeout=timeout)
@@ -257,14 +297,30 @@ def iaas_create_server(ctx):
     image_id = str(b.get("image_id", "")).strip()
     flavor_id = str(b.get("flavor_id", "")).strip()
     network_id = str(b.get("network_id", "")).strip()
+    key_name = str(b.get("key_name", "")).strip()
     if not name or not image_id or not flavor_id or not network_id:
         raise ApiError("名称、镜像、规格、网络均为必填项")
-    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,62}$", name):
-        raise ApiError("虚拟机名称不合法")
-    resp = os_client.create_server(project, name, image_id, flavor_id, network_id, str(b.get("key_name", "")).strip())
+    if len(name) > 63 or not re.match(r"^[A-Za-z0-9\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff._-]*$", name):
+        raise ApiError("虚拟机名称需以字母、数字或中文开头，仅支持字母、数字、中文、点、下划线、中划线，最长 63 个字符")
+    try:
+        resp = os_client.create_server(project, name, image_id, flavor_id, network_id, key_name)
+    except HttpError as e:
+        low = str(e.body or "").lower()
+        if key_name and ("key_name" in low or "keypair" in low):
+            raise ApiError("SSH 密钥「%s」不存在，请重新选择或留空" % key_name)
+        raise _os_error(e, "创建虚拟机失败：")
     store.audit(ctx["user"], "创建虚拟机", "%s/%s" % (project, name), "image=%s flavor=%s net=%s" % (image_id, flavor_id, network_id))
     srv = (resp or {}).get("server", {})
     return {"id": srv.get("id", ""), "name": srv.get("name", name)}
+
+
+@route("GET", "/api/iaas/keypairs")
+def iaas_keypairs(ctx):
+    project = ctx["query"].get("project", [""])[0] or None
+    try:
+        return os_client.keypairs(project)
+    except HttpError as e:
+        raise _os_error(e, "获取 SSH 密钥失败：")
 
 
 @route("GET", "/api/iaas/images")

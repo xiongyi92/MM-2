@@ -559,6 +559,84 @@ Git URL|Git URL
 提交|Commit
 开始时间|Start Time
 构建通过 K8s Job（kaniko）执行；未配置 builder 镜像时按记录式构建生成镜像地址，供部署流水线消费。|Builds run via K8s Job (kaniko); without a builder image, a record-mode build generates the image address for the deploy pipeline.
+创建虚拟机|Create VM
+Nova 未返回控制台地址|Nova did not return a console URL
+▶ 触发构建|▶ Trigger Build
+仓库名称 *|Repository Name *
+仓库名称和 URL 不能为空|Repository name and URL are required
+暂无构建记录|No build records yet
+用途备注|Description / Notes
+耗时|Duration
+规格|Flavor
+触发|Trigger
+默认分支|Default branch
+CI 联动|CI linked
+IP 地址|IP Address
+SCM 仓库 *|SCM Repository *
+SSH 密钥（可选）|SSH Key (optional)
+↗ 新窗口打开|↗ Open in new window
+↻ 重新获取地址|↻ Refresh URL
+▶ 构建|▶ Build
+下载日志|Download Log
+不可达|Unreachable
+不注入密钥|No key injected
+仓库 / 分支|Repository / Branch
+仓库不可达：|Repository unreachable:
+仓库可达：|Repository reachable:
+全部构建记录|All Build Records
+全部项目|All Projects
+分支 / 构建配置|Branch / Build Config
+删除仓库|Delete Repository
+删除后实例及其磁盘将被释放，不可恢复。|The instance and its disks will be released and cannot be recovered.
+删除虚拟机|Delete VM
+刷新数据|Refresh Data
+加载虚拟机列表...|Loading VMs...
+去添加仓库|Add Repository
+名称支持中文、字母、数字及 . _ -；虚拟机创建后将接入所选网络，可在控制台或通过浮动 IP 访问。使用 cloud-init 镜像可自动注入密钥。|Name supports Chinese, letters, digits and . _ -; the VM will attach to the selected network and can be accessed via console or floating IP. Cloud-init images support SSH key injection.
+复制失败，请手动选择日志文本|Copy failed, please select log text manually
+复制日志|Copy Log
+如 my-app|e.g. my-app
+如 vm-web-01|e.g. vm-web-01
+实时刷新中|Live refresh
+实时自动刷新|Live auto-refresh
+宿主机|Host
+已接入代码仓库|Connected Repositories
+开始时间 / 耗时|Start Time / Duration
+手动|Manual
+控制台通过 Nova os-getVNCConsole 获取一次性令牌并由 noVNC（192.168.43.5:6080）提供图形界面；黑屏表示虚拟机未运行、未安装图形环境或尚未完成启动，可先点击「启动」或等待系统引导。|The console obtains a one-time token via Nova os-getVNCConsole and renders in noVNC (192.168.43.5:6080); a black screen means the VM is stopped, has no graphical environment, or is still booting—try Start or wait for boot.
+搜索仓库 / 分支 / 镜像 / 提交|Search repository / branch / image / commit
+搜索仓库名称 / URL / 分支 / 镜像|Search repository name / URL / branch / image
+支持 HTTPS / SSH Git 地址；镜像仓库地址留空时使用仓库名称作为镜像名。|Supports HTTPS / SSH Git URLs; if the image repository is empty, the repository name is used as the image name.
+日志已复制|Log copied
+暂无 SCM 仓库|No SCM repositories yet
+暂无日志|No logs yet
+暂无日志可复制|No logs to copy
+暂无虚拟机|No VMs yet
+未测试|Not tested
+构建失败次数|Failed Builds
+构建已触发：|Build triggered:
+构建成功次数|Successful Builds
+正在向 Nova 申请 VNC 控制台令牌...|Requesting VNC console token from Nova...
+没有匹配的仓库|No matching repositories
+没有匹配的构建记录|No matching build records
+浮动|Floating
+添加 Git 仓库后，可测试连通性、触发 CI 构建并联动部署流水线|Add a Git repository to test connectivity, trigger CI builds and link deploy pipelines
+添加 SCM 仓库并触发一次构建，构建日志会显示在这里|Add an SCM repository and trigger a build; logs will appear here
+清除搜索|Clear Search
+清除筛选|Clear Filters
+留空使用默认分支|Leave empty to use default branch
+联动流水线|Linked Pipeline
+获取 VNC 控制台失败：|Failed to get VNC console:
+虚拟机名称|VM Name
+触发 / 流水线|Trigger / Pipeline
+试试更换关键词|Try different keywords
+试试更换关键词或状态筛选|Try different keywords or status filters
+还没有 SCM 仓库|No SCM repositories yet
+还没有可用的 SCM 仓库，|No available SCM repository yet,
+连通性|Connectivity
+（共享）| (shared)
+（外部）| (external)
+＋ 创建虚拟机|＋ Create VM
 """.strip()
 
 PHRASES_TEXT = """
@@ -1033,6 +1111,14 @@ PHRASES_TEXT = """
 将删除|will delete
 需要确认|requires confirmation
 确认继续|confirm to continue
+条构建记录| build records
+个仓库| repositories
+台 · 运行 | VMs · running 
+ 台| VMs
+测试中...|Testing...
+已提交创建 |Creation submitted: 
+，正在后台构建|, building in background
+已提交删除 |Deletion submitted: 
 """.strip()
 
 CHARS_TEXT = """

@@ -56,7 +56,7 @@ def add_repo(data):
         (name, url, str(data.get("branch") or "main"), str(data.get("credentials") or ""),
          str(data.get("dockerfile") or "Dockerfile"), str(data.get("image") or ""),
          str(data.get("description") or ""), now, now))
-    return {"id": rid}
+    return {"id": rid, "name": name}
 
 
 def update_repo(rid, data):
@@ -184,7 +184,7 @@ def _run_build(bid, repo, branch, full_image, pipeline_id):
         except Exception as e:
             L("警告：git 校验跳过（%s）" % str(e)[:120])
         # 2) 尝试 K8s Job 构建（若配置了 builder 镜像）
-        build_job_image = (store.query_one("SELECT value FROM settings WHERE key='ci_builder_image'") or {})
+        build_job_image = (store.local_query("SELECT value FROM settings WHERE key=?", ("ci_builder_image",)) or [{}])[0]
         builder = str(build_job_image.get("value") or "").strip() if build_job_image else ""
         if builder:
             try:
