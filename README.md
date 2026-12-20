@@ -114,8 +114,7 @@
 │   ├── frontend/                # Vue 3 + Vite 前端（含 ServicesView.vue）
 │   ├── k8s/                     # K8s 清单
 │   └── deploy-platform.sh       # 平台一键部署
-├── downloads/ui/                # UI 验证截图（access/服务订阅/查询单元格等）
-└── .workbuddy-ai/memory/        # 会话工作记忆
+└── downloads/ui/                # UI 验证截图（access/服务订阅/查询单元格等）
 ```
 
 ## 说明与注意
