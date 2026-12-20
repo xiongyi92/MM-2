@@ -389,6 +389,43 @@ S 层 · 服务与中间件|Layer S · Services & middleware
 字节|bytes
 无内容|No content
 暂无|No
+应用商店|App Store
+应用仓库|App Repositories
+应用模板|App Templates
+应用实例|App Instances
+已部署|Deployed
+添加仓库|Add Repository
+添加应用仓库|Add App Repository
+保存为应用模板|Save as App Template
+发布应用|Deploy App
+仓库列表|Repository List
+仓库名称|Repository Name
+仓库地址|Repository URL
+仓库说明|Repository Description
+显示名称|Display Name
+来源仓库|Source Repository
+应用版本|App Version
+应用名称|App Name
+模板名称|Template Name
+发布时间|Release Time
+版本|Version
+说明|Description
+命名空间|Namespace
+Helm 仓库管理 · 应用模板 · 应用实例发布（KubeSphere 风格 App Store）|Helm Repository Management · App Templates · App Instance Deployment (KubeSphere-style App Store)
+暂无仓库，请先添加|No repositories yet, please add one first
+暂无应用模板|No app templates
+暂无应用实例|No app instances
+暂无 chart，点击「刷新索引」拉取|No charts, click "Refresh Index" to fetch
+暂无说明|No description
+刷新索引|Refresh Index
+刷新中...|Refreshing...
+存为模板|Save as Template
+仓库名称和地址不能为空|Repository name and URL are required
+应用仓库已添加|App repository added
+应用模板已保存|App template saved
+应用名称和 chart 不能为空|App name and chart are required
+应用已发布|App deployed
+应用发布失败，请查看状态|App deployment failed, please check status
 """.strip()
 
 PHRASES_TEXT = """

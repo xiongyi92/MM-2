@@ -1,7 +1,7 @@
 [
   {
     "zh": "状态",
-    "count": 30,
+    "count": 31,
     "files": [
       "platform/frontend/src/views/AccessView.vue:88",
       "platform/frontend/src/views/AccessView.vue:135",
@@ -10,6 +10,7 @@
       "platform/frontend/src/views/AlertsView.vue:57",
       "platform/frontend/src/views/AlertsView.vue:62",
       "platform/frontend/src/views/ApplicationsView.vue:60",
+      "platform/frontend/src/views/AppStoreView.vue:160",
       "platform/frontend/src/views/IaasResourcesView.vue:32",
       "platform/frontend/src/views/IaasResourcesView.vue:37",
       "platform/frontend/src/views/IaasResourcesView.vue:44",
@@ -69,13 +70,17 @@
   },
   {
     "zh": "删除",
-    "count": 20,
+    "count": 24,
     "files": [
       "platform/frontend/src/components/PipelineFormModal.vue:334",
       "platform/frontend/src/views/AccessView.vue:158",
       "platform/frontend/src/views/AccessView.vue:89",
       "platform/frontend/src/views/AccessView.vue:97",
       "platform/frontend/src/views/AlertsView.vue:48",
+      "platform/frontend/src/views/AppStoreView.vue:168",
+      "platform/frontend/src/views/AppStoreView.vue:169",
+      "platform/frontend/src/views/AppStoreView.vue:170",
+      "platform/frontend/src/views/AppStoreView.vue:217",
       "platform/frontend/src/views/IaasServersView.vue:57",
       "platform/frontend/src/views/NotificationsView.vue:168",
       "platform/frontend/src/views/NotificationsView.vue:89",
@@ -155,6 +160,24 @@
     ]
   },
   {
+    "zh": "命名空间",
+    "count": 12,
+    "files": [
+      "platform/frontend/src/components/PipelineFormModal.vue:261",
+      "platform/frontend/src/views/ApplicationsView.vue:37",
+      "platform/frontend/src/views/ApplicationsView.vue:89",
+      "platform/frontend/src/views/AppStoreView.vue:159",
+      "platform/frontend/src/views/AppStoreView.vue:288",
+      "platform/frontend/src/views/LogsView.vue:78",
+      "platform/frontend/src/views/PaasEventsView.vue:43",
+      "platform/frontend/src/views/PaasNodesView.vue:61",
+      "platform/frontend/src/views/PaasWorkloadsView.vue:297",
+      "platform/frontend/src/views/WorkspacesView.vue:118",
+      "platform/frontend/src/views/WorkspacesView.vue:192",
+      "platform/frontend/src/views/WorkspacesView.vue:212"
+    ]
+  },
+  {
     "zh": "端口",
     "count": 11,
     "files": [
@@ -186,22 +209,6 @@
       "platform/frontend/src/views/PaasWorkloadsView.vue:342",
       "platform/frontend/src/views/PaasWorkloadsView.vue:373",
       "platform/frontend/src/views/UpgradesView.vue:168"
-    ]
-  },
-  {
-    "zh": "命名空间",
-    "count": 10,
-    "files": [
-      "platform/frontend/src/components/PipelineFormModal.vue:261",
-      "platform/frontend/src/views/ApplicationsView.vue:37",
-      "platform/frontend/src/views/ApplicationsView.vue:89",
-      "platform/frontend/src/views/LogsView.vue:78",
-      "platform/frontend/src/views/PaasEventsView.vue:43",
-      "platform/frontend/src/views/PaasNodesView.vue:61",
-      "platform/frontend/src/views/PaasWorkloadsView.vue:297",
-      "platform/frontend/src/views/WorkspacesView.vue:118",
-      "platform/frontend/src/views/WorkspacesView.vue:192",
-      "platform/frontend/src/views/WorkspacesView.vue:212"
     ]
   },
   {
@@ -269,6 +276,37 @@
     ]
   },
   {
+    "zh": "说明",
+    "count": 10,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:149",
+      "platform/frontend/src/views/AppStoreView.vue:155",
+      "platform/frontend/src/views/AppStoreView.vue:265",
+      "platform/frontend/src/views/AppStoreView.vue:276",
+      "platform/frontend/src/views/PaasWorkloadsView.vue:342",
+      "platform/frontend/src/views/SaasDatabaseView.vue:478",
+      "platform/frontend/src/views/SaasMiddlewareView.vue:319",
+      "platform/frontend/src/views/ServicesView.vue:283",
+      "platform/frontend/src/views/SettingsView.vue:573",
+      "platform/frontend/src/views/UpgradesView.vue:168"
+    ]
+  },
+  {
+    "zh": "应用",
+    "count": 9,
+    "files": [
+      "platform/frontend/src/views/ApplicationsView.vue:36",
+      "platform/frontend/src/views/AppStoreView.vue:158",
+      "platform/frontend/src/views/OverviewView.vue:46",
+      "platform/frontend/src/views/PaasWorkloadsView.vue:318",
+      "platform/frontend/src/views/PipelinesView.vue:60",
+      "platform/frontend/src/views/PipelinesView.vue:88",
+      "platform/frontend/src/views/UpgradesView.vue:32",
+      "platform/frontend/src/views/WorkbenchView.vue:36",
+      "platform/frontend/src/views/WorkbenchView.vue:69"
+    ]
+  },
+  {
     "zh": "项目",
     "count": 9,
     "files": [
@@ -298,20 +336,6 @@
     ]
   },
   {
-    "zh": "应用",
-    "count": 8,
-    "files": [
-      "platform/frontend/src/views/ApplicationsView.vue:36",
-      "platform/frontend/src/views/OverviewView.vue:46",
-      "platform/frontend/src/views/PaasWorkloadsView.vue:318",
-      "platform/frontend/src/views/PipelinesView.vue:60",
-      "platform/frontend/src/views/PipelinesView.vue:88",
-      "platform/frontend/src/views/UpgradesView.vue:32",
-      "platform/frontend/src/views/WorkbenchView.vue:36",
-      "platform/frontend/src/views/WorkbenchView.vue:69"
-    ]
-  },
-  {
     "zh": "编辑",
     "count": 8,
     "files": [
@@ -329,7 +353,7 @@
     "zh": "↻ 刷新",
     "count": 7,
     "files": [
-      "platform/frontend/src/App.vue:233",
+      "platform/frontend/src/App.vue:237",
       "platform/frontend/src/views/SaasDatabaseView.vue:459",
       "platform/frontend/src/views/SaasDatabaseView.vue:529",
       "platform/frontend/src/views/SaasMiddlewareView.vue:487",
@@ -368,8 +392,8 @@
     "zh": "流水线",
     "count": 7,
     "files": [
-      "platform/frontend/src/router.js:47",
-      "platform/frontend/src/router.js:48",
+      "platform/frontend/src/router.js:50",
+      "platform/frontend/src/router.js:51",
       "platform/frontend/src/views/ApplicationsView.vue:59",
       "platform/frontend/src/views/OverviewView.vue:45",
       "platform/frontend/src/views/PipelinesView.vue:55",
@@ -430,7 +454,7 @@
     "zh": "服务实例不存在",
     "count": 6,
     "files": [
-      "platform/backend/server.py:1389",
+      "platform/backend/server.py:1390",
       "platform/backend/services.py:209",
       "platform/backend/services.py:233",
       "platform/backend/services.py:243",
@@ -439,24 +463,12 @@
     ]
   },
   {
-    "zh": "说明",
-    "count": 6,
-    "files": [
-      "platform/frontend/src/views/PaasWorkloadsView.vue:342",
-      "platform/frontend/src/views/SaasDatabaseView.vue:478",
-      "platform/frontend/src/views/SaasMiddlewareView.vue:319",
-      "platform/frontend/src/views/ServicesView.vue:283",
-      "platform/frontend/src/views/SettingsView.vue:573",
-      "platform/frontend/src/views/UpgradesView.vue:168"
-    ]
-  },
-  {
     "zh": "云管平台",
     "count": 5,
     "files": [
       "platform/backend/config_center.py:33",
       "platform/backend/config_center.py:424",
-      "platform/frontend/src/App.vue:21",
+      "platform/frontend/src/App.vue:22",
       "platform/frontend/src/branding.js:6",
       "platform/frontend/src/views/LoginView.vue:9"
     ]
@@ -484,6 +496,17 @@
     ]
   },
   {
+    "zh": "显示名称",
+    "count": 5,
+    "files": [
+      "platform/frontend/src/views/AccessView.vue:132",
+      "platform/frontend/src/views/AccessView.vue:147",
+      "platform/frontend/src/views/AppStoreView.vue:263",
+      "platform/frontend/src/views/WorkspacesView.vue:182",
+      "platform/frontend/src/views/WorkspacesView.vue:191"
+    ]
+  },
+  {
     "zh": "条",
     "count": 5,
     "files": [
@@ -498,7 +521,7 @@
     "zh": "活跃告警",
     "count": 5,
     "files": [
-      "platform/frontend/src/App.vue:224",
+      "platform/frontend/src/App.vue:225",
       "platform/frontend/src/views/AlertsView.vue:119",
       "platform/frontend/src/views/AlertsView.vue:137",
       "platform/frontend/src/views/OverviewView.vue:155",
@@ -520,10 +543,10 @@
     "zh": "监控与告警",
     "count": 5,
     "files": [
-      "platform/frontend/src/router.js:43",
-      "platform/frontend/src/router.js:44",
-      "platform/frontend/src/router.js:45",
       "platform/frontend/src/router.js:46",
+      "platform/frontend/src/router.js:47",
+      "platform/frontend/src/router.js:48",
+      "platform/frontend/src/router.js:49",
       "platform/frontend/src/views/OverviewView.vue:106"
     ]
   },
@@ -553,7 +576,7 @@
     "zh": "项目不存在",
     "count": 5,
     "files": [
-      "platform/backend/server.py:1500",
+      "platform/backend/server.py:1501",
       "platform/backend/workspaces.py:147",
       "platform/backend/workspaces.py:162",
       "platform/backend/workspaces.py:179",
@@ -574,10 +597,10 @@
     "zh": "P 层 · 容器平台",
     "count": 4,
     "files": [
-      "platform/frontend/src/router.js:35",
-      "platform/frontend/src/router.js:36",
       "platform/frontend/src/router.js:37",
-      "platform/frontend/src/router.js:38"
+      "platform/frontend/src/router.js:38",
+      "platform/frontend/src/router.js:39",
+      "platform/frontend/src/router.js:40"
     ]
   },
   {
@@ -641,6 +664,16 @@
     ]
   },
   {
+    "zh": "已删除",
+    "count": 4,
+    "files": [
+      "platform/frontend/src/views/AccessView.vue:79",
+      "platform/frontend/src/views/AppStoreView.vue:139",
+      "platform/frontend/src/views/NotificationsView.vue:80",
+      "platform/frontend/src/views/WorkspacesView.vue:104"
+    ]
+  },
+  {
     "zh": "开始时间",
     "count": 4,
     "files": [
@@ -661,16 +694,6 @@
     ]
   },
   {
-    "zh": "显示名称",
-    "count": 4,
-    "files": [
-      "platform/frontend/src/views/AccessView.vue:132",
-      "platform/frontend/src/views/AccessView.vue:147",
-      "platform/frontend/src/views/WorkspacesView.vue:182",
-      "platform/frontend/src/views/WorkspacesView.vue:191"
-    ]
-  },
-  {
     "zh": "服务健康检查",
     "count": 4,
     "files": [
@@ -678,6 +701,26 @@
       "platform/backend/pipelines.py:271",
       "platform/backend/pipelines.py:280",
       "platform/frontend/src/components/PipelineFormModal.vue:34"
+    ]
+  },
+  {
+    "zh": "服务目录",
+    "count": 4,
+    "files": [
+      "platform/frontend/src/router.js:43",
+      "platform/frontend/src/router.js:44",
+      "platform/frontend/src/router.js:45",
+      "platform/frontend/src/views/ServicesView.vue:235"
+    ]
+  },
+  {
+    "zh": "版本",
+    "count": 4,
+    "files": [
+      "platform/frontend/src/views/ApplicationsView.vue:41",
+      "platform/frontend/src/views/AppStoreView.vue:147",
+      "platform/frontend/src/views/AppStoreView.vue:275",
+      "platform/frontend/src/views/AppStoreView.vue:287"
     ]
   },
   {
@@ -694,10 +737,10 @@
     "zh": "系统",
     "count": 4,
     "files": [
-      "platform/frontend/src/router.js:49",
-      "platform/frontend/src/router.js:50",
-      "platform/frontend/src/router.js:51",
-      "platform/frontend/src/router.js:52"
+      "platform/frontend/src/router.js:52",
+      "platform/frontend/src/router.js:53",
+      "platform/frontend/src/router.js:54",
+      "platform/frontend/src/router.js:55"
     ]
   },
   {
@@ -705,7 +748,7 @@
     "count": 3,
     "files": [
       "platform/backend/prom_client.py:125",
-      "platform/backend/server.py:1253",
+      "platform/backend/server.py:1254",
       "platform/frontend/src/views/AlertsView.vue:86"
     ]
   },
@@ -714,7 +757,7 @@
     "count": 3,
     "files": [
       "platform/backend/config_center.py:35",
-      "platform/frontend/src/App.vue:22",
+      "platform/frontend/src/App.vue:23",
       "platform/frontend/src/branding.js:8"
     ]
   },
@@ -731,8 +774,8 @@
     "zh": "S 层 · 服务与中间件",
     "count": 3,
     "files": [
-      "platform/frontend/src/router.js:39",
-      "platform/frontend/src/router.js:40",
+      "platform/frontend/src/router.js:41",
+      "platform/frontend/src/router.js:42",
       "platform/frontend/src/views/OverviewView.vue:91"
     ]
   },
@@ -752,6 +795,15 @@
       "platform/frontend/src/views/NotificationsView.vue:93",
       "platform/frontend/src/views/NotificationsView.vue:102",
       "platform/frontend/src/views/NotificationsView.vue:159"
+    ]
+  },
+  {
+    "zh": "保存",
+    "count": 3,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:271",
+      "platform/frontend/src/views/SaasDatabaseView.vue:495",
+      "platform/frontend/src/views/ServicesView.vue:265"
     ]
   },
   {
@@ -785,7 +837,7 @@
     "zh": "创建虚拟机",
     "count": 3,
     "files": [
-      "platform/backend/server.py:261",
+      "platform/backend/server.py:262",
       "platform/frontend/src/views/IaasServersView.vue:174",
       "platform/frontend/src/views/WorkbenchView.vue:44"
     ]
@@ -804,8 +856,8 @@
     "count": 3,
     "files": [
       "platform/backend/pipelines.py:100",
-      "platform/backend/server.py:372",
-      "platform/backend/server.py:869"
+      "platform/backend/server.py:373",
+      "platform/backend/server.py:870"
     ]
   },
   {
@@ -813,8 +865,8 @@
     "count": 3,
     "files": [
       "platform/backend/pipelines.py:102",
-      "platform/backend/server.py:374",
-      "platform/backend/server.py:871"
+      "platform/backend/server.py:375",
+      "platform/backend/server.py:872"
     ]
   },
   {
@@ -822,7 +874,7 @@
     "count": 3,
     "files": [
       "platform/backend/pipelines.py:606",
-      "platform/frontend/src/router.js:48",
+      "platform/frontend/src/router.js:51",
       "platform/frontend/src/views/PipelinesView.vue:199"
     ]
   },
@@ -884,18 +936,9 @@
     "zh": "密码至少 6 位",
     "count": 3,
     "files": [
-      "platform/backend/iam.py:163",
-      "platform/backend/iam.py:196",
+      "platform/backend/iam.py:164",
+      "platform/backend/iam.py:197",
       "platform/frontend/src/views/AccessView.vue:41"
-    ]
-  },
-  {
-    "zh": "已删除",
-    "count": 3,
-    "files": [
-      "platform/frontend/src/views/AccessView.vue:79",
-      "platform/frontend/src/views/NotificationsView.vue:80",
-      "platform/frontend/src/views/WorkspacesView.vue:104"
     ]
   },
   {
@@ -962,19 +1005,10 @@
     ]
   },
   {
-    "zh": "服务目录",
-    "count": 3,
-    "files": [
-      "platform/frontend/src/router.js:41",
-      "platform/frontend/src/router.js:42",
-      "platform/frontend/src/views/ServicesView.vue:235"
-    ]
-  },
-  {
     "zh": "服务订阅",
     "count": 3,
     "files": [
-      "platform/frontend/src/router.js:41",
+      "platform/frontend/src/router.js:43",
       "platform/frontend/src/views/WorkbenchView.vue:37",
       "platform/frontend/src/views/WorkbenchView.vue:45"
     ]
@@ -994,7 +1028,7 @@
     "files": [
       "platform/backend/pipelines.py:192",
       "platform/backend/pipelines.py:289",
-      "platform/backend/server.py:1311"
+      "platform/backend/server.py:1312"
     ]
   },
   {
@@ -1028,8 +1062,8 @@
     "zh": "用户不存在",
     "count": 3,
     "files": [
-      "platform/backend/iam.py:185",
-      "platform/backend/iam.py:219",
+      "platform/backend/iam.py:186",
+      "platform/backend/iam.py:220",
       "platform/backend/workspaces.py:182"
     ]
   },
@@ -1118,8 +1152,8 @@
     "zh": "请选择网桥",
     "count": 3,
     "files": [
-      "platform/backend/server.py:714",
-      "platform/backend/server.py:728",
+      "platform/backend/server.py:715",
+      "platform/backend/server.py:729",
       "platform/frontend/src/views/SaasMiddlewareView.vue:308"
     ]
   },
@@ -1137,7 +1171,7 @@
     "count": 3,
     "files": [
       "platform/backend/pipelines.py:606",
-      "platform/frontend/src/router.js:47",
+      "platform/frontend/src/router.js:50",
       "platform/frontend/src/views/PipelinesView.vue:198"
     ]
   },
@@ -1165,6 +1199,14 @@
     "files": [
       "platform/backend/bundles.py:460",
       "platform/backend/k8s_ext.py:60"
+    ]
+  },
+  {
+    "zh": "<button class=\"btn btn-xs btn-danger\" data-act=\"del\">删除</button>",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:169",
+      "platform/frontend/src/views/AppStoreView.vue:170"
     ]
   },
   {
@@ -1211,8 +1253,8 @@
     "zh": "I 层 · 基础设施",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:33",
-      "platform/frontend/src/router.js:34"
+      "platform/frontend/src/router.js:35",
+      "platform/frontend/src/router.js:36"
     ]
   },
   {
@@ -1260,7 +1302,7 @@
     "count": 2,
     "files": [
       "platform/backend/agent.py:318",
-      "platform/backend/server.py:462"
+      "platform/backend/server.py:463"
     ]
   },
   {
@@ -1283,8 +1325,8 @@
     "zh": "key 不能为空",
     "count": 2,
     "files": [
-      "platform/backend/server.py:684",
-      "platform/backend/server.py:695"
+      "platform/backend/server.py:685",
+      "platform/backend/server.py:696"
     ]
   },
   {
@@ -1307,8 +1349,8 @@
     "zh": "permissions 必须为数组",
     "count": 2,
     "files": [
-      "platform/backend/iam.py:249",
-      "platform/backend/iam.py:273"
+      "platform/backend/iam.py:250",
+      "platform/backend/iam.py:274"
     ]
   },
   {
@@ -1376,11 +1418,11 @@
     ]
   },
   {
-    "zh": "保存",
+    "zh": "仓库名称和地址不能为空",
     "count": 2,
     "files": [
-      "platform/frontend/src/views/SaasDatabaseView.vue:495",
-      "platform/frontend/src/views/ServicesView.vue:265"
+      "platform/backend/appstore.py:144",
+      "platform/frontend/src/views/AppStoreView.vue:64"
     ]
   },
   {
@@ -1443,7 +1485,7 @@
     "zh": "创建 RabbitMQ 队列",
     "count": 2,
     "files": [
-      "platform/backend/server.py:612",
+      "platform/backend/server.py:613",
       "platform/frontend/src/views/SaasMiddlewareView.vue:581"
     ]
   },
@@ -1451,7 +1493,7 @@
     "zh": "删除 Memcached 键",
     "count": 2,
     "files": [
-      "platform/backend/server.py:697",
+      "platform/backend/server.py:698",
       "platform/frontend/src/views/SaasMiddlewareView.vue:248"
     ]
   },
@@ -1459,7 +1501,7 @@
     "zh": "删除 OVS 流表",
     "count": 2,
     "files": [
-      "platform/backend/server.py:731",
+      "platform/backend/server.py:732",
       "platform/frontend/src/views/SaasMiddlewareView.vue:295"
     ]
   },
@@ -1467,7 +1509,7 @@
     "zh": "删除应用",
     "count": 2,
     "files": [
-      "platform/backend/server.py:412",
+      "platform/backend/server.py:413",
       "platform/frontend/src/views/PaasWorkloadsView.vue:361"
     ]
   },
@@ -1483,7 +1525,7 @@
     "zh": "删除流水线",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1303",
+      "platform/backend/server.py:1304",
       "platform/frontend/src/views/PipelinesView.vue:258"
     ]
   },
@@ -1501,6 +1543,14 @@
     "files": [
       "platform/frontend/src/views/ServicesView.vue:327",
       "platform/frontend/src/views/ServicesView.vue:337"
+    ]
+  },
+  {
+    "zh": "刷新",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:216",
+      "platform/frontend/src/views/AppStoreView.vue:168"
     ]
   },
   {
@@ -1536,6 +1586,14 @@
     ]
   },
   {
+    "zh": "发布",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:283",
+      "platform/frontend/src/views/AppStoreView.vue:239"
+    ]
+  },
+  {
     "zh": "取消",
     "count": 2,
     "files": [
@@ -1555,7 +1613,7 @@
     "zh": "回滚",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1340",
+      "platform/backend/server.py:1341",
       "platform/frontend/src/views/PaasWorkloadsView.vue:68"
     ]
   },
@@ -1603,7 +1661,7 @@
     "zh": "审计日志",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:51",
+      "platform/frontend/src/router.js:54",
       "platform/frontend/src/views/SettingsView.vue:577"
     ]
   },
@@ -1635,7 +1693,7 @@
     "zh": "工作台",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:31",
+      "platform/frontend/src/router.js:33",
       "platform/frontend/src/views/WorkbenchView.vue:86"
     ]
   },
@@ -1708,14 +1766,14 @@
     "count": 2,
     "files": [
       "platform/backend/iam.py:24",
-      "platform/backend/iam.py:111"
+      "platform/backend/iam.py:112"
     ]
   },
   {
     "zh": "应用 Service",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1334",
+      "platform/backend/server.py:1335",
       "platform/frontend/src/components/PipelineFormModal.vue:32"
     ]
   },
@@ -1723,8 +1781,32 @@
     "zh": "应用 StatefulSet",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1333",
+      "platform/backend/server.py:1334",
       "platform/frontend/src/components/PipelineFormModal.vue:31"
+    ]
+  },
+  {
+    "zh": "应用仓库",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:189",
+      "platform/frontend/src/views/AppStoreView.vue:198"
+    ]
+  },
+  {
+    "zh": "应用仓库不存在",
+    "count": 2,
+    "files": [
+      "platform/backend/appstore.py:64",
+      "platform/backend/appstore.py:171"
+    ]
+  },
+  {
+    "zh": "应用名称和 chart 不能为空",
+    "count": 2,
+    "files": [
+      "platform/backend/appstore.py:225",
+      "platform/frontend/src/views/AppStoreView.vue:122"
     ]
   },
   {
@@ -1733,6 +1815,30 @@
     "files": [
       "platform/backend/pipelines.py:143",
       "platform/backend/pipelines.py:145"
+    ]
+  },
+  {
+    "zh": "应用商店",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/router.js:45",
+      "platform/frontend/src/views/AppStoreView.vue:180"
+    ]
+  },
+  {
+    "zh": "应用实例",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:191",
+      "platform/frontend/src/views/AppStoreView.vue:200"
+    ]
+  },
+  {
+    "zh": "应用模板",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:190",
+      "platform/frontend/src/views/AppStoreView.vue:199"
     ]
   },
   {
@@ -1763,8 +1869,8 @@
     "zh": "总览",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:31",
-      "platform/frontend/src/router.js:32"
+      "platform/frontend/src/router.js:33",
+      "platform/frontend/src/router.js:34"
     ]
   },
   {
@@ -1779,7 +1885,7 @@
     "zh": "慢查询日志开关",
     "count": 2,
     "files": [
-      "platform/backend/server.py:517",
+      "platform/backend/server.py:518",
       "platform/frontend/src/views/SaasDatabaseView.vue:212"
     ]
   },
@@ -2007,18 +2113,34 @@
     ]
   },
   {
+    "zh": "添加",
+    "count": 2,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:260",
+      "platform/frontend/src/views/SaasMiddlewareView.vue:694"
+    ]
+  },
+  {
     "zh": "添加 OVS 流表",
     "count": 2,
     "files": [
-      "platform/backend/server.py:719",
+      "platform/backend/server.py:720",
       "platform/frontend/src/views/SaasMiddlewareView.vue:694"
+    ]
+  },
+  {
+    "zh": "添加应用仓库",
+    "count": 2,
+    "files": [
+      "platform/backend/server.py:1666",
+      "platform/frontend/src/views/AppStoreView.vue:260"
     ]
   },
   {
     "zh": "清空 Memcached",
     "count": 2,
     "files": [
-      "platform/backend/server.py:591",
+      "platform/backend/server.py:592",
       "platform/frontend/src/views/SaasMiddlewareView.vue:260"
     ]
   },
@@ -2042,7 +2164,7 @@
     "zh": "监控指标最多 24 个",
     "count": 2,
     "files": [
-      "platform/backend/server.py:966",
+      "platform/backend/server.py:967",
       "platform/frontend/src/views/SettingsView.vue:159"
     ]
   },
@@ -2098,7 +2220,7 @@
     "zh": "系统配置",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:50",
+      "platform/frontend/src/router.js:53",
       "platform/frontend/src/views/WorkbenchView.vue:50"
     ]
   },
@@ -2138,7 +2260,7 @@
     "zh": "自定义告警规则最多 60 条",
     "count": 2,
     "files": [
-      "platform/backend/server.py:1215",
+      "platform/backend/server.py:1216",
       "platform/frontend/src/views/SettingsView.vue:207"
     ]
   },
@@ -2178,8 +2300,8 @@
     "zh": "角色不存在",
     "count": 2,
     "files": [
-      "platform/backend/iam.py:270",
-      "platform/backend/iam.py:284"
+      "platform/backend/iam.py:271",
+      "platform/backend/iam.py:285"
     ]
   },
   {
@@ -2291,7 +2413,7 @@
     "count": 2,
     "files": [
       "platform/backend/bundles.py:381",
-      "platform/backend/server.py:1718"
+      "platform/backend/server.py:1811"
     ]
   },
   {
@@ -2314,7 +2436,7 @@
     "zh": "配置中心",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:49",
+      "platform/frontend/src/router.js:52",
       "platform/frontend/src/views/ConfigCenterView.vue:112"
     ]
   },
@@ -2354,8 +2476,8 @@
     "zh": "镜像地址不合法",
     "count": 2,
     "files": [
-      "platform/backend/server.py:391",
-      "platform/backend/server.py:888"
+      "platform/backend/server.py:392",
+      "platform/backend/server.py:889"
     ]
   },
   {
@@ -2410,7 +2532,7 @@
     "zh": "项目空间",
     "count": 2,
     "files": [
-      "platform/frontend/src/router.js:42",
+      "platform/frontend/src/router.js:44",
       "platform/frontend/src/views/WorkbenchView.vue:46"
     ]
   },
@@ -2859,6 +2981,13 @@
     ]
   },
   {
+    "zh": "<button class=\"btn btn-xs\" data-act=\"refresh\">刷新</button> <button class=\"btn btn-xs btn-danger\" data-act=\"del\">删除</button>",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:168"
+    ]
+  },
+  {
     "zh": "<button class=\"btn-link danger\" data-act=\"delete\" data-id=\"${esc(s.id)}\">删除</button>",
     "count": 1,
     "files": [
@@ -3233,21 +3362,21 @@
     "zh": "Agent Token 不能为空",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1038"
+      "platform/backend/server.py:1039"
     ]
   },
   {
     "zh": "Agent 正常，时间 %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1099"
+      "platform/backend/server.py:1100"
     ]
   },
   {
     "zh": "Alertmanager 告警 / 静默 / 规则 / 历史",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:44"
+      "platform/frontend/src/router.js:47"
     ]
   },
   {
@@ -3303,7 +3432,7 @@
     "zh": "CloudOps 云管平台",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:68"
+      "platform/frontend/src/router.js:71"
     ]
   },
   {
@@ -3324,7 +3453,7 @@
     "zh": "Deployment / StatefulSet / Pod / Service 管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:36"
+      "platform/frontend/src/router.js:38"
     ]
   },
   {
@@ -3338,7 +3467,7 @@
     "zh": "Deployment（无状态应用）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1325"
+      "platform/backend/server.py:1326"
     ]
   },
   {
@@ -3363,10 +3492,24 @@
     ]
   },
   {
+    "zh": "Helm 仓库 / 应用模板 / 应用实例发布",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/router.js:45"
+    ]
+  },
+  {
+    "zh": "Helm 仓库管理 · 应用模板 · 应用实例发布（KubeSphere 风格 App Store）",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:181"
+    ]
+  },
+  {
     "zh": "I / P / S 三层资源全局视图",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:32"
+      "platform/frontend/src/router.js:34"
     ]
   },
   {
@@ -3471,7 +3614,7 @@
     "zh": "Keystone 认证成功，项目 %s，服务目录 %d 项",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1087"
+      "platform/backend/server.py:1088"
     ]
   },
   {
@@ -3482,10 +3625,17 @@
     ]
   },
   {
+    "zh": "KubeSphere 风格应用商店：Helm 仓库管理、chart 索引、应用模板、应用实例发布。 设计为平台内置的轻量实现，不依赖 helm 二进制： - 应用商店仓库：保存 Helm repository 的 name / url / 描述 / 认证，并拉取 index.yaml 解析 chart 列表 - 应用模板：从仓库 chart 中保存可一键部署的模板（含 values 字段） - 应用实例：通过流水线/部署包下发到 K8s，并记录发布历史",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:2"
+    ]
+  },
+  {
     "zh": "KubeSphere 风格门户 · 全局概览与快捷入口",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:31"
+      "platform/frontend/src/router.js:33"
     ]
   },
   {
@@ -3513,7 +3663,7 @@
     "zh": "Kubernetes 节点与命名空间",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:35"
+      "platform/frontend/src/router.js:37"
     ]
   },
   {
@@ -3555,7 +3705,7 @@
     "zh": "MariaDB 后端驱动：pymysql（纯 Python，无二进制依赖，py3-none-any wheel 即可）",
     "count": 1,
     "files": [
-      "platform/backend/store.py:367"
+      "platform/backend/store.py:410"
     ]
   },
   {
@@ -3590,7 +3740,7 @@
     "zh": "MariaDB 监控 / 数据查询 / 变量配置 / 日志 / 备份",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:39"
+      "platform/frontend/src/router.js:41"
     ]
   },
   {
@@ -3667,7 +3817,7 @@
     "zh": "Nova 未返回控制台地址（请确认实例已启动，且 nova-novncproxy 服务正常）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:325"
+      "platform/backend/server.py:326"
     ]
   },
   {
@@ -3709,7 +3859,7 @@
     "zh": "OpenStack 实例管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:33"
+      "platform/frontend/src/router.js:35"
     ]
   },
   {
@@ -3723,21 +3873,21 @@
     "zh": "P 层手动升级",
     "count": 1,
     "files": [
-      "platform/backend/server.py:392"
+      "platform/backend/server.py:393"
     ]
   },
   {
     "zh": "P 层手动升级（StatefulSet）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:889"
+      "platform/backend/server.py:890"
     ]
   },
   {
     "zh": "P 层手动回滚",
     "count": 1,
     "files": [
-      "platform/backend/server.py:402"
+      "platform/backend/server.py:403"
     ]
   },
   {
@@ -3821,7 +3971,7 @@
     "zh": "Prometheus 指标趋势（可配置）与抓取目标",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:43"
+      "platform/frontend/src/router.js:46"
     ]
   },
   {
@@ -3849,7 +3999,7 @@
     "zh": "RabbitMQ %s，队列 %d 个",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1096"
+      "platform/backend/server.py:1097"
     ]
   },
   {
@@ -3884,7 +4034,7 @@
     "zh": "RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:40"
+      "platform/frontend/src/router.js:42"
     ]
   },
   {
@@ -4080,28 +4230,28 @@
     "zh": "StatefulSet 升级镜像",
     "count": 1,
     "files": [
-      "platform/backend/server.py:890"
+      "platform/backend/server.py:891"
     ]
   },
   {
     "zh": "StatefulSet 扩缩容",
     "count": 1,
     "files": [
-      "platform/backend/server.py:873"
+      "platform/backend/server.py:874"
     ]
   },
   {
     "zh": "StatefulSet 重启",
     "count": 1,
     "files": [
-      "platform/backend/server.py:880"
+      "platform/backend/server.py:881"
     ]
   },
   {
     "zh": "StatefulSet（有状态应用）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1326"
+      "platform/backend/server.py:1327"
     ]
   },
   {
@@ -4178,7 +4328,7 @@
     "zh": "Webhook / 邮件渠道、通知规则、告警联动",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:46"
+      "platform/frontend/src/router.js:49"
     ]
   },
   {
@@ -4458,7 +4608,7 @@
     "zh": "action 只能是 enable 或 disable",
     "count": 1,
     "files": [
-      "platform/backend/server.py:515"
+      "platform/backend/server.py:516"
     ]
   },
   {
@@ -4472,7 +4622,7 @@
     "zh": "actions 不能为空（如 normal / drop / output:1）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:716"
+      "platform/backend/server.py:717"
     ]
   },
   {
@@ -4500,7 +4650,7 @@
     "zh": "arguments 需为对象",
     "count": 1,
     "files": [
-      "platform/backend/server.py:605"
+      "platform/backend/server.py:606"
     ]
   },
   {
@@ -4514,7 +4664,7 @@
     "zh": "backend 只能是 sqlite 或 mariadb",
     "count": 1,
     "files": [
-      "platform/backend/server.py:778"
+      "platform/backend/server.py:779"
     ]
   },
   {
@@ -4550,6 +4700,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/WorkspacesView.vue:253"
+    ]
+  },
+  {
+    "zh": "confirmDel ? `确定删除「${confirmDel.name}」吗？` : ''",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:295"
     ]
   },
   {
@@ -4640,7 +4797,7 @@
     "zh": "image；kind 默认按 app_type",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1336"
+      "platform/backend/server.py:1337"
     ]
   },
   {
@@ -4703,14 +4860,14 @@
     "zh": "keys 需为数组",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1056"
+      "platform/backend/server.py:1057"
     ]
   },
   {
     "zh": "kind(auto/Deployment/StatefulSet)，timeout 秒",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1337"
+      "platform/backend/server.py:1338"
     ]
   },
   {
@@ -4759,7 +4916,7 @@
     "zh": "metrics 需为数组",
     "count": 1,
     "files": [
-      "platform/backend/server.py:964"
+      "platform/backend/server.py:965"
     ]
   },
   {
@@ -4801,7 +4958,7 @@
     "zh": "pairs: [(ts, metric, value), ...] 批量写入",
     "count": 1,
     "files": [
-      "platform/backend/store.py:1002"
+      "platform/backend/store.py:1045"
     ]
   },
   {
@@ -4836,21 +4993,21 @@
     "zh": "pymysql 仅在 args 非空时做 % 格式化；args 为空时把转义产生的 %% 还原为单个 %。",
     "count": 1,
     "files": [
-      "platform/backend/store.py:609"
+      "platform/backend/store.py:652"
     ]
   },
   {
     "zh": "pymysql 参数适配：bool→int，datetime/date→字符串，None 保留",
     "count": 1,
     "files": [
-      "platform/backend/store.py:616"
+      "platform/backend/store.py:659"
     ]
   },
   {
     "zh": "pymysql 默认返回 tuple，这里按列名转 Row；值统一转为 SQLite 兼容类型",
     "count": 1,
     "files": [
-      "platform/backend/store.py:633"
+      "platform/backend/store.py:676"
     ]
   },
   {
@@ -4864,21 +5021,21 @@
     "zh": "replicas；kind 默认按 app_type",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1335"
+      "platform/backend/server.py:1336"
     ]
   },
   {
     "zh": "revision 必须为整数",
     "count": 1,
     "files": [
-      "platform/backend/server.py:907"
+      "platform/backend/server.py:908"
     ]
   },
   {
     "zh": "revision（Deployment 历史修订号）或 image",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1340"
+      "platform/backend/server.py:1341"
     ]
   },
   {
@@ -4899,7 +5056,7 @@
     "zh": "rules 需为数组",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1213"
+      "platform/backend/server.py:1214"
     ]
   },
   {
@@ -4913,7 +5070,7 @@
     "zh": "seconds 秒（最大 60）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1341"
+      "platform/backend/server.py:1342"
     ]
   },
   {
@@ -4934,7 +5091,7 @@
     "zh": "settings 表中记录的 db_backend；为空则取环境变量 DATA_BACKEND",
     "count": 1,
     "files": [
-      "platform/backend/store.py:661"
+      "platform/backend/store.py:704"
     ]
   },
   {
@@ -4969,7 +5126,7 @@
     "zh": "soundOn ? '告警提示音：已开启（点击关闭）' : '告警提示音：已关闭（点击开启）'",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:227"
+      "platform/frontend/src/App.vue:228"
     ]
   },
   {
@@ -4997,14 +5154,14 @@
     "zh": "theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:230"
+      "platform/frontend/src/App.vue:234"
     ]
   },
   {
     "zh": "type 只能是 error / slow / general",
     "count": 1,
     "files": [
-      "platform/backend/server.py:507"
+      "platform/backend/server.py:508"
     ]
   },
   {
@@ -5033,6 +5190,13 @@
     "count": 1,
     "files": [
       "platform/backend/agent.py:935"
+    ]
+  },
+  {
+    "zh": "values 必须是合法 JSON",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:232"
     ]
   },
   {
@@ -5144,7 +5308,7 @@
     "zh": "· CloudOps 云管平台",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:68"
+      "platform/frontend/src/router.js:71"
     ]
   },
   {
@@ -5354,14 +5518,14 @@
     "zh": "上传部署包",
     "count": 1,
     "files": [
-      "platform/backend/server.py:808"
+      "platform/backend/server.py:809"
     ]
   },
   {
     "zh": "上传部署包：请求体为文件原始字节，文件名通过 ?name=xxx 传入（URL 编码）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:799"
+      "platform/backend/server.py:800"
     ]
   },
   {
@@ -5375,7 +5539,7 @@
     "zh": "上游服务错误: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1768"
+      "platform/backend/server.py:1861"
     ]
   },
   {
@@ -5389,7 +5553,7 @@
     "zh": "下发配额失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1539"
+      "platform/backend/server.py:1540"
     ]
   },
   {
@@ -5452,7 +5616,7 @@
     "zh": "不支持的后端: %s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:792"
+      "platform/backend/store.py:835"
     ]
   },
   {
@@ -5466,7 +5630,7 @@
     "zh": "不支持的操作",
     "count": 1,
     "files": [
-      "platform/backend/server.py:242"
+      "platform/backend/server.py:243"
     ]
   },
   {
@@ -5515,7 +5679,7 @@
     "zh": "不能删除平台初始管理员账号",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:221"
+      "platform/backend/iam.py:222"
     ]
   },
   {
@@ -5543,7 +5707,7 @@
     "zh": "中间件管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:40"
+      "platform/frontend/src/router.js:42"
     ]
   },
   {
@@ -5578,7 +5742,7 @@
     "zh": "主机 Agent 调用失败(%s): %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:76"
+      "platform/backend/server.py:77"
     ]
   },
   {
@@ -5606,7 +5770,7 @@
     "zh": "主题只能是 dark 或 light",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1036"
+      "platform/backend/server.py:1037"
     ]
   },
   {
@@ -5648,14 +5812,14 @@
     "zh": "仅 Deployment 支持回滚到历史修订版本；StatefulSet 请通过「升级镜像」回退",
     "count": 1,
     "files": [
-      "platform/backend/server.py:911"
+      "platform/backend/server.py:912"
     ]
   },
   {
     "zh": "仅保存到文件",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1221"
+      "platform/backend/server.py:1222"
     ]
   },
   {
@@ -5676,7 +5840,7 @@
     "zh": "仅支持 Deployment / StatefulSet",
     "count": 1,
     "files": [
-      "platform/backend/server.py:860"
+      "platform/backend/server.py:861"
     ]
   },
   {
@@ -5698,6 +5862,55 @@
     "count": 1,
     "files": [
       "platform/backend/k8s_client.py:19"
+    ]
+  },
+  {
+    "zh": "仓库列表",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:207"
+    ]
+  },
+  {
+    "zh": "仓库名称 *",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:262"
+    ]
+  },
+  {
+    "zh": "仓库名称已存在",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:148"
+    ]
+  },
+  {
+    "zh": "仓库地址 *",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:264"
+    ]
+  },
+  {
+    "zh": "仓库地址为空",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:68"
+    ]
+  },
+  {
+    "zh": "仓库地址必须以 http/https 开头",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:146"
+    ]
+  },
+  {
+    "zh": "仓库说明",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:265"
     ]
   },
   {
@@ -5733,6 +5946,20 @@
     "count": 1,
     "files": [
       "platform/backend/services.py:66"
+    ]
+  },
+  {
+    "zh": "例如 Bitnami Charts",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:263"
+    ]
+  },
+  {
+    "zh": "例如 bitnami",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:262"
     ]
   },
   {
@@ -5785,10 +6012,17 @@
     ]
   },
   {
+    "zh": "保存为应用模板",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:271"
+    ]
+  },
+  {
     "zh": "保存告警规则",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1221"
+      "platform/backend/server.py:1222"
     ]
   },
   {
@@ -5823,7 +6057,7 @@
     "zh": "保存监控指标配置",
     "count": 1,
     "files": [
-      "platform/backend/server.py:971"
+      "platform/backend/server.py:972"
     ]
   },
   {
@@ -5844,14 +6078,14 @@
     "zh": "修改 MariaDB 变量",
     "count": 1,
     "files": [
-      "platform/backend/server.py:498"
+      "platform/backend/server.py:499"
     ]
   },
   {
     "zh": "修改 RabbitMQ 队列参数",
     "count": 1,
     "files": [
-      "platform/backend/server.py:641"
+      "platform/backend/server.py:642"
     ]
   },
   {
@@ -5872,14 +6106,14 @@
     "zh": "修改流水线",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1295"
+      "platform/backend/server.py:1296"
     ]
   },
   {
     "zh": "修改系统配置",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1047"
+      "platform/backend/server.py:1048"
     ]
   },
   {
@@ -5893,7 +6127,7 @@
     "zh": "修改队列参数需要删除并按新参数重建队列（队列中的消息会丢失），请先确认",
     "count": 1,
     "files": [
-      "platform/backend/server.py:624"
+      "platform/backend/server.py:625"
     ]
   },
   {
@@ -5928,7 +6162,7 @@
     "zh": "健康检查",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1338"
+      "platform/backend/server.py:1339"
     ]
   },
   {
@@ -6047,14 +6281,14 @@
     "zh": "共 %d 条；%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1221"
+      "platform/backend/server.py:1222"
     ]
   },
   {
     "zh": "共 %d 项%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:971"
+      "platform/backend/server.py:972"
     ]
   },
   {
@@ -6103,7 +6337,7 @@
     "zh": "内置角色不可删除",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:286"
+      "platform/backend/iam.py:287"
     ]
   },
   {
@@ -6131,14 +6365,14 @@
     "zh": "写入 Memcached",
     "count": 1,
     "files": [
-      "platform/backend/server.py:687"
+      "platform/backend/server.py:688"
     ]
   },
   {
     "zh": "写入发布版本历史",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1339"
+      "platform/backend/server.py:1340"
     ]
   },
   {
@@ -6159,7 +6393,7 @@
     "zh": "写入规则文件失败: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1184"
+      "platform/backend/server.py:1185"
     ]
   },
   {
@@ -6173,7 +6407,7 @@
     "zh": "写规则文件到 Prometheus 规则目录（通过 Agent 同步并热加载），返回同步结果 dict",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1177"
+      "platform/backend/server.py:1178"
     ]
   },
   {
@@ -6187,7 +6421,7 @@
     "zh": "准备 MariaDB 数据库/账号失败: %s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:800"
+      "platform/backend/store.py:843"
     ]
   },
   {
@@ -6208,14 +6442,14 @@
     "zh": "切换后端。切换后立即在进程内生效并返回状态。",
     "count": 1,
     "files": [
-      "platform/backend/store.py:788"
+      "platform/backend/store.py:831"
     ]
   },
   {
     "zh": "切换失败: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:785"
+      "platform/backend/server.py:786"
     ]
   },
   {
@@ -6229,7 +6463,7 @@
     "zh": "切换平台数据后端",
     "count": 1,
     "files": [
-      "platform/backend/server.py:787"
+      "platform/backend/server.py:788"
     ]
   },
   {
@@ -6271,7 +6505,7 @@
     "zh": "创建告警静默",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1261"
+      "platform/backend/server.py:1262"
     ]
   },
   {
@@ -6292,21 +6526,21 @@
     "zh": "创建流水线",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1284"
+      "platform/backend/server.py:1285"
     ]
   },
   {
     "zh": "创建用户",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:178"
+      "platform/backend/iam.py:179"
     ]
   },
   {
     "zh": "创建角色",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:253"
+      "platform/backend/iam.py:254"
     ]
   },
   {
@@ -6341,14 +6575,14 @@
     "zh": "删除 RabbitMQ 队列",
     "count": 1,
     "files": [
-      "platform/backend/server.py:741"
+      "platform/backend/server.py:742"
     ]
   },
   {
     "zh": "删除 StatefulSet",
     "count": 1,
     "files": [
-      "platform/backend/server.py:898"
+      "platform/backend/server.py:899"
     ]
   },
   {
@@ -6369,7 +6603,7 @@
     "zh": "删除告警静默",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1268"
+      "platform/backend/server.py:1269"
     ]
   },
   {
@@ -6394,6 +6628,27 @@
     ]
   },
   {
+    "zh": "删除应用仓库",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1673"
+    ]
+  },
+  {
+    "zh": "删除应用实例",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1735"
+    ]
+  },
+  {
+    "zh": "删除应用模板",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1712"
+    ]
+  },
+  {
     "zh": "删除流水线，并级联清理其运行记录与步骤",
     "count": 1,
     "files": [
@@ -6411,7 +6666,14 @@
     "zh": "删除用户",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:225"
+      "platform/backend/iam.py:226"
+    ]
+  },
+  {
+    "zh": "删除确认",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:294"
     ]
   },
   {
@@ -6425,7 +6687,7 @@
     "zh": "删除角色",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:289"
+      "platform/backend/iam.py:290"
     ]
   },
   {
@@ -6453,7 +6715,7 @@
     "zh": "删除部署包",
     "count": 1,
     "files": [
-      "platform/backend/server.py:830"
+      "platform/backend/server.py:831"
     ]
   },
   {
@@ -6471,17 +6733,38 @@
     ]
   },
   {
+    "zh": "刷新中...",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:216"
+    ]
+  },
+  {
+    "zh": "刷新仓库失败：%s",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1684"
+    ]
+  },
+  {
+    "zh": "刷新应用仓库",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1685"
+    ]
+  },
+  {
     "zh": "刷新当前页面",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:233"
+      "platform/frontend/src/App.vue:237"
     ]
   },
   {
     "zh": "刷新数据库日志",
     "count": 1,
     "files": [
-      "platform/backend/server.py:524"
+      "platform/backend/server.py:525"
     ]
   },
   {
@@ -6489,6 +6772,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SettingsView.vue:528"
+    ]
+  },
+  {
+    "zh": "刷新索引",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:227"
     ]
   },
   {
@@ -6509,7 +6799,7 @@
     "zh": "前端勾选框的权限清单",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:294"
+      "platform/backend/iam.py:295"
     ]
   },
   {
@@ -6656,7 +6946,7 @@
     "zh": "动态调整队列参数（durable / auto_delete / arguments）。RabbitMQ 不支持原地修改队列属性， 需要先删除再以新参数重建队列（队列内未消费消息会丢失），调用方必须确认 delete=true。",
     "count": 1,
     "files": [
-      "platform/backend/server.py:618"
+      "platform/backend/server.py:619"
     ]
   },
   {
@@ -6842,6 +7132,27 @@
     ]
   },
   {
+    "zh": "发布应用",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:283"
+    ]
+  },
+  {
+    "zh": "发布应用商店实例",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1727"
+    ]
+  },
+  {
+    "zh": "发布时间",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:164"
+    ]
+  },
+  {
     "zh": "发送",
     "count": 1,
     "files": [
@@ -6866,7 +7177,7 @@
     "zh": "取出并移除 %s 条",
     "count": 1,
     "files": [
-      "platform/backend/server.py:656"
+      "platform/backend/server.py:657"
     ]
   },
   {
@@ -6915,7 +7226,7 @@
     "zh": "另有 ${fresh.length - 3} 条新告警",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:97"
+      "platform/frontend/src/App.vue:98"
     ]
   },
   {
@@ -7013,14 +7324,14 @@
     "zh": "同时支持 row['x'] 与 row.x 的字典行",
     "count": 1,
     "files": [
-      "platform/backend/store.py:316"
+      "platform/backend/store.py:359"
     ]
   },
   {
     "zh": "同步到 Prometheus 失败: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1196"
+      "platform/backend/server.py:1197"
     ]
   },
   {
@@ -7034,7 +7345,7 @@
     "zh": "名称、镜像、规格、网络均为必填项",
     "count": 1,
     "files": [
-      "platform/backend/server.py:257"
+      "platform/backend/server.py:258"
     ]
   },
   {
@@ -7097,14 +7408,14 @@
     "zh": "告警提示音已关闭",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:45"
+      "platform/frontend/src/App.vue:46"
     ]
   },
   {
     "zh": "告警提示音已开启",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:44"
+      "platform/frontend/src/App.vue:45"
     ]
   },
   {
@@ -7118,7 +7429,7 @@
     "zh": "告警管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:44"
+      "platform/frontend/src/router.js:47"
     ]
   },
   {
@@ -7209,7 +7520,7 @@
     "zh": "回滚到历史修订版本",
     "count": 1,
     "files": [
-      "platform/backend/server.py:912"
+      "platform/backend/server.py:913"
     ]
   },
   {
@@ -7244,7 +7555,7 @@
     "zh": "在目标实例中创建 cloudops 库与账号授权（需要主机 MariaDB root 权限 → 通过 Agent 完成）",
     "count": 1,
     "files": [
-      "platform/backend/store.py:775"
+      "platform/backend/store.py:818"
     ]
   },
   {
@@ -7349,14 +7660,14 @@
     "zh": "大小 %.1f KB，%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:808"
+      "platform/backend/server.py:809"
     ]
   },
   {
     "zh": "大小 %s 字节，过期 %s 秒",
     "count": 1,
     "files": [
-      "platform/backend/server.py:687"
+      "platform/backend/server.py:688"
     ]
   },
   {
@@ -7549,6 +7860,13 @@
     ]
   },
   {
+    "zh": "存为模板",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:240"
+    ]
+  },
+  {
     "zh": "存储与缓冲池",
     "count": 1,
     "files": [
@@ -7566,7 +7884,7 @@
     "zh": "存储状态：当前后端、连接状态、各表行数、SQLite 文件大小",
     "count": 1,
     "files": [
-      "platform/backend/store.py:908"
+      "platform/backend/store.py:951"
     ]
   },
   {
@@ -7615,7 +7933,7 @@
     "zh": "容器 / 审计 / 数据库 / 告警日志统一检索",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:45"
+      "platform/frontend/src/router.js:48"
     ]
   },
   {
@@ -7818,7 +8136,7 @@
     "zh": "工作空间 / 项目 / 成员角色 / 资源配额（多租户）",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:42"
+      "platform/frontend/src/router.js:44"
     ]
   },
   {
@@ -7846,7 +8164,7 @@
     "zh": "工作负载",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:36"
+      "platform/frontend/src/router.js:38"
     ]
   },
   {
@@ -7938,6 +8256,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SaasDatabaseView.vue:253"
+    ]
+  },
+  {
+    "zh": "已刷新，共 ${res.chart_count || 0} 个 chart",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:78"
     ]
   },
   {
@@ -8133,7 +8458,7 @@
     "zh": "已热加载",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1221"
+      "platform/backend/server.py:1222"
     ]
   },
   {
@@ -8203,7 +8528,7 @@
     "zh": "已连接 MariaDB %s，库 %s，服务端时间 %s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:955"
+      "platform/backend/store.py:998"
     ]
   },
   {
@@ -8211,6 +8536,13 @@
     "count": 1,
     "files": [
       "platform/backend/config_center.py:355"
+    ]
+  },
+  {
+    "zh": "已部署",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:192"
     ]
   },
   {
@@ -8231,7 +8563,7 @@
     "zh": "幂等初始化：内置角色 + 默认管理员账号。兼容已有会话（用户名不变）",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:95"
+      "platform/backend/iam.py:96"
     ]
   },
   {
@@ -8294,7 +8626,7 @@
     "zh": "平台操作记录",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:51"
+      "platform/frontend/src/router.js:54"
     ]
   },
   {
@@ -8329,7 +8661,7 @@
     "zh": "平台设置 / 环境模板 / 配置字典 / 导入导出（可移植）",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:49"
+      "platform/frontend/src/router.js:52"
     ]
   },
   {
@@ -8371,7 +8703,7 @@
     "zh": "应用 Deployment",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1332"
+      "platform/backend/server.py:1333"
     ]
   },
   {
@@ -8399,14 +8731,21 @@
     "zh": "应用 YAML 清单",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1331"
+      "platform/backend/server.py:1332"
     ]
   },
   {
     "zh": "应用不存在",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1642"
+      "platform/backend/server.py:1643"
+    ]
+  },
+  {
+    "zh": "应用仓库已添加",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:67"
     ]
   },
   {
@@ -8427,7 +8766,7 @@
     "zh": "应用升级镜像",
     "count": 1,
     "files": [
-      "platform/backend/server.py:393"
+      "platform/backend/server.py:394"
     ]
   },
   {
@@ -8435,6 +8774,20 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SaasMiddlewareView.vue:634"
+    ]
+  },
+  {
+    "zh": "应用发布失败，请查看状态",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:125"
+    ]
+  },
+  {
+    "zh": "应用名称 *",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:285"
     ]
   },
   {
@@ -8448,7 +8801,14 @@
     "zh": "应用回滚",
     "count": 1,
     "files": [
-      "platform/backend/server.py:403"
+      "platform/backend/server.py:404"
+    ]
+  },
+  {
+    "zh": "应用已发布",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:125"
     ]
   },
   {
@@ -8462,14 +8822,35 @@
     "zh": "应用扩缩容",
     "count": 1,
     "files": [
-      "platform/backend/server.py:376"
+      "platform/backend/server.py:377"
+    ]
+  },
+  {
+    "zh": "应用模板不存在",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:207"
+    ]
+  },
+  {
+    "zh": "应用模板已保存",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:104"
+    ]
+  },
+  {
+    "zh": "应用版本",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:148"
     ]
   },
   {
     "zh": "应用版本升级、历史与回滚",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:48"
+      "platform/frontend/src/router.js:51"
     ]
   },
   {
@@ -8483,7 +8864,7 @@
     "zh": "应用管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:38"
+      "platform/frontend/src/router.js:40"
     ]
   },
   {
@@ -8497,21 +8878,21 @@
     "zh": "应用视角统一管理 Deployment / StatefulSet / 版本 / 流水线",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:38"
+      "platform/frontend/src/router.js:40"
     ]
   },
   {
     "zh": "应用部署包",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1330"
+      "platform/backend/server.py:1331"
     ]
   },
   {
     "zh": "应用重启",
     "count": 1,
     "files": [
-      "platform/backend/server.py:383"
+      "platform/backend/server.py:384"
     ]
   },
   {
@@ -8693,7 +9074,7 @@
     "zh": "性能监控",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:43"
+      "platform/frontend/src/router.js:46"
     ]
   },
   {
@@ -8714,7 +9095,7 @@
     "zh": "恢复某项配置为环境变量默认值（删除 settings 表中的显式配置）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1053"
+      "platform/backend/server.py:1054"
     ]
   },
   {
@@ -8847,7 +9228,7 @@
     "zh": "打开 VNC 控制台",
     "count": 1,
     "files": [
-      "platform/backend/server.py:326"
+      "platform/backend/server.py:327"
     ]
   },
   {
@@ -8875,7 +9256,7 @@
     "zh": "执行流水线",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1316"
+      "platform/backend/server.py:1317"
     ]
   },
   {
@@ -8896,14 +9277,14 @@
     "zh": "把 ? 占位符转换为 %s，并转义字面量 %（保留旧接口名，内部走 _mysql_sql 之前的原始实现）",
     "count": 1,
     "files": [
-      "platform/backend/store.py:396"
+      "platform/backend/store.py:439"
     ]
   },
   {
     "zh": "把 Agent 的 400 业务错误转换为可读的 ApiError",
     "count": 1,
     "files": [
-      "platform/backend/server.py:65"
+      "platform/backend/server.py:66"
     ]
   },
   {
@@ -8917,28 +9298,28 @@
     "zh": "把 LIMIT/OFFSET 关键字后的 %s 占位符内联为整数字面量；返回 (sql, 剩余参数)",
     "count": 1,
     "files": [
-      "platform/backend/store.py:547"
+      "platform/backend/store.py:590"
     ]
   },
   {
     "zh": "把 SQLite 方言 SQL（? 占位符、字面量 %）改写为 pymysql 的 %s 格式； LIMIT/OFFSET 之后的整数占位符直接内联为整数字面量（MySQL 预处理不接受字符串型 LIMIT 参数）。",
     "count": 1,
     "files": [
-      "platform/backend/store.py:489"
+      "platform/backend/store.py:532"
     ]
   },
   {
     "zh": "把 SQLite 方言里 MariaDB 不支持的写法就地改写（仅影响 MariaDB 后端）",
     "count": 1,
     "files": [
-      "platform/backend/store.py:471"
+      "platform/backend/store.py:514"
     ]
   },
   {
     "zh": "把 src 后端的业务表数据复制到 dst（目标表先清空，除 sessions）",
     "count": 1,
     "files": [
-      "platform/backend/store.py:846"
+      "platform/backend/store.py:889"
     ]
   },
   {
@@ -8974,6 +9355,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/WorkbenchView.vue:38"
+    ]
+  },
+  {
+    "zh": "拉取仓库索引失败：%s",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:76"
     ]
   },
   {
@@ -9043,7 +9431,7 @@
     "zh": "按组件测试连通性：openstack / monitor / rabbitmq / agent；不传 component 测试全部（使用已保存配置）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1071"
+      "platform/backend/server.py:1072"
     ]
   },
   {
@@ -9071,7 +9459,7 @@
     "zh": "接口不存在: %s %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1764"
+      "platform/backend/server.py:1857"
     ]
   },
   {
@@ -9155,7 +9543,7 @@
     "zh": "数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:41"
+      "platform/frontend/src/router.js:43"
     ]
   },
   {
@@ -9176,14 +9564,14 @@
     "zh": "数据库备份",
     "count": 1,
     "files": [
-      "platform/backend/server.py:444"
+      "platform/backend/server.py:445"
     ]
   },
   {
     "zh": "数据库导出 CSV",
     "count": 1,
     "files": [
-      "platform/backend/server.py:481"
+      "platform/backend/server.py:482"
     ]
   },
   {
@@ -9204,14 +9592,14 @@
     "zh": "数据库查询",
     "count": 1,
     "files": [
-      "platform/backend/server.py:469"
+      "platform/backend/server.py:470"
     ]
   },
   {
     "zh": "数据库管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:39"
+      "platform/frontend/src/router.js:41"
     ]
   },
   {
@@ -9260,7 +9648,7 @@
     "zh": "文件 %s，大小 %.1f KB",
     "count": 1,
     "files": [
-      "platform/backend/server.py:444"
+      "platform/backend/server.py:445"
     ]
   },
   {
@@ -9281,14 +9669,14 @@
     "zh": "新值 %s（持久化=%s）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:498"
+      "platform/backend/server.py:499"
     ]
   },
   {
     "zh": "新告警 [${a.severity}] ${a.alertname}${a.instance ? ' @ ' + a.instance : ''}",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:95"
+      "platform/frontend/src/App.vue:96"
     ]
   },
   {
@@ -9386,7 +9774,7 @@
     "zh": "日志中心",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:45"
+      "platform/frontend/src/router.js:48"
     ]
   },
   {
@@ -9435,14 +9823,14 @@
     "zh": "旧=%s 新=%s（队列已重建）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:642"
+      "platform/backend/server.py:643"
     ]
   },
   {
     "zh": "时长 %ss，备注 %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1261"
+      "platform/backend/server.py:1262"
     ]
   },
   {
@@ -9502,10 +9890,24 @@
     ]
   },
   {
+    "zh": "暂无 chart，点击「刷新索引」拉取",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:230"
+    ]
+  },
+  {
     "zh": "暂无事件",
     "count": 1,
     "files": [
       "platform/frontend/src/views/PaasEventsView.vue:55"
+    ]
+  },
+  {
+    "zh": "暂无仓库，请先添加",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:208"
     ]
   },
   {
@@ -9555,6 +9957,20 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/WorkspacesView.vue:158"
+    ]
+  },
+  {
+    "zh": "暂无应用实例",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:255"
+    ]
+  },
+  {
+    "zh": "暂无应用模板",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:250"
     ]
   },
   {
@@ -9684,6 +10100,13 @@
     ]
   },
   {
+    "zh": "暂无说明",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:237"
+    ]
+  },
+  {
     "zh": "暂无路由",
     "count": 1,
     "files": [
@@ -9771,14 +10194,14 @@
     "zh": "更新用户",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:212"
+      "platform/backend/iam.py:213"
     ]
   },
   {
     "zh": "更新角色",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:277"
+      "platform/backend/iam.py:278"
     ]
   },
   {
@@ -9799,7 +10222,7 @@
     "zh": "更新镜像",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1336"
+      "platform/backend/server.py:1337"
     ]
   },
   {
@@ -10002,7 +10425,7 @@
     "zh": "服务器内部错误: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1773"
+      "platform/backend/server.py:1866"
     ]
   },
   {
@@ -10065,7 +10488,7 @@
     "zh": "未安装 pymysql（MariaDB 后端依赖）：%s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:372"
+      "platform/backend/store.py:415"
     ]
   },
   {
@@ -10121,7 +10544,7 @@
     "zh": "未登录或登录已过期",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1737"
+      "platform/backend/server.py:1830"
     ]
   },
   {
@@ -10191,7 +10614,7 @@
     "zh": "权限不足：需要「%s」权限",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1743"
+      "platform/backend/server.py:1836"
     ]
   },
   {
@@ -10237,6 +10660,13 @@
     ]
   },
   {
+    "zh": "来源仓库",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:154"
+    ]
+  },
+  {
     "zh": "来源：平台配置（数据库）",
     "count": 1,
     "files": [
@@ -10272,6 +10702,13 @@
     ]
   },
   {
+    "zh": "极简 YAML 解析：提取 entries -> chart -> 首个版本的关键字段。",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:89"
+    ]
+  },
+  {
     "zh": "构造经典模式的 StatefulSet 对象（含 headless Service）",
     "count": 1,
     "files": [
@@ -10296,7 +10733,7 @@
     "zh": "查看日志",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:303"
+      "platform/backend/iam.py:304"
     ]
   },
   {
@@ -10317,7 +10754,7 @@
     "zh": "查看监控",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:302"
+      "platform/backend/iam.py:303"
     ]
   },
   {
@@ -10345,7 +10782,7 @@
     "zh": "查看队列中的消息（默认只查看不消费：ack_requeue_true）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:648"
+      "platform/backend/server.py:649"
     ]
   },
   {
@@ -10450,7 +10887,7 @@
     "zh": "校验用户名密码，成功返回用户 dict，失败返回 None",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:125"
+      "platform/backend/iam.py:126"
     ]
   },
   {
@@ -10520,7 +10957,7 @@
     "zh": "根据请求路径返回所需权限点，None 表示不校验",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:333"
+      "platform/backend/iam.py:334"
     ]
   },
   {
@@ -10541,7 +10978,7 @@
     "zh": "检查同名 Service 后端 Endpoints",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1338"
+      "platform/backend/server.py:1339"
     ]
   },
   {
@@ -10563,6 +11000,27 @@
     "count": 1,
     "files": [
       "platform/backend/bundles.py:310"
+    ]
+  },
+  {
+    "zh": "模板名称",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:152"
+    ]
+  },
+  {
+    "zh": "模板名称 *",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:273"
+    ]
+  },
+  {
+    "zh": "模板名称和 chart 名称不能为空",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:191"
     ]
   },
   {
@@ -10751,7 +11209,7 @@
     "zh": "流水线表单可选项：模式、步骤动作类型说明",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1322"
+      "platform/backend/server.py:1323"
     ]
   },
   {
@@ -10786,7 +11244,7 @@
     "zh": "测试 MariaDB 连接（不切换后端）：返回 (ok, detail)",
     "count": 1,
     "files": [
-      "platform/backend/store.py:947"
+      "platform/backend/store.py:990"
     ]
   },
   {
@@ -10884,7 +11342,7 @@
     "zh": "消费 RabbitMQ 队列消息",
     "count": 1,
     "files": [
-      "platform/backend/server.py:656"
+      "platform/backend/server.py:657"
     ]
   },
   {
@@ -10909,17 +11367,24 @@
     ]
   },
   {
-    "zh": "添加",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/SaasMiddlewareView.vue:694"
-    ]
-  },
-  {
     "zh": "添加。",
     "count": 1,
     "files": [
       "platform/frontend/src/views/MonitorView.vue:138"
+    ]
+  },
+  {
+    "zh": "添加应用仓库失败：%s",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1665"
+    ]
+  },
+  {
+    "zh": "添加应用模板",
+    "count": 1,
+    "files": [
+      "platform/backend/server.py:1705"
     ]
   },
   {
@@ -10982,7 +11447,7 @@
     "zh": "清空 RabbitMQ 队列",
     "count": 1,
     "files": [
-      "platform/backend/server.py:751"
+      "platform/backend/server.py:752"
     ]
   },
   {
@@ -11038,7 +11503,7 @@
     "zh": "渲染任意 YAML 文本（逗号渲染校验用）：{yaml, namespace, values} → {docs, count}",
     "count": 1,
     "files": [
-      "platform/backend/server.py:836"
+      "platform/backend/server.py:837"
     ]
   },
   {
@@ -11052,7 +11517,7 @@
     "zh": "渲染并 apply 部署包内的全部 K8s 资源（bundle 字段）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1330"
+      "platform/backend/server.py:1331"
     ]
   },
   {
@@ -11095,13 +11560,6 @@
     "count": 1,
     "files": [
       "platform/backend/agent.py:1070"
-    ]
-  },
-  {
-    "zh": "版本",
-    "count": 1,
-    "files": [
-      "platform/frontend/src/views/ApplicationsView.vue:41"
     ]
   },
   {
@@ -11164,7 +11622,7 @@
     "zh": "用户与角色",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:52"
+      "platform/frontend/src/router.js:55"
     ]
   },
   {
@@ -11178,21 +11636,21 @@
     "zh": "用户名已存在",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:160"
+      "platform/backend/iam.py:161"
     ]
   },
   {
     "zh": "用户名或密码错误",
     "count": 1,
     "files": [
-      "platform/backend/server.py:114"
+      "platform/backend/server.py:115"
     ]
   },
   {
     "zh": "用户名需为 2-64 位字母/数字/下划线/点/短横线",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:158"
+      "platform/backend/iam.py:159"
     ]
   },
   {
@@ -11227,7 +11685,7 @@
     "zh": "用户管理 / 角色定义 / 权限绑定（RBAC）",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:52"
+      "platform/frontend/src/router.js:55"
     ]
   },
   {
@@ -11262,7 +11720,7 @@
     "zh": "登录",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:29"
+      "platform/frontend/src/router.js:31"
     ]
   },
   {
@@ -11290,14 +11748,14 @@
     "zh": "登录平台",
     "count": 1,
     "files": [
-      "platform/backend/server.py:117"
+      "platform/backend/server.py:118"
     ]
   },
   {
     "zh": "登录成功",
     "count": 1,
     "files": [
-      "platform/backend/server.py:117"
+      "platform/backend/server.py:118"
     ]
   },
   {
@@ -11402,7 +11860,7 @@
     "zh": "直接 apply 内联 yaml 文本（或 @包名:子路径 引用包内文件）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1331"
+      "platform/backend/server.py:1332"
     ]
   },
   {
@@ -11598,7 +12056,7 @@
     "zh": "等待",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1341"
+      "platform/backend/server.py:1342"
     ]
   },
   {
@@ -11612,7 +12070,7 @@
     "zh": "等待就绪",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1337"
+      "platform/backend/server.py:1338"
     ]
   },
   {
@@ -11640,7 +12098,7 @@
     "zh": "管理告警与静默",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:301"
+      "platform/backend/iam.py:302"
     ]
   },
   {
@@ -11654,21 +12112,21 @@
     "zh": "管理工作负载/应用",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:299"
+      "platform/backend/iam.py:300"
     ]
   },
   {
     "zh": "管理服务订阅/中间件",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:300"
+      "platform/backend/iam.py:301"
     ]
   },
   {
     "zh": "管理流水线",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:298"
+      "platform/backend/iam.py:299"
     ]
   },
   {
@@ -11682,7 +12140,7 @@
     "zh": "管理用户与角色",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:305"
+      "platform/backend/iam.py:306"
     ]
   },
   {
@@ -11696,7 +12154,7 @@
     "zh": "管理通知渠道/规则",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:304"
+      "platform/backend/iam.py:305"
     ]
   },
   {
@@ -11759,7 +12217,7 @@
     "zh": "系统配置/存储切换",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:306"
+      "platform/backend/iam.py:307"
     ]
   },
   {
@@ -11822,7 +12280,7 @@
     "zh": "组件连接 / 监控指标 / 告警规则 / 数据存储",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:50"
+      "platform/frontend/src/router.js:53"
     ]
   },
   {
@@ -11871,7 +12329,7 @@
     "zh": "结果: %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:584"
+      "platform/backend/server.py:585"
     ]
   },
   {
@@ -11920,28 +12378,28 @@
     "zh": "缺少 db 参数",
     "count": 1,
     "files": [
-      "platform/backend/server.py:436"
+      "platform/backend/server.py:437"
     ]
   },
   {
     "zh": "缺少 key 参数",
     "count": 1,
     "files": [
-      "platform/backend/server.py:675"
+      "platform/backend/server.py:676"
     ]
   },
   {
     "zh": "缺少变量名",
     "count": 1,
     "files": [
-      "platform/backend/server.py:496"
+      "platform/backend/server.py:497"
     ]
   },
   {
     "zh": "缺少告警名称",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1251"
+      "platform/backend/server.py:1252"
     ]
   },
   {
@@ -11955,7 +12413,7 @@
     "zh": "缺少部署包文件名（?name=）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:803"
+      "platform/backend/server.py:804"
     ]
   },
   {
@@ -11997,7 +12455,7 @@
     "zh": "网络与镜像",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:34"
+      "platform/frontend/src/router.js:36"
     ]
   },
   {
@@ -12053,7 +12511,7 @@
     "zh": "自定义 YAML 清单 / 部署包",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1327"
+      "platform/backend/server.py:1328"
     ]
   },
   {
@@ -12102,7 +12560,7 @@
     "zh": "获取 VNC 控制台失败: HTTP %s %s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:323"
+      "platform/backend/server.py:324"
     ]
   },
   {
@@ -12116,7 +12574,7 @@
     "zh": "获取实例 noVNC 控制台地址（Nova os-getVNCConsole，授权有效 10 分钟左右，每次现取）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:317"
+      "platform/backend/server.py:318"
     ]
   },
   {
@@ -12130,14 +12588,14 @@
     "zh": "获取当前线程的 MariaDB 连接（自动重连），连接失效时重建并确保库表存在",
     "count": 1,
     "files": [
-      "platform/backend/store.py:431"
+      "platform/backend/store.py:474"
     ]
   },
   {
     "zh": "虚拟机",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:33"
+      "platform/frontend/src/router.js:35"
     ]
   },
   {
@@ -12158,14 +12616,14 @@
     "zh": "虚拟机名称不合法",
     "count": 1,
     "files": [
-      "platform/backend/server.py:259"
+      "platform/backend/server.py:260"
     ]
   },
   {
     "zh": "虚拟机操作:%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:244"
+      "platform/backend/server.py:245"
     ]
   },
   {
@@ -12186,7 +12644,7 @@
     "zh": "行数 %s：%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:481"
+      "platform/backend/server.py:482"
     ]
   },
   {
@@ -12305,14 +12763,14 @@
     "zh": "角色标识不合法",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:244"
+      "platform/backend/iam.py:245"
     ]
   },
   {
     "zh": "角色标识已存在",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:246"
+      "platform/backend/iam.py:247"
     ]
   },
   {
@@ -12320,6 +12778,13 @@
     "count": 1,
     "files": [
       "platform/backend/yaml_lite.py:74"
+    ]
+  },
+  {
+    "zh": "解析仓库索引失败：%s",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:82"
     ]
   },
   {
@@ -12424,7 +12889,7 @@
     "zh": "记录版本",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1339"
+      "platform/backend/server.py:1340"
     ]
   },
   {
@@ -12648,14 +13113,14 @@
     "zh": "请选择数据库",
     "count": 1,
     "files": [
-      "platform/backend/server.py:460"
+      "platform/backend/server.py:461"
     ]
   },
   {
     "zh": "请选择数据库并填写 SQL",
     "count": 1,
     "files": [
-      "platform/backend/server.py:479"
+      "platform/backend/server.py:480"
     ]
   },
   {
@@ -12718,7 +13183,7 @@
     "zh": "调整副本数",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1335"
+      "platform/backend/server.py:1336"
     ]
   },
   {
@@ -12753,7 +13218,7 @@
     "zh": "资源总览",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:32"
+      "platform/frontend/src/router.js:34"
     ]
   },
   {
@@ -12768,6 +13233,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/IaasResourcesView.vue:49"
+    ]
+  },
+  {
+    "zh": "轻量解析 Helm index.yaml，返回 chart 条目列表。",
+    "count": 1,
+    "files": [
+      "platform/backend/appstore.py:36"
     ]
   },
   {
@@ -12837,14 +13309,14 @@
     "zh": "运行流水线",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:297"
+      "platform/backend/iam.py:298"
     ]
   },
   {
     "zh": "运行记录不存在",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1357"
+      "platform/backend/server.py:1358"
     ]
   },
   {
@@ -12865,7 +13337,7 @@
     "zh": "返回 {metric: [{t, v}]}，按时间升序，必要时降采样",
     "count": 1,
     "files": [
-      "platform/backend/store.py:1010"
+      "platform/backend/store.py:1053"
     ]
   },
   {
@@ -12893,7 +13365,7 @@
     "zh": "返回用户权限集合；平台管理员为 {*}",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:312"
+      "platform/backend/iam.py:313"
     ]
   },
   {
@@ -12928,14 +13400,14 @@
     "zh": "连接 MariaDB 失败: %s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:448"
+      "platform/backend/store.py:491"
     ]
   },
   {
     "zh": "连接 MariaDB 失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/store.py:809"
+      "platform/backend/store.py:852"
     ]
   },
   {
@@ -13040,7 +13512,7 @@
     "zh": "退出",
     "count": 1,
     "files": [
-      "platform/frontend/src/App.vue:235"
+      "platform/frontend/src/App.vue:239"
     ]
   },
   {
@@ -13103,14 +13575,14 @@
     "zh": "通用流水线（Deployment / StatefulSet / 部署包 / 自定义步骤）",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:47"
+      "platform/frontend/src/router.js:50"
     ]
   },
   {
     "zh": "通知管理",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:46"
+      "platform/frontend/src/router.js:49"
     ]
   },
   {
@@ -13327,7 +13799,7 @@
     "zh": "配置解析失败：%s",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1162"
+      "platform/backend/server.py:1163"
     ]
   },
   {
@@ -13369,7 +13841,7 @@
     "zh": "重启服务",
     "count": 1,
     "files": [
-      "platform/backend/server.py:584"
+      "platform/backend/server.py:585"
     ]
   },
   {
@@ -13397,7 +13869,7 @@
     "zh": "重置系统配置",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1065"
+      "platform/backend/server.py:1066"
     ]
   },
   {
@@ -13418,7 +13890,7 @@
     "zh": "镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:34"
+      "platform/frontend/src/router.js:36"
     ]
   },
   {
@@ -13432,14 +13904,14 @@
     "zh": "镜像/副本/端口/env",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1332"
+      "platform/backend/server.py:1333"
     ]
   },
   {
     "zh": "镜像/副本/端口/env，同时可搭配 service 步骤",
     "count": 1,
     "files": [
-      "platform/backend/server.py:1333"
+      "platform/backend/server.py:1334"
     ]
   },
   {
@@ -13488,14 +13960,14 @@
     "zh": "队列参数未变化",
     "count": 1,
     "files": [
-      "platform/backend/server.py:638"
+      "platform/backend/server.py:639"
     ]
   },
   {
     "zh": "队列名只能包含字母、数字、下划线、点、中划线",
     "count": 1,
     "files": [
-      "platform/backend/server.py:601"
+      "platform/backend/server.py:602"
     ]
   },
   {
@@ -13509,7 +13981,7 @@
     "zh": "集群事件",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:37"
+      "platform/frontend/src/router.js:39"
     ]
   },
   {
@@ -13537,7 +14009,7 @@
     "zh": "集群节点",
     "count": 1,
     "files": [
-      "platform/frontend/src/router.js:35"
+      "platform/frontend/src/router.js:37"
     ]
   },
   {
@@ -13642,7 +14114,7 @@
     "zh": "项目空间管理",
     "count": 1,
     "files": [
-      "platform/backend/iam.py:296"
+      "platform/backend/iam.py:297"
     ]
   },
   {
@@ -13789,7 +14261,7 @@
     "zh": "（恢复默认）",
     "count": 1,
     "files": [
-      "platform/backend/server.py:971"
+      "platform/backend/server.py:972"
     ]
   },
   {
@@ -13874,6 +14346,13 @@
     "count": 1,
     "files": [
       "platform/frontend/src/views/SettingsView.vue:472"
+    ]
+  },
+  {
+    "zh": "＋ 添加仓库",
+    "count": 1,
+    "files": [
+      "platform/frontend/src/views/AppStoreView.vue:184"
     ]
   },
   {

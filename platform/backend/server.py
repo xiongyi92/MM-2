@@ -18,6 +18,7 @@ for _p in ("/app/pylibs", os.path.join(os.path.dirname(os.path.dirname(os.path.a
         sys.path.insert(0, _p)
 
 import applications
+import appstore
 import bundles
 import config
 import config_center
@@ -1641,6 +1642,98 @@ def api_apps_get(ctx, ns, name):
     if not a:
         raise ApiError("应用不存在")
     return a
+
+
+# ==================== 应用商店（KubeSphere 风格） ====================
+@route("GET", "/api/appstore/stats")
+def api_appstore_stats(ctx):
+    return appstore.stats()
+
+
+@route("GET", "/api/appstore/repos")
+def api_appstore_repos(ctx):
+    return appstore.list_repos()
+
+
+@route("POST", "/api/appstore/repos")
+def api_appstore_repo_add(ctx):
+    try:
+        r = appstore.add_repo(ctx["body"])
+    except HttpError as e:
+        raise ApiError(str(e))
+    except Exception as e:
+        raise ApiError("添加应用仓库失败：%s" % str(e)[:200])
+    store.audit(ctx["user"], "添加应用仓库", str(ctx["body"].get("name", "")), str(ctx["body"].get("url", "")))
+    return r
+
+
+@route("DELETE", "/api/appstore/repos/(?P<rid>\\d+)")
+def api_appstore_repo_delete(ctx, rid):
+    appstore.delete_repo(int(rid))
+    store.audit(ctx["user"], "删除应用仓库", rid, "")
+    return {"ok": True}
+
+
+@route("POST", "/api/appstore/repos/(?P<rid>\\d+)/refresh")
+def api_appstore_repo_refresh(ctx, rid):
+    try:
+        r = appstore.refresh_repo(int(rid))
+    except HttpError as e:
+        raise ApiError(str(e))
+    except Exception as e:
+        raise ApiError("刷新仓库失败：%s" % str(e)[:200])
+    store.audit(ctx["user"], "刷新应用仓库", rid, "charts=%s" % r.get("chart_count", 0))
+    return r
+
+
+@route("GET", "/api/appstore/repos/(?P<rid>\\d+)/charts")
+def api_appstore_repo_charts(ctx, rid):
+    return appstore.get_repo_charts(int(rid))
+
+
+@route("GET", "/api/appstore/templates")
+def api_appstore_templates(ctx):
+    return appstore.list_templates()
+
+
+@route("POST", "/api/appstore/templates")
+def api_appstore_template_add(ctx):
+    try:
+        r = appstore.add_template(ctx["body"])
+    except HttpError as e:
+        raise ApiError(str(e))
+    store.audit(ctx["user"], "添加应用模板", str(ctx["body"].get("name", "")), "")
+    return r
+
+
+@route("DELETE", "/api/appstore/templates/(?P<tid>\\d+)")
+def api_appstore_template_delete(ctx, tid):
+    appstore.delete_template(int(tid))
+    store.audit(ctx["user"], "删除应用模板", tid, "")
+    return {"ok": True}
+
+
+@route("GET", "/api/appstore/instances")
+def api_appstore_instances(ctx):
+    return appstore.list_instances()
+
+
+@route("POST", "/api/appstore/instances")
+def api_appstore_instance_deploy(ctx):
+    try:
+        r = appstore.deploy_instance(ctx["body"])
+    except HttpError as e:
+        raise ApiError(str(e))
+    store.audit(ctx["user"], "发布应用商店实例", "%s/%s" % (ctx["body"].get("namespace", "default"), ctx["body"].get("name", "")),
+                "chart=%s status=%s" % (ctx["body"].get("chart", ""), r.get("status", "")))
+    return r
+
+
+@route("DELETE", "/api/appstore/instances/(?P<iid>\\d+)")
+def api_appstore_instance_delete(ctx, iid):
+    appstore.delete_instance(int(iid))
+    store.audit(ctx["user"], "删除应用实例", iid, "")
+    return {"ok": True}
 
 
 # ==================== HTTP 分发 ====================

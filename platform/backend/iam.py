@@ -60,6 +60,7 @@ ROUTE_PERMS = [
     (r"^/api/settings", "system:manage"),
     (r"^/api/system/db-switch", "system:manage"),
     (r"^/api/bundles", "app:manage"),
+    (r"^/api/appstore", "app:manage"),
 ]
 
 # 管理员角色名

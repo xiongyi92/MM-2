@@ -130,6 +130,24 @@ CREATE TABLE IF NOT EXISTS notification_history(
   subject TEXT DEFAULT '', content TEXT DEFAULT '', status TEXT DEFAULT 'ok',
   error TEXT DEFAULT '', sent_at TEXT
 );
+CREATE TABLE IF NOT EXISTS app_stores(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE, url TEXT NOT NULL, display_name TEXT DEFAULT '',
+  description TEXT DEFAULT '', auth_user TEXT DEFAULT '', auth_pass TEXT DEFAULT '',
+  chart_count INTEGER DEFAULT 0, charts_json TEXT DEFAULT '[]',
+  created_at TEXT, updated_at TEXT
+);
+CREATE TABLE IF NOT EXISTS app_templates(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, repo_id INTEGER, chart TEXT NOT NULL, version TEXT DEFAULT '',
+  description TEXT DEFAULT '', values_json TEXT DEFAULT '{}', created_at TEXT
+);
+CREATE TABLE IF NOT EXISTS app_instances(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL, repo_id INTEGER, template_id INTEGER, chart TEXT NOT NULL,
+  version TEXT DEFAULT '', namespace TEXT DEFAULT 'default', status TEXT DEFAULT 'deploying',
+  values_json TEXT DEFAULT '{}', created_at TEXT, updated_at TEXT
+);
 """
 
 # 配置表（仅本地 SQLite）
@@ -163,7 +181,8 @@ MIGRATIONS_MYSQL = {
 DATA_TABLES = ["pipelines", "pipeline_runs", "pipeline_steps", "app_versions", "audit_logs",
                "metric_samples", "alert_history", "sessions", "service_instances", "service_bindings",
                "workspaces", "projects", "project_members", "users", "roles", "role_bindings",
-               "notification_channels", "notification_rules", "notification_history"]
+               "notification_channels", "notification_rules", "notification_history",
+               "app_stores", "app_templates", "app_instances"]
 # 采样表数据量大且可重新采集，迁移时只保留最近 N 行
 SAMPLE_MIGRATE_ROWS = 20000
 
@@ -308,8 +327,32 @@ CREATE TABLE IF NOT EXISTS notification_history(
   error VARCHAR(512) DEFAULT '', sent_at VARCHAR(32)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 """,
+    "app_stores": """
+CREATE TABLE IF NOT EXISTS app_stores(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(128) NOT NULL UNIQUE, url VARCHAR(512) NOT NULL, display_name VARCHAR(255) DEFAULT '',
+  description VARCHAR(1024) DEFAULT '', auth_user VARCHAR(128) DEFAULT '', auth_pass VARCHAR(255) DEFAULT '',
+  chart_count INT DEFAULT 0, charts_json MEDIUMTEXT,
+  created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "app_templates": """
+CREATE TABLE IF NOT EXISTS app_templates(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL, repo_id INT, chart VARCHAR(255) NOT NULL, version VARCHAR(128) DEFAULT '',
+  description VARCHAR(1024) DEFAULT '', values_json MEDIUMTEXT,
+  created_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
+    "app_instances": """
+CREATE TABLE IF NOT EXISTS app_instances(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL, repo_id INT, template_id INT, chart VARCHAR(255) NOT NULL,
+  version VARCHAR(128) DEFAULT '', namespace VARCHAR(128) DEFAULT 'default', status VARCHAR(32) DEFAULT 'deploying',
+  values_json MEDIUMTEXT, created_at VARCHAR(32), updated_at VARCHAR(32)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+""",
 }
-
 
 # ==================== 通用类型 ====================
 class Row(dict):

@@ -21,6 +21,7 @@ import SettingsView from './views/SettingsView.vue';
 import WorkbenchView from './views/WorkbenchView.vue';
 import ApplicationsView from './views/ApplicationsView.vue';
 import WorkspacesView from './views/WorkspacesView.vue';
+import AppStoreView from './views/AppStoreView.vue';
 import AccessView from './views/AccessView.vue';
 import LogsView from './views/LogsView.vue';
 import NotificationsView from './views/NotificationsView.vue';
@@ -41,6 +42,7 @@ export const routes = [
   { path: '/saas/middleware', name: 'saas-middleware', component: SaasMiddlewareView, meta: { title: '中间件管理', sub: 'RabbitMQ 消息 / Memcached 键值 / Open vSwitch 流表 / 系统服务', group: 'S 层 · 服务与中间件', icon: '⚙' } },
   { path: '/services', name: 'services', component: ServicesView, meta: { title: '服务订阅', sub: '数据库 / 消息队列 / 缓存 / Web 服务目录与项目订阅', group: '服务目录', icon: '▦' } },
   { path: '/workspaces', name: 'workspaces', component: WorkspacesView, meta: { title: '项目空间', sub: '工作空间 / 项目 / 成员角色 / 资源配额（多租户）', group: '服务目录', icon: '⌂' } },
+  { path: '/appstore', name: 'appstore', component: AppStoreView, meta: { title: '应用商店', sub: 'Helm 仓库 / 应用模板 / 应用实例发布', group: '服务目录', icon: '▦' } },
   { path: '/monitor', name: 'monitor', component: MonitorView, meta: { title: '性能监控', sub: 'Prometheus 指标趋势（可配置）与抓取目标', group: '监控与告警', icon: '∿' } },
   { path: '/alerts', name: 'alerts', component: AlertsView, meta: { title: '告警管理', sub: 'Alertmanager 告警 / 静默 / 规则 / 历史', group: '监控与告警', icon: '⚠' } },
   { path: '/logs', name: 'logs', component: LogsView, meta: { title: '日志中心', sub: '容器 / 审计 / 数据库 / 告警日志统一检索', group: '监控与告警', icon: '☰' } },
