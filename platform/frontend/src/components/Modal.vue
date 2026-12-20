@@ -31,6 +31,7 @@ async function onOk() {
   try {
     const ret = await props.action();
     if (ret === false) return;
+    busy.value = false;
     close();
   } catch (e) {
     toast((e && e.message) || String(e), 'err');
