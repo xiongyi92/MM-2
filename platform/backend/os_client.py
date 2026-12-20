@@ -238,8 +238,42 @@ class OSClient:
 
     def routers(self, project=None):
         d = self._call("network", "/routers", project=project or None)
-        return [{"id": r["id"], "name": r.get("name", ""), "status": r.get("status", ""),
-                 "admin_state_up": r.get("admin_state_up", True)} for r in d.get("routers", [])]
+        out = []
+        for r in d.get("routers", []):
+            gw = r.get("external_gateway_info") or {}
+            out.append({
+                "id": r["id"], "name": r.get("name", ""), "status": r.get("status", ""),
+                "admin_state_up": r.get("admin_state_up", True),
+                "project_id": r.get("project_id", ""),
+                "distributed": r.get("distributed", False), "ha": r.get("ha", False),
+                "external_gateway_info": {
+                    "network_id": gw.get("network_id", ""),
+                    "enable_snat": gw.get("enable_snat", True),
+                    "external_fixed_ips": gw.get("external_fixed_ips", []),
+                },
+            })
+        return out
+
+    def ports(self, project=None):
+        d = self._call("network", "/ports?limit=500", project=project or None)
+        out = []
+        for p in d.get("ports", []):
+            out.append({
+                "id": p["id"], "name": p.get("name", ""),
+                "network_id": p.get("network_id", ""),
+                "device_id": p.get("device_id", ""),
+                "device_owner": p.get("device_owner", ""),
+                "status": p.get("status", ""),
+                "admin_state_up": p.get("admin_state_up", True),
+                "mac_address": p.get("mac_address", ""),
+                "binding_host_id": p.get("binding:host_id", ""),
+                "fixed_ips": [
+                    {"subnet_id": fi.get("subnet_id", ""), "ip_address": fi.get("ip_address", "")}
+                    for fi in (p.get("fixed_ips") or [])
+                ],
+                "project_id": p.get("project_id", ""),
+            })
+        return out
 
     def floatingips_all(self):
         """遍历所有项目收集浮动 IP（每个项目单独 token），按 id 去重"""

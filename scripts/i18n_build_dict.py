@@ -639,6 +639,129 @@ SSH 密钥（可选）|SSH Key (optional)
 （共享）| (shared)
 （外部）| (external)
 ＋ 创建虚拟机|＋ Create VM
+网络拓扑|Network Topology
+OpenStack 网络拓扑自动发现与实时流量监控|Auto-discovery and live traffic monitoring for OpenStack networks
+自动刷新已暂停|Auto refresh paused
+实时监控中|Live monitoring
+· 每 3 秒采样 OVS 端口流量|· Samples OVS port traffic every 3 seconds
+更新于|Updated at
+▶ 继续刷新|▶ Resume Refresh
+⏸ 暂停刷新|⏸ Pause Refresh
+刷新中...|Refreshing...
+↻ 刷新拓扑|↻ Refresh Topology
+正在发现 OpenStack 网络拓扑...|Discovering OpenStack network topology...
+网络拓扑加载失败|Failed to load network topology
+重试|Retry
+外部|External
+租户|Tenant
+路由|Router
+虚拟机|Virtual Machine
+发现端口|Discovered ports
+运行实例|Running Instances
+实例端口按 OVS 映射|Instance ports mapped via OVS
+拓扑链路|Topology Links
+活跃链路|Active links
+实例接收速率|Instance RX Rate
+实例发送速率|Instance TX Rate
+OVS 实时接口统计|OVS live interface stats
+流量采集不可用|Traffic collection unavailable
+采样|Sampling
+接口|interfaces
+未发现网络拓扑资源|No network topology resources discovered
+请确认 OpenStack Neutron / Nova 已配置且可访问|Make sure OpenStack Neutron / Nova is configured and reachable
+空闲|Idle
+外部网络|External Network
+租户网络|Tenant Network
+路由链路|Router Link
+接收流量|Receive traffic
+发送流量|Send traffic
+点击节点或链路查看详情|Click a node or link to view details
+实时流量采集不可用：|Live traffic collection unavailable:
+无法连接主机 Agent 或 OVS 统计不可用|Unable to reach host Agent or OVS stats unavailable
+发现摘要|Discovery Summary
+采集来源|Traffic Source
+采样接口|Sampled Interfaces
+拓扑端口|Topology Ports
+更新时间|Updated At
+实时流量趋势|Live Traffic Trend
+实例端口 · bps|Instance ports · bps
+等待流量采样...|Waiting for traffic samples...
+活跃链路 Top|Top Active Links
+当前无活跃流量，触发网络访问后将实时显示|No active traffic now; live rates appear once network traffic is generated
+发现提示|Discovery Insights
+正常|Normal
+✓ 拓扑连接完整，未发现异常|✓ Topology complete, no anomalies found
+← 返回概览|← Back to Overview
+清除选择|Clear Selection
+接收速率|Receive Rate
+累计|Total
+发送速率|Send Rate
+基本信息|Basic Info
+网络类型|Network Type
+所属项目|Project
+共享网络|Shared Network
+已启用|Enabled
+未启用|Disabled
+关联实例|Attached Instances
+路由接口|Router Interface
+浮动 IP|Floating IP
+管理状态|Admin State
+启用|Enabled
+禁用|Disabled
+路由模式|Router Mode
+分布式|Distributed
+集中式|Centralized
+高可用 HA|High Availability HA
+外部网关|External Gateway
+未配置外部网关|No external gateway configured
+宿主机|Host
+规格|Flavor
+固定 IP|Fixed IP
+创建时间|Created At
+子网|Subnets
+未配置子网|No subnets configured
+未命名子网|Unnamed Subnet
+网关|Gateway
+未发现内部接口|No internal interfaces found
+关联链路|Related Links
+暂无关联链路|No related links
+链路详情|Link Details
+链路类型|Link Type
+源节点|Source Node
+目标节点|Target Node
+地址 / 标签|Address / Label
+端口 ID|Port ID
+MAC 地址|MAC Address
+采集接口|Sampled Interface
+接收包数|RX Packets
+发送包数|TX Packets
+浮动 IP 链路复用实例端口流量统计，用于展示浮动 IP 绑定关系|Floating IP links reuse instance port stats to visualize the binding
+链路|Link
+节点|Node
+无子网|No subnet
+无 IP|No IP
+分布式路由|Distributed Router
+实例端口|Instance Port
+路由网关|Router Gateway
+刷新拓扑失败：|Failed to refresh topology:
+外部网络 / 直连实例|Routers / Direct Instances
+路由 / 直连实例|Routers / Direct Instances
+虚拟机实例|VM Instances
+接收|Receive
+发送|Send
+不可用|Unavailable
+Open vSwitch 实时统计|Open vSwitch live stats
+实例端口异常|Instance port anomaly
+路由端口异常|Router port anomaly
+浮动 IP 未绑定|Floating IP unbound
+浮动 IP 状态异常|Floating IP status anomaly
+租户网络未连接路由|Tenant network not connected to router
+路由未配置外部网关|Router has no external gateway
+实例非运行状态|Instance not in running state
+实例未发现网络端口|No network port found for instance
+拓扑数据获取失败|Failed to fetch topology data
+实时流量采集不可用|Live traffic collection unavailable
+流量采集提示|Traffic collection notice
 """.strip()
 
 PHRASES_TEXT = """
@@ -1121,6 +1244,48 @@ PHRASES_TEXT = """
 已提交创建 |Creation submitted: 
 ，正在后台构建|, building in background
 已提交删除 |Deletion submitted: 
+的端口| port 
+的网关端口| gateway port 
+状态为| status 
+已禁用|disabled
+未发现|not found
+绑定到| bound to 
+尚未绑定实例端口| is not bound to an instance port
+未发现路由接口| no router interface found
+实例可能无法访问外部网络| the instance may not reach the external network
+可能未接入网络| may not be attached to a network
+端口流量可能中断| port traffic may be interrupted
+网络拓扑|Network Topology
+运行实例|Running Instances
+拓扑链路|Topology Links
+发现端口|Discovered ports
+活跃链路|Active links
+实例接收速率|Instance RX Rate
+实例发送速率|Instance TX Rate
+更新于|Updated at
+采样接口|Sampled Interfaces
+拓扑端口|Topology Ports
+更新时间|Updated At
+采样|Sampling
+接口|interfaces
+外部|external
+租户|tenant
+累计|total
+条|links
+项异常|issues
+网关|Gateway
+路由接口|router interface
+浮动 IP|floating IP
+实例端口|instance port
+路由网关|router gateway
+链路|link
+节点|node
+无子网|no subnet
+无 IP|no IP
+分布式路由|distributed router
+未配置外部网关|no external gateway configured
+继续刷新|Resume Refresh
+暂停刷新|Pause Refresh
 """.strip()
 
 CHARS_TEXT = """

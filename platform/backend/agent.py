@@ -676,6 +676,84 @@ def ovs_info():
     return {"active": True, "bridges": bridges, "version": ver_out.splitlines()[0] if ver_out else ""}
 
 
+def _ovs_map(val):
+    """ovs-vsctl --format=json 的 map 字段格式为 ["map", [[k, v], ...]]"""
+    if isinstance(val, list) and len(val) >= 2 and val[0] == "map":
+        out = {}
+        for pair in val[1] or []:
+            if isinstance(pair, list) and len(pair) >= 2:
+                out[str(pair[0])] = pair[1]
+        return out
+    return val if isinstance(val, dict) else {}
+
+
+def _int(v):
+    try:
+        return int(v or 0)
+    except Exception:
+        return 0
+
+
+def network_ifstats():
+    """OVS 接口实时字节/包统计（带 Neutron 端口/实例 external_ids 映射），并以 /proc/net/dev 补充非 OVS 网卡"""
+    now = time.time()
+    out = {"ts": now, "source": "ovs", "interfaces": [], "bridges": [], "error": ""}
+    code, txt, err = run(["ovs-vsctl", "--format=json", "--columns=name,external_ids,statistics",
+                          "list", "Interface"], timeout=8)
+    if code == 0 and txt:
+        try:
+            rows = json.loads(txt).get("data", [])
+            for row in rows:
+                if not isinstance(row, list) or len(row) < 3:
+                    continue
+                name = str(row[0] or "")
+                ext = _ovs_map(row[1])
+                st = _ovs_map(row[2])
+                out["interfaces"].append({
+                    "name": name,
+                    "iface_id": str(ext.get("iface-id") or ""),
+                    "vm_id": str(ext.get("vm-uuid") or ""),
+                    "mac": str(ext.get("attached-mac") or ""),
+                    "iface_status": str(ext.get("iface-status") or ""),
+                    "rx_bytes": _int(st.get("rx_bytes")),
+                    "tx_bytes": _int(st.get("tx_bytes")),
+                    "rx_packets": _int(st.get("rx_packets")),
+                    "tx_packets": _int(st.get("tx_packets")),
+                    "rx_errors": _int(st.get("rx_errors")),
+                    "tx_errors": _int(st.get("tx_errors")),
+                })
+            c2, brs, _ = run(["ovs-vsctl", "list-br"], timeout=5)
+            if c2 == 0:
+                out["bridges"] = [b.strip() for b in brs.splitlines() if b.strip()]
+        except Exception as e:
+            out["error"] = ("解析 OVS 统计失败: %s" % e)[:200]
+    else:
+        out["error"] = (err or "ovs-vsctl 不可用")[:200]
+    # 非 OVS 接口（物理网卡等）从 /proc/net/dev 补充
+    try:
+        existing = {x["name"] for x in out["interfaces"]}
+        with open("/proc/net/dev") as f:
+            for line in f.readlines()[2:]:
+                if ":" not in line:
+                    continue
+                name, data = line.split(":", 1)
+                name = name.strip()
+                if not name or name == "lo" or name in existing:
+                    continue
+                cols = data.split()
+                if len(cols) < 16:
+                    continue
+                out["interfaces"].append({
+                    "name": name, "iface_id": "", "vm_id": "", "mac": "", "iface_status": "",
+                    "rx_bytes": _int(cols[0]), "tx_bytes": _int(cols[8]),
+                    "rx_packets": _int(cols[1]), "tx_packets": _int(cols[9]),
+                    "rx_errors": _int(cols[2]), "tx_errors": _int(cols[10]),
+                })
+    except Exception:
+        pass
+    return out
+
+
 def _ovs_bridges():
     code, out, _ = run(["ovs-vsctl", "list-br"], timeout=8)
     return [b.strip() for b in out.splitlines() if b.strip()] if code == 0 else []
@@ -1166,6 +1244,7 @@ ROUTES = {
     "/memcached/get": lambda q: memcached_get((q.get("key") or [""])[0]),
     "/ovs": lambda q: ovs_info(),
     "/ovs/flows": lambda q: ovs_flows((q.get("bridge") or [""])[0]),
+    "/network/ifstats": lambda q: network_ifstats(),
     "/mariadb/query": lambda q: mariadb_query((q.get("db") or [""])[0], (q.get("sql") or [""])[0], (q.get("limit") or [None])[0]),
     "/mariadb/variables": lambda q: mariadb_variables(),
     "/mariadb/logs": lambda q: mariadb_logs((q.get("type") or ["error"])[0], (q.get("lines") or ["200"])[0]),

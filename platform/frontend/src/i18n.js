@@ -45,7 +45,11 @@ export function translate(s) {
   if (s == null) return '';
   const text = String(s);
   if (locale.value === 'zh' || !CN_RE.test(text)) return text;
-  if (EXACT[text]) return EXACT[text];
+  const core = text.trim();
+  if (EXACT[core]) {
+    const start = text.indexOf(core);
+    return text.slice(0, start) + EXACT[core] + text.slice(start + core.length);
+  }
 
   let out = '';
   let i = 0;

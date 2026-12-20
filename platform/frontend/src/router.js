@@ -6,6 +6,7 @@ import OverviewView from './views/OverviewView.vue';
 import AuditView from './views/AuditView.vue';
 import IaasServersView from './views/IaasServersView.vue';
 import IaasResourcesView from './views/IaasResourcesView.vue';
+import IaasTopologyView from './views/IaasTopologyView.vue';
 import PaasNodesView from './views/PaasNodesView.vue';
 import PaasWorkloadsView from './views/PaasWorkloadsView.vue';
 import PaasEventsView from './views/PaasEventsView.vue';
@@ -36,6 +37,7 @@ export const routes = [
   { path: '/overview', name: 'overview', component: OverviewView, meta: { title: '资源总览', sub: 'I / P / S 三层资源全局视图', group: '总览', icon: '▧' } },
   { path: '/iaas/servers', name: 'iaas-servers', component: IaasServersView, meta: { title: '虚拟机', sub: 'OpenStack 实例管理', group: 'I 层 · 基础设施', icon: '▣' } },
   { path: '/iaas/resources', name: 'iaas-resources', component: IaasResourcesView, meta: { title: '网络与镜像', sub: '镜像 / 网络 / 子网 / 浮动 IP / 路由 / 配额', group: 'I 层 · 基础设施', icon: '⬡' } },
+  { path: '/iaas/topology', name: 'iaas-topology', component: IaasTopologyView, meta: { title: '网络拓扑', sub: 'OpenStack 网络拓扑自动发现与实时流量监控', group: 'I 层 · 基础设施', icon: '◈' } },
   { path: '/paas/nodes', name: 'paas-nodes', component: PaasNodesView, meta: { title: '集群节点', sub: 'Kubernetes 节点与命名空间', group: 'P 层 · 容器平台', icon: '⬢' } },
   { path: '/paas/workloads', name: 'paas-workloads', component: PaasWorkloadsView, meta: { title: '工作负载', sub: 'Deployment / StatefulSet / Pod / Service 管理', group: 'P 层 · 容器平台', icon: '▤' } },
   { path: '/paas/events', name: 'paas-events', component: PaasEventsView, meta: { title: '集群事件', sub: 'Kubernetes Events', group: 'P 层 · 容器平台', icon: '⚑' } },

@@ -11,7 +11,7 @@ const PORT = 9369;
 const OUT = 'downloads/ui';
 const BASE = 'http://192.168.43.5:30888';
 const PAGES = [
-  'workbench', 'overview', 'iaas/servers', 'paas/workloads', 'saas/database',
+  'workbench', 'overview', 'iaas/servers', 'iaas/topology', 'paas/workloads', 'saas/database',
   'saas/middleware', 'services', 'monitor', 'alerts', 'logs', 'notifications',
   'pipelines', 'devops', 'config-center', 'settings', 'access', 'applications', 'workspaces', 'appstore', 'clusters',
 ];

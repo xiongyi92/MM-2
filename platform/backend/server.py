@@ -28,6 +28,7 @@ import config_center
 import iam
 import k8s_ext
 import logcenter
+import network_topology
 import notify
 import pipelines
 import prom_client
@@ -353,6 +354,14 @@ def iaas_fips(ctx):
 @route("GET", "/api/iaas/routers")
 def iaas_routers(ctx):
     return os_client.routers()
+
+
+@route("GET", "/api/iaas/topology")
+def iaas_topology(ctx):
+    try:
+        return network_topology.get_topology()
+    except HttpError as e:
+        raise _os_error(e, "获取网络拓扑失败：")
 
 
 @route("GET", "/api/iaas/projects")
